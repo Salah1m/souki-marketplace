@@ -48,7 +48,8 @@ async function start(){
  const {data:admin,error:adminError}=await db.from("admins").select("user_id").eq("user_id",user.id).maybeSingle();
  if(adminError||!admin){$("notice").textContent="ليس لديك صلاحية الدخول إلى لوحة الإدارة.";return}
  $("adminEmail").textContent=user.email||"";$("notice").classList.add("hidden");$("dashboard").classList.remove("hidden");
- await Promise.all([loadAds(),loadReports(),loadAdminListingAlerts()]);\n subscribeAdminListingAlerts();
+ await Promise.all([loadAds(),loadReports(),loadAdminListingAlerts()]);
+ subscribeAdminListingAlerts();
 }
 async function loadAdminListingAlerts(){
  const toggle=$("newListingAlertsToggle"),box=$("adminListingAlerts");
