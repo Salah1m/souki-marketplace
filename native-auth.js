@@ -24,6 +24,25 @@ if (isNativeAndroid && location.pathname.endsWith("/souki-marketplace/") && !loc
 }
 
 if (isNativeAndroid) {
+  const pushDiag = window.soukiPushDiagnostics = {
+    platform: "android",
+    module: "pending",
+    permission: "pending",
+    registration: "pending",
+    tokenSave: "pending",
+    lastError: null,
+    updatedAt: new Date().toISOString()
+  };
+  const markPushDiag = (key, value, error = null) => {
+    pushDiag[key] = value;
+    if (error) pushDiag.lastError = String(error?.message || error).slice(0, 240);
+    pushDiag.updatedAt = new Date().toISOString();
+    console.info("[SOUKI push diagnostic]", key, value, error || "");
+  };
+  // Diagnostic state is available locally for troubleshooting; no FCM token or
+  // credentials are stored in it.
+  window.getSoukiPushDiagnostics = () => ({ ...pushDiag });
+
   // Load push independently: a failure in the Browser or App helper must not
   // prevent the notification plugin from becoming available to settings.html.
   let PushNotifications;
@@ -31,8 +50,10 @@ if (isNativeAndroid) {
     ({ PushNotifications } = await import("https://esm.sh/@capacitor/push-notifications@8.0.0"));
     window.soukiPushNotifications = PushNotifications;
     window.soukiPushLoadError = null;
+    markPushDiag("module", "loaded");
   } catch (error) {
     window.soukiPushLoadError = error?.message || String(error);
+    markPushDiag("module", "failed", error);
     console.error("SOUKI PushNotifications module failed to load:", error);
   }
 
@@ -61,8 +82,8 @@ if (isNativeAndroid) {
       platform: "android",
       updated_at: new Date().toISOString()
     }, { onConflict: "token" });
-    if (saveError) console.warn("SOUKI FCM token save failed:", saveError.message);
-    else pendingFcmToken = null;
+    if (saveError) { markPushDiag("tokenSave", "failed", saveError); console.warn("SOUKI FCM token save failed:", saveError.message); }
+    else { pendingFcmToken = null; markPushDiag("tokenSave", "saved"); }
   }
 
   async function setupNativePush() {
@@ -76,9 +97,11 @@ if (isNativeAndroid) {
       if (!pushListenersReady) {
         pushListenersReady = true;
         await PushNotifications.addListener("registration", token => {
-          saveFcmToken(token.value).catch(error => console.warn("SOUKI FCM token:", error));
+          markPushDiag("registration", "token_received");
+          saveFcmToken(token.value).catch(error => { markPushDiag("tokenSave", "failed", error); console.warn("SOUKI FCM token:", error); });
         });
         await PushNotifications.addListener("registrationError", error => {
+          markPushDiag("registration", "failed", error);
           console.warn("SOUKI native push registration error:", error);
           pushRegistrationStarted = false;
         });
@@ -104,13 +127,16 @@ if (isNativeAndroid) {
       });
       let permission = await PushNotifications.checkPermissions();
       if (permission.receive !== "granted") permission = await PushNotifications.requestPermissions();
+      markPushDiag("permission", permission.receive);
       if (permission.receive !== "granted") {
         pushRegistrationStarted = false;
         return;
       }
+      markPushDiag("registration", "requested");
       await PushNotifications.register();
     } catch (error) {
       pushRegistrationStarted = false;
+      markPushDiag("registration", "setup_failed", error);
       console.warn("SOUKI native push setup:", error);
     }
   }
