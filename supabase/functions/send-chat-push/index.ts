@@ -34,7 +34,7 @@ async function getFcmAccessToken(serviceAccount: Record<string, string>): Promis
     exp: now + 3600,
   }));
   const unsigned = header + "." + claim;
-  const pem = serviceAccount.private_key.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\\s/g, "");
+  const pem = serviceAccount.private_key.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, "");
   const keyBytes = Uint8Array.from(atob(pem), c => c.charCodeAt(0));
   const privateKey = await crypto.subtle.importKey(
     "pkcs8",
