@@ -74,10 +74,6 @@ Deno.serve(async (req: Request) => {
     const publicKey = Deno.env.get("VAPID_PUBLIC_KEY");
     const privateKey = Deno.env.get("VAPID_PRIVATE_KEY");
     const subject = Deno.env.get("VAPID_SUBJECT") || "mailto:support@souki.example";
-    if (!publicKey || !privateKey) {
-      return Response.json({ error: "Push service is not configured yet" }, { status: 503, headers: cors });
-    }
-
     const url = Deno.env.get("SUPABASE_URL")!;
     const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
