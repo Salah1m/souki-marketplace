@@ -82,14 +82,15 @@ if (isNativeAndroid) {
       pendingFcmToken = token;
       return;
     }
-    const { error: saveError } = await client.from("fcm_tokens").upsert({
-      user_id: user.id,
-      token,
-      platform: "android",
-      updated_at: new Date().toISOString()
-    }, { onConflict: "token" });
-    if (saveError) { markPushDiag("tokenSave", "failed", saveError); console.warn("SOUKI FCM token save failed:", saveError.message); }
-    else { pendingFcmToken = null; markPushDiag("tokenSave", "saved_for_current_account"); }
+    const { data: saved, error: saveError } = await client.functions.invoke("register-device-token", { body: { token } });
+    if (saveError || saved?.saved !== true) {
+      const failure = saveError || new Error("Device token registration was not confirmed");
+      markPushDiag("tokenSave", "failed", failure);
+      console.warn("SOUKI FCM token save failed:", failure.message || failure);
+    } else {
+      pendingFcmToken = null;
+      markPushDiag("tokenSave", "saved_for_current_account");
+    }
   }
 
   async function setupNativePush() {
