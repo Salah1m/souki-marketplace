@@ -66,11 +66,17 @@ if (isNativeAndroid) {
 
   let pushListenersReady = false;
   let pendingFcmToken = null;
+  let latestFcmToken = null;
   let pushRegistrationStarted = false;
 
   async function saveFcmToken(token) {
+    if (!token) return;
+    latestFcmToken = token;
     const client = window.soukiAuthClient;
-    if (!client || !token) return;
+    if (!client) {
+      pendingFcmToken = token;
+      return;
+    }
     const { data: { user }, error } = await client.auth.getUser();
     if (error || !user) {
       pendingFcmToken = token;
@@ -83,7 +89,7 @@ if (isNativeAndroid) {
       updated_at: new Date().toISOString()
     }, { onConflict: "token" });
     if (saveError) { markPushDiag("tokenSave", "failed", saveError); console.warn("SOUKI FCM token save failed:", saveError.message); }
-    else { pendingFcmToken = null; markPushDiag("tokenSave", "saved"); }
+    else { pendingFcmToken = null; markPushDiag("tokenSave", "saved_for_current_account"); }
   }
 
   async function setupNativePush() {
@@ -149,7 +155,10 @@ if (isNativeAndroid) {
     client.__soukiPushAuthHook = true;
     client.auth.onAuthStateChange((_event, session) => {
       if (session?.user) {
-        if (pendingFcmToken) saveFcmToken(pendingFcmToken);
+        // A phone can be used with more than one SOUKI account. Re-associate
+        // the same physical FCM token with the account currently signed in.
+        const token = latestFcmToken || pendingFcmToken;
+        if (token) saveFcmToken(token);
         setupNativePush();
       } else {
         pushRegistrationStarted = false;
