@@ -27,6 +27,11 @@ html[data-souki-theme="dark"] .admin-alert-empty{background:#203329!important;bo
 html[data-souki-theme="dark"] .admin-alert-row{background:#1c2d22!important;border-color:#304b3a!important}
 @media(max-width:560px){.admin-alert-panel{padding:14px}.admin-alert-head{align-items:flex-start;flex-direction:column;gap:12px}.admin-alert-head>strong{font-size:16px}.admin-alert-toggle{font-size:14px}}button:disabled{opacity:.55;cursor:wait}
 @media(max-width:560px){.item{grid-template-columns:82px minmax(0,1fr);gap:10px;padding:9px}.photo{width:82px;height:82px}.title{font-size:15px}.actions button{padding:8px 9px;font-size:12px}.head h1{font-size:21px}}
+
+.admin-alert-open{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:13px;padding:13px 15px;border:1px solid #cfe3d5;border-radius:13px;background:#f1f8f3;color:#087443;text-decoration:none;font-weight:900;box-sizing:border-box}
+.admin-alert-count{display:inline-flex;align-items:center;justify-content:center;min-width:27px;height:27px;padding:0 7px;border-radius:99px;background:#087443;color:#fff;font-size:14px;font-variant-numeric:tabular-nums}
+html[data-souki-theme="dark"] .admin-alert-open{background:#203a2a;border-color:#355443;color:#bce8cb}
+html[data-souki-theme="dark"] .admin-alert-count{background:#087443;color:#fff}
 </style><script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
 <link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script></head>
 <body>
@@ -43,7 +48,7 @@ html[data-souki-theme="dark"] .admin-alert-row{background:#1c2d22!important;bord
 <section class="admin-alert-panel">
 <div class="admin-alert-head"><strong>🔔 إشعارات الإعلانات الجديدة</strong><label class="admin-alert-toggle"><input id="newListingAlertsToggle" type="checkbox" checked> تفعيل إشعارات الإعلانات الجديدة</label></div>
 
-<div id="adminListingAlerts" class="admin-alert-list"><div class="admin-alert-empty">جارٍ تحميل الإشعارات...</div></div>
+<a id="adminListingAlertsLink" class="admin-alert-open" href="admin-new-listings.html">📋 عرض الإعلانات الجديدة <span id="adminListingAlertsCount" class="admin-alert-count">…</span> ←</a>
 </section>
 <h2 class="section-title">🚩 بلاغات المحادثات <span id="reportCount" class="report-count">0</span></h2>
 <div id="reports" class="list"><div class="empty">جارٍ تحميل البلاغات...</div></div>
@@ -69,38 +74,24 @@ async function start(){
  subscribeAdminListingAlerts();
 }
 async function loadAdminListingAlerts(){
- const toggle=$("newListingAlertsToggle"),box=$("adminListingAlerts");
+ const toggle=$("newListingAlertsToggle");
  const {data:setting,error:settingError}=await db.from("admin_notification_settings").select("new_listing_alerts_enabled").eq("id",true).maybeSingle();
- if(settingError){box.innerHTML='<div class="admin-alert-empty">تعذر تحميل إعداد الإشعارات: '+esc(settingError.message)+'</div>';return}
+ if(settingError){$("adminListingAlertsCount").textContent="!";return}
  adminListingAlertsEnabled=setting?.new_listing_alerts_enabled!==false;
  toggle.checked=adminListingAlertsEnabled;
- const {data:items,error}=await db.from("admin_listing_notifications").select("id,listing_id,seller_id,listing_title,created_at").gte("created_at",new Date(Date.now()-24*60*60*1000).toISOString()).order("created_at",{ascending:false}).limit(100);
- if(error){box.innerHTML='<div class="admin-alert-empty">تعذر تحميل الإشعارات: '+esc(error.message)+'</div>';return}
- renderAdminListingAlerts(items||[]);
+ await refreshAdminListingAlertsCount();
 }
-let adminAlertExpiryTimer=null;
-async function renderAdminListingAlerts(items){
- const box=$("adminListingAlerts");
- const cutoff=Date.now()-24*60*60*1000;
- items=(items||[]).filter(n=>new Date(n.created_at).getTime()>cutoff);
- if(adminAlertExpiryTimer)clearTimeout(adminAlertExpiryTimer);
- if(items.length){
-  const nextExpiry=Math.min(...items.map(n=>new Date(n.created_at).getTime()+24*60*60*1000));
-  adminAlertExpiryTimer=setTimeout(()=>renderAdminListingAlerts(items),Math.max(1000,nextExpiry-Date.now()+100));
- }
- if(!items.length){box.innerHTML='<div class="admin-alert-empty">لا توجد إعلانات جديدة حالياً.</div>';return}
- const ids=[...new Set(items.map(x=>x.seller_id).filter(Boolean))];
- const {data:people}=ids.length?await db.from("profiles").select("id,display_name").in("id",ids):{data:[]};
- const names={};(people||[]).forEach(p=>names[p.id]=p.display_name||"مستخدم سوقي");
- box.innerHTML=items.map(n=>'<article class="admin-alert-row"><div><strong>🆕 إعلان جديد: '+esc(n.listing_title)+'</strong><small>البائع: '+esc(names[n.seller_id]||"مستخدم سوقي")+' · '+esc(new Date(n.created_at).toLocaleString("ar-MA",{dateStyle:"medium",timeStyle:"short"}))+'</small></div><a href="listing.html?id='+encodeURIComponent(n.listing_id)+'">مراجعة الإعلان ←</a></article>').join("");
+async function refreshAdminListingAlertsCount(){
+ const cutoff=new Date(Date.now()-24*60*60*1000).toISOString();
+ const {count,error}=await db.from("admin_listing_notifications").select("id",{count:"exact",head:true}).gte("created_at",cutoff);
+ $("adminListingAlertsCount").textContent=error?"—":String(count||0);
 }
 function subscribeAdminListingAlerts(){
  if(adminListingChannel)return;
  adminListingChannel=db.channel("souki-admin-new-listings")
  .on("postgres_changes",{event:"INSERT",schema:"public",table:"admin_listing_notifications"},async payload=>{
   const n=payload.new;
-  const {data:items}=await db.from("admin_listing_notifications").select("id,listing_id,seller_id,listing_title,created_at").gte("created_at",new Date(Date.now()-24*60*60*1000).toISOString()).order("created_at",{ascending:false}).limit(100);
-  await renderAdminListingAlerts(items||[]);
+  await refreshAdminListingAlertsCount();
   if(adminListingAlertsEnabled)window.soukiNotify?.("🆕 تم نشر إعلان جديد على سوقي: "+(n.listing_title||"إعلان جديد"));
  }).subscribe();
 }
