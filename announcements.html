@@ -55,4 +55,4 @@ async function init(){
 }
 init().catch(e=>{box.textContent=(t.err||"حدث خطأ: ")+e.message});
 db.channel("souki-official-announcements").on("postgres_changes",{event:"INSERT",schema:"public",table:"announcements"},()=>init()).subscribe();
-</script><script src="notifications.js?v=1"></script><script src="language.js?v=4"></script><script type="module" src="native-auth.js?v=1"></script><script src="pull-to-refresh.js?v=1"></script></body></html>
+</script><script src="notifications.js?v=1"></script><script src="language.js?v=4"></script><script type="module" src="native-auth.js?v=2"></script><script src="pull-to-refresh.js?v=1"></script></body></html>
