@@ -167,11 +167,15 @@ Deno.serve(async (req: Request) => {
 
     const origin = req.headers.get("Origin");
     const appOrigin = origin && allowedOrigins.has(origin) ? origin : "https://salah1m.github.io";
+    // GitHub Pages serves this repository under /souki-marketplace/.
+    // Cloudflare Pages serves from the domain root.
+    const appBasePath = appOrigin === "https://salah1m.github.io" ? "/souki-marketplace" : "";
+    const chatUrl = appOrigin + appBasePath + "/chat.html?id=" + encodeURIComponent(message.conversation_id);
     const payload = JSON.stringify({
       title: "رسالة جديدة في سوقي",
       body: String(message.body || "").slice(0, 140),
       tag: "souki-chat-" + message.conversation_id,
-      url: new URL("/chat.html?id=" + encodeURIComponent(message.conversation_id), appOrigin).toString(),
+      url: chatUrl,
       listing: listingTitle,
     });
 
@@ -220,7 +224,7 @@ Deno.serve(async (req: Request) => {
                     body: String(message.body || "لديك رسالة جديدة").slice(0, 140),
                   },
                   data: {
-                    url: new URL("/chat.html?id=" + encodeURIComponent(message.conversation_id), appOrigin).toString(),
+                    url: chatUrl,
                     conversation_id: String(message.conversation_id),
                   },
                   android: {
