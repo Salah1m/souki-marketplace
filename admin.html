@@ -74,12 +74,20 @@ async function loadAdminListingAlerts(){
  if(settingError){box.innerHTML='<div class="admin-alert-empty">تعذر تحميل إعداد الإشعارات: '+esc(settingError.message)+'</div>';return}
  adminListingAlertsEnabled=setting?.new_listing_alerts_enabled!==false;
  toggle.checked=adminListingAlertsEnabled;
- const {data:items,error}=await db.from("admin_listing_notifications").select("id,listing_id,seller_id,listing_title,created_at").order("created_at",{ascending:false}).limit(20);
+ const {data:items,error}=await db.from("admin_listing_notifications").select("id,listing_id,seller_id,listing_title,created_at").gte("created_at",new Date(Date.now()-24*60*60*1000).toISOString()).order("created_at",{ascending:false}).limit(100);
  if(error){box.innerHTML='<div class="admin-alert-empty">تعذر تحميل الإشعارات: '+esc(error.message)+'</div>';return}
  renderAdminListingAlerts(items||[]);
 }
+let adminAlertExpiryTimer=null;
 async function renderAdminListingAlerts(items){
  const box=$("adminListingAlerts");
+ const cutoff=Date.now()-24*60*60*1000;
+ items=(items||[]).filter(n=>new Date(n.created_at).getTime()>cutoff);
+ if(adminAlertExpiryTimer)clearTimeout(adminAlertExpiryTimer);
+ if(items.length){
+  const nextExpiry=Math.min(...items.map(n=>new Date(n.created_at).getTime()+24*60*60*1000));
+  adminAlertExpiryTimer=setTimeout(()=>renderAdminListingAlerts(items),Math.max(1000,nextExpiry-Date.now()+100));
+ }
  if(!items.length){box.innerHTML='<div class="admin-alert-empty">لا توجد إعلانات جديدة حالياً.</div>';return}
  const ids=[...new Set(items.map(x=>x.seller_id).filter(Boolean))];
  const {data:people}=ids.length?await db.from("profiles").select("id,display_name").in("id",ids):{data:[]};
@@ -91,7 +99,7 @@ function subscribeAdminListingAlerts(){
  adminListingChannel=db.channel("souki-admin-new-listings")
  .on("postgres_changes",{event:"INSERT",schema:"public",table:"admin_listing_notifications"},async payload=>{
   const n=payload.new;
-  const {data:items}=await db.from("admin_listing_notifications").select("id,listing_id,seller_id,listing_title,created_at").order("created_at",{ascending:false}).limit(20);
+  const {data:items}=await db.from("admin_listing_notifications").select("id,listing_id,seller_id,listing_title,created_at").gte("created_at",new Date(Date.now()-24*60*60*1000).toISOString()).order("created_at",{ascending:false}).limit(100);
   await renderAdminListingAlerts(items||[]);
   if(adminListingAlertsEnabled)window.soukiNotify?.("🆕 تم نشر إعلان جديد على سوقي: "+(n.listing_title||"إعلان جديد"));
  }).subscribe();
