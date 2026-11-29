@@ -514,3 +514,18 @@ html[data-souki-theme="dark"] .souki-audio-player{
   };
 })();
 </script>
+
+<style id="souki-chat-composer-text-contrast">
+/* The message editor sits on a dark-green capsule in both themes. Keep typed text readable. */
+#compose .composer-field #body,
+#compose.compose .composer-field textarea#body {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff !important;
+}
+#compose .composer-field #body::placeholder {
+  color: #c5d8cc !important;
+  -webkit-text-fill-color: #c5d8cc !important;
+  opacity: 1 !important;
+}
+</style>
