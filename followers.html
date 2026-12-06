@@ -30,7 +30,7 @@ async function init(){
  const {data:profiles,error:profilesError}=await db.from("profiles").select("id,display_name,avatar_url").in("id",ids);
  if(profilesError)console.warn("Follower profiles:",profilesError);
  const map=new Map((profiles||[]).map(p=>[p.id,p]));
- $("subtitle").textContent=rows.length.toLocaleString("ar-MA")+" شخص يتابع ملفك الشخصي";
+ const activeLang=(()=>{try{return localStorage.getItem("souki-language")||"ar"}catch(e){return"ar"}})();const count=rows.length.toLocaleString(activeLang==="fr"?"fr-FR":activeLang==="en"?"en-US":"ar-MA");$("subtitle").textContent=activeLang==="fr"?(count+" personne"+(rows.length>1?"s":"")+" suivent votre profil"):activeLang==="en"?(count+" follower"+(rows.length>1?"s":"")+" follow your profile"):(count+" شخص يتابع ملفك الشخصي");
  $("list").innerHTML=rows.map(row=>{const p=map.get(row.follower_id)||{};return '<a class="person" href="seller.html?id='+encodeURIComponent(row.follower_id)+'"><img class="avatar" loading="lazy" src="'+esc(p.avatar_url||fallback)+'" alt=""><div class="info"><div class="name">'+esc(p.display_name||"عضو في سوقي")+'</div><div class="meta">عضو في SOUKI</div></div><span class="open">عرض الملف ←</span></a>'}).join("");
 }
 init().catch(e=>{$("list").innerHTML='<div class="state">'+esc(e?.message||"حدث خطأ. أعد المحاولة.")+'</div>';console.error("Followers page:",e)});
