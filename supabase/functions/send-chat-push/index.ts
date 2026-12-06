@@ -5,8 +5,11 @@ const allowedOrigins = new Set([
   "https://salah1m.github.io",
   "https://souki-marketplace.pages.dev",
 ]);
+function isAllowedOrigin(origin: string | null) {
+  return !!origin && (allowedOrigins.has(origin) || /^https:\/\/[a-z0-9-]+\.souki-marketplace\.pages\.dev$/i.test(origin));
+}
 function corsHeaders(origin: string | null) {
-  const safeOrigin = origin && allowedOrigins.has(origin) ? origin : "https://salah1m.github.io";
+  const safeOrigin = isAllowedOrigin(origin) ? origin! : "https://salah1m.github.io";
   return {
     "Access-Control-Allow-Origin": safeOrigin,
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -166,13 +169,14 @@ Deno.serve(async (req: Request) => {
     }
 
     const origin = req.headers.get("Origin");
-    const appOrigin = origin && allowedOrigins.has(origin) ? origin : "https://salah1m.github.io";
+    const appOrigin = isAllowedOrigin(origin) ? origin! : "https://salah1m.github.io";
     // GitHub Pages serves this repository under /souki-marketplace/.
     // Cloudflare Pages serves from the domain root.
     const appBasePath = appOrigin === "https://salah1m.github.io" ? "/souki-marketplace" : "";
     const chatUrl = appOrigin + appBasePath + "/chat.html?id=" + encodeURIComponent(message.conversation_id);
     const isOrder = message.message_type === "order";
-    const notificationTitle = isOrder ? "طلب شراء جديد في سوقي" : "رسالة جديدة في سوقي";
+    const isOrderUpdate = message.message_type === "order_update";
+    const notificationTitle = isOrder ? "طلب شراء جديد في سوقي" : isOrderUpdate ? "تحديث طلبك في سوقي" : "رسالة جديدة في سوقي";
     const notificationBody = isOrder ? "لديك طلب شراء جديد. افتح سوقي للاطلاع على التفاصيل." : String(message.body || "").slice(0, 140);
     const payload = JSON.stringify({
       title: notificationTitle,
