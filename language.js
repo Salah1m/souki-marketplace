@@ -436,6 +436,7 @@ if(titles[document.title])document.title=titles[document.title];
   "تم استلام طلبك، سيتواصل معك البائع قريباً":"Votre demande est prise en charge. Le vendeur vous contactera bientôt.",
   "تم تأكيد الطلب، وسيتم تجهيزه للتوصيل":"Commande confirmée, préparation pour la livraison en cours",
   "طلبك في الطريق إليك 🚚":"Votre commande est en route 🚚",
+  "عذراً، تم رفض الطلب":"Désolé, votre demande a été refusée",
   "الحالة: تم تأكيد الطلب":"Statut : commande confirmée","الحالة: تم رفض الطلب":"Statut : demande refusée",
   "استلام الطلب":"Prendre en charge","تأكيد الطلب":"Confirmer la commande","تم شحن الطلب":"Commande expédiée","رفض الطلب":"Refuser la demande",
   "الاسم":"Nom","الهاتف":"Téléphone","العنوان":"Adresse","اللون":"Couleur","المقاس":"Taille","ملاحظات":"Notes"
@@ -455,6 +456,7 @@ if(titles[document.title])document.title=titles[document.title];
   "تم استلام طلبك، سيتواصل معك البائع قريباً":"Your order has been received. The seller will contact you soon.",
   "تم تأكيد الطلب، وسيتم تجهيزه للتوصيل":"Order confirmed and being prepared for delivery",
   "طلبك في الطريق إليك 🚚":"Your order is on its way 🚚",
+  "عذراً، تم رفض الطلب":"Sorry, your order was declined",
   "الحالة: تم تأكيد الطلب":"Status: order confirmed","الحالة: تم رفض الطلب":"Status: order declined",
   "استلام الطلب":"Accept order","تأكيد الطلب":"Confirm order","تم شحن الطلب":"Mark as shipped","رفض الطلب":"Decline order",
   "الاسم":"Name","الهاتف":"Phone","العنوان":"Address","اللون":"Color","المقاس":"Size","ملاحظات":"Notes"
