@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#087443">
+<title>المتابعون | SOUKI</title>
+<link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f4;color:#18251e;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+header{background:#103c29}.nav{height:56px;width:min(760px,calc(100% - 26px));margin:auto;display:flex;align-items:center;justify-content:space-between}.brand{color:#fff;text-decoration:none;font-size:20px;font-weight:900}.back{color:#fff;text-decoration:none;font-size:14px;font-weight:800}
+main{width:min(700px,calc(100% - 24px));margin:22px auto 40px}h1{font-size:22px;margin:0 0 5px}.sub{color:#6b776f;font-size:13px;margin:0 0 16px}.list{display:grid;gap:9px}.person{display:flex;align-items:center;gap:12px;padding:12px;background:#fff;border:1px solid #e3eae4;border-radius:14px;color:inherit;text-decoration:none}.avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#edf3ee}.info{min-width:0;flex:1}.name{font-weight:850}.meta{font-size:12px;color:#78847c;margin-top:3px}.open{font-size:12px;color:#087443;font-weight:800;white-space:nowrap}.state{background:#fff;border:1px dashed #cbd8ce;border-radius:14px;padding:24px;text-align:center;color:#6b776f}
+@media(max-width:560px){main{margin-top:16px}.person{padding:10px}.avatar{width:46px;height:46px}}
+</style></head>
+<body>
+<header><div class="nav"><a class="back" href="javascript:history.back()">← العودة</a><a class="brand" href="./">SOUKI · سوقي</a></div></header>
+<main><h1>المتابعون</h1><p class="sub" id="subtitle">الأشخاص الذين يتابعون ملفك الشخصي</p><section class="list" id="list"><div class="state">جارٍ تحميل المتابعين...</div></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db=window.supabase.createClient("https://fvaffhfopoxgrofyilqx.supabase.co","sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX");
+const $=id=>document.getElementById(id),sellerId=new URLSearchParams(location.search).get("id");
+const fallback="https://www.gravatar.com/avatar/?d=mp";
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function init(){
+ if(!sellerId){$("list").innerHTML='<div class="state">رابط القائمة غير صحيح.</div>';return}
+ const {data:{user},error:authError}=await db.auth.getUser();
+ if(authError||!user||user.id!==sellerId){$("list").innerHTML='<div class="state">قائمة المتابعين متاحة لصاحب الحساب فقط. سجّل الدخول إلى حسابك لعرضها.</div>';return}
+ const {data:rows,error}=await db.from("seller_follows").select("follower_id,created_at").eq("seller_id",sellerId).order("created_at",{ascending:false});
+ if(error){console.error("Followers list:",error);$("list").innerHTML='<div class="state">تعذر تحميل المتابعين: '+esc(error.message)+'</div>';return}
+ if(!rows?.length){$("list").innerHTML='<div class="state">لا يوجد متابعون حتى الآن. شارك رابط ملفك الشخصي ليتمكن الآخرون من متابعتك.</div>';return}
+ const ids=rows.map(x=>x.follower_id);
+ const {data:profiles,error:profilesError}=await db.from("profiles").select("id,display_name,avatar_url").in("id",ids);
+ if(profilesError)console.warn("Follower profiles:",profilesError);
+ const map=new Map((profiles||[]).map(p=>[p.id,p]));
+ $("subtitle").textContent=rows.length.toLocaleString("ar-MA")+" شخص يتابع ملفك الشخصي";
+ $("list").innerHTML=rows.map(row=>{const p=map.get(row.follower_id)||{};return '<a class="person" href="seller.html?id='+encodeURIComponent(row.follower_id)+'"><img class="avatar" loading="lazy" src="'+esc(p.avatar_url||fallback)+'" alt=""><div class="info"><div class="name">'+esc(p.display_name||"عضو في سوقي")+'</div><div class="meta">عضو في SOUKI</div></div><span class="open">عرض الملف ←</span></a>'}).join("");
+}
+init().catch(e=>{$("list").innerHTML='<div class="state">'+esc(e?.message||"حدث خطأ. أعد المحاولة.")+'</div>';console.error("Followers page:",e)});
+</script><script type="module" src="native-auth.js?v=6"></script><script src="language.js?v=7"></script>
+</body></html>
