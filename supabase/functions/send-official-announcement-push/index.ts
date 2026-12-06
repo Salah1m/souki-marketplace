@@ -96,7 +96,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const { data: announcement, error: announcementError } = await admin
-      .from("announcements").select("id,title,body").eq("id", body.announcement_id).maybeSingle();
+      .from("announcements").select("id,title,body,title_fr,body_fr,title_en,body_en").eq("id", body.announcement_id).maybeSingle();
     if (announcementError || !announcement) {
       return Response.json({ error: "Announcement not found" }, { status: 404, headers: cors });
     }
@@ -119,25 +119,21 @@ Deno.serve(async (req: Request) => {
     }
 
     const { data: prefs, error: prefsError } = await admin
-      .from("user_preferences").select("user_id,notifications_enabled").in("user_id", recipientIds);
+      .from("user_preferences").select("user_id,notifications_enabled,language").in("user_id", recipientIds);
     if (prefsError) {
       console.error("Official announcement preferences lookup failed:", prefsError.message);
       return Response.json({ error: "Could not load notification preferences" }, { status: 500, headers: cors });
     }
+    const preferenceByUser = new Map((prefs || []).map(row => [row.user_id, row]));
     const disabled = new Set((prefs || []).filter(row => row.notifications_enabled === false).map(row => row.user_id));
     const eligibleSubscriptions = (subscriptions || []).filter(row => !disabled.has(row.user_id));
     const eligibleTokens = (tokens || []).filter(row => !disabled.has(row.user_id));
 
-    const title = String(announcement.title || "إعلان جديد من سوقي").slice(0, 100);
-    const messageBody = String(announcement.body || "").replace(/\s+/g, " ").trim().slice(0, 140);
+    const titleFor = (userId: string) => { const lang = preferenceByUser.get(userId)?.language; return String(lang === "fr" ? (announcement.title_fr || announcement.title) : lang === "en" ? (announcement.title_en || announcement.title) : announcement.title || "إعلان جديد من سوقي").slice(0, 100); };
+    const bodyFor = (userId: string) => { const lang = preferenceByUser.get(userId)?.language; const value = lang === "fr" ? (announcement.body_fr || announcement.body) : lang === "en" ? (announcement.body_en || announcement.body) : announcement.body; return String(value || "اطّلع على الإعلان الجديد من فريق سوقي").replace(/\s+/g, " ").trim().slice(0, 140); };
     const targetUrl = "https://salah1m.github.io/souki-marketplace/announcements.html?id=" +
       encodeURIComponent(announcement.id);
-    const payload = JSON.stringify({
-      title,
-      body: messageBody || "اطّلع على الإعلان الجديد من فريق سوقي",
-      tag: "souki-official-" + announcement.id,
-      url: targetUrl,
-    });
+    const payloadFor = (userId: string) => JSON.stringify({ title: titleFor(userId), body: bodyFor(userId), tag: "souki-official-" + announcement.id, url: targetUrl });
 
     let webSent = 0;
     let webFailed = 0;
@@ -148,7 +144,7 @@ Deno.serve(async (req: Request) => {
       webpush.setVapidDetails(subject, publicKey, privateKey);
       for (const row of eligibleSubscriptions) {
         try {
-          await webpush.sendNotification(row.subscription, payload, { TTL: 86400, urgency: "high" });
+          await webpush.sendNotification(row.subscription, payloadFor(row.user_id), { TTL: 86400, urgency: "high" });
           webSent++;
         } catch (error) {
           webFailed++;
@@ -186,8 +182,8 @@ Deno.serve(async (req: Request) => {
                 message: {
                   token: row.token,
                   notification: {
-                    title: "📢 " + title,
-                    body: messageBody || "يوجد إعلان جديد من فريق سوقي",
+                    title: "📢 " + titleFor(row.user_id),
+                    body: bodyFor(row.user_id),
                   },
                   data: { url: targetUrl, announcement_id: String(announcement.id) },
                   android: {
