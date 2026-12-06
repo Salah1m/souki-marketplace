@@ -214,7 +214,7 @@ async function publishOrderStatusMessage(order,status){
   rejected:"⚠️ تحديث الطلب: نعتذر، لم يتم قبول طلبك."
  };
  const body=updates[status];if(!body)return;
- const {data:sent,error}=await db.from("messages").insert({conversation_id:order.conversation_id,sender_id:user.id,body,message_type:"text"}).select("id,sender_id,body,created_at,read_at,message_type").single();
+ const {data:sent,error}=await db.from("messages").insert({conversation_id:order.conversation_id,sender_id:user.id,body,message_type:"order_update"}).select("id,sender_id,body,created_at,read_at,message_type").single();
  if(error){console.warn("Order status message error:",error.message);return}
  await appendMessage(sent);
  db.functions.invoke("send-chat-push",{body:{message_id:sent.id}}).then(({error})=>{if(error)console.warn("Order status push error:",error.message)}).catch(err=>console.warn("Order status push error:",err));
