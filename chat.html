@@ -176,10 +176,10 @@ async function load(){
  const auth=await db.auth.getUser();user=auth.data.user;
  if(!user){showStatus("يجب تسجيل الدخول قبل إرسال الرسائل.");const b=document.createElement("button");b.className="login";b.textContent="تسجيل الدخول باستخدام Google";b.onclick=async()=>{try{if(window.soukiNativeGoogleLogin){await window.soukiNativeGoogleLogin(db);return}const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});if(error)alert(error.message)}catch(error){alert(error.message||error)}};$("status").appendChild(document.createElement("br"));$("status").appendChild(b);return}
  if(listingId){
-  const {data:l,error}=await db.from("listings").select("id,seller_id,title,status,communication_mode").eq("id",listingId).maybeSingle();
+  const {data:l,error}=await db.from("listings").select("id,seller_id,title,status,communication_mode,accepts_orders").eq("id",listingId).maybeSingle();
   if(error||!l||l.status!=="active"){showStatus("الإعلان غير متاح للمراسلة.");return}
   if(l.seller_id===user.id){showStatus("لا يمكنك بدء محادثة مع نفسك.");return}
-  if(!["chat","both"].includes(l.communication_mode||"whatsapp")){showStatus("هذا الإعلان لا يقبل الرسائل الداخلية.");return}
+  if(!["chat","both"].includes(l.communication_mode||"whatsapp")&&!l.accepts_orders){showStatus("هذا الإعلان لا يقبل الرسائل الداخلية.");return}
   otherId=l.seller_id;currentListingTitle=l.title;
   let found=await db.from("conversations").select("*").eq("listing_id",listingId).eq("buyer_id",user.id).maybeSingle();
   if(found.error){showStatus("تعذر فتح المحادثة: "+found.error.message);return}
@@ -209,7 +209,28 @@ async function appendMessage(m){
  if(document.querySelector('[data-message="'+m.id+'"]'))return;
  const mine=m.sender_id===user.id,el=document.createElement("div");
  el.className="bubble"+(mine?" mine":"")+(m.message_type==="image"||m.message_type==="audio"?" media-bubble":"");el.dataset.message=m.id;el.dataset.createdAt=String(Date.parse(m.created_at)||Date.now());
- if(m.message_type==="location"){
+ if(m.message_type==="order"){
+  const {data:o,error}=await db.from("listing_orders").select("id,listing_id,buyer_id,seller_id,customer_name,phone,address,quantity,options,status,created_at").eq("id",String(m.body||"")).maybeSingle();
+  if(error||!o){const fallback=document.createElement("div");fallback.textContent="🛒 طلب شراء";el.appendChild(fallback)}
+  else{
+   const card=document.createElement("div");card.style.cssText="min-width:min(100%,300px);display:grid;gap:8px;background:#f3faf5;border:1px solid #cfe6d6;border-radius:14px;padding:13px;color:#183c29";
+   const heading=document.createElement("strong");heading.textContent="🛒 طلب شراء جديد";card.appendChild(heading);
+   const line=(label,value)=>{if(value===null||value===undefined||value==="")return;const p=document.createElement("div");p.style.cssText="font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere";p.textContent=label+": "+value;card.appendChild(p)};
+   line("الاسم",o.customer_name);line("الهاتف",o.phone);line("العنوان",o.address);line("الكمية",o.quantity);
+   line("اللون",o.options?.color);line("المقاس",o.options?.size);line("ملاحظات",o.options?.notes);
+   const state=document.createElement("strong");state.style.fontSize="13px";state.textContent=o.status==="pending"?"الحالة: في انتظار تأكيد البائع":o.status==="confirmed"?"الحالة: تم تأكيد الطلب":"الحالة: تم رفض الطلب";card.appendChild(state);
+   if(user.id===o.seller_id&&o.status==="pending"){
+    const actions=document.createElement("div");actions.style.cssText="display:flex;gap:7px;margin-top:4px";
+    for(const [status,label] of [["confirmed","تأكيد الطلب"],["rejected","رفض الطلب"]]){
+     const btn=document.createElement("button");btn.type="button";btn.textContent=label;btn.style.cssText="flex:1;padding:9px;background:"+(status==="confirmed"?"#087443":"#b42318")+";color:#fff";
+     btn.onclick=async()=>{btn.disabled=true;const {error:updateError}=await db.from("listing_orders").update({status,updated_at:new Date().toISOString()}).eq("id",o.id).eq("seller_id",user.id);if(updateError){alert("تعذر تحديث الطلب: "+updateError.message);btn.disabled=false;return}state.textContent=status==="confirmed"?"الحالة: تم تأكيد الطلب":"الحالة: تم رفض الطلب";actions.remove();};
+     actions.appendChild(btn);
+    }
+    card.appendChild(actions);
+   }
+   el.appendChild(card);
+  }
+ }else if(m.message_type==="location"){
   let point=null;try{point=JSON.parse(m.body||"{}")}catch(e){}
   const lat=Number(point?.lat),lng=Number(point?.lng);
   if(Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180){
