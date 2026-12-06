@@ -120,6 +120,7 @@ jobs:
           fs.writeFileSync(manifestPath, manifest);
           NODE
 
+      # Native share bridge is used by profile sharing as well as other SOUKI share actions.
       - name: Add native Android share bridge for SOUKI
         working-directory: android-app
         run: |
