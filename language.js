@@ -432,8 +432,12 @@ if(titles[document.title])document.title=titles[document.title];
   "تعذر إرسال الطلب: ":"Impossible d’envoyer la demande : ",
   "طلب شراء جديد":"Nouvelle demande d’achat","طلب شراء":"Demande d’achat",
   "الحالة: في انتظار تأكيد البائع":"Statut : en attente de confirmation du vendeur",
+  "طلب جديد: في انتظار استلام البائع":"Nouvelle demande : en attente de prise en charge",
+  "تم استلام طلبك، سيتواصل معك البائع قريباً":"Votre demande est prise en charge. Le vendeur vous contactera bientôt.",
+  "تم تأكيد الطلب، وسيتم تجهيزه للتوصيل":"Commande confirmée, préparation pour la livraison en cours",
+  "طلبك في الطريق إليك 🚚":"Votre commande est en route 🚚",
   "الحالة: تم تأكيد الطلب":"Statut : commande confirmée","الحالة: تم رفض الطلب":"Statut : demande refusée",
-  "تأكيد الطلب":"Confirmer la commande","رفض الطلب":"Refuser la demande",
+  "استلام الطلب":"Prendre en charge","تأكيد الطلب":"Confirmer la commande","تم شحن الطلب":"Commande expédiée","رفض الطلب":"Refuser la demande",
   "الاسم":"Nom","الهاتف":"Téléphone","العنوان":"Adresse","اللون":"Couleur","المقاس":"Taille","ملاحظات":"Notes"
  }:{
   "اطلب الآن":"Order now","إرسال طلب شراء":"Place an order",
@@ -447,8 +451,12 @@ if(titles[document.title])document.title=titles[document.title];
   "تعذر إرسال الطلب: ":"Could not send order: ",
   "طلب شراء جديد":"New order","طلب شراء":"Order",
   "الحالة: في انتظار تأكيد البائع":"Status: awaiting seller confirmation",
+  "طلب جديد: في انتظار استلام البائع":"New order: awaiting seller pickup",
+  "تم استلام طلبك، سيتواصل معك البائع قريباً":"Your order has been received. The seller will contact you soon.",
+  "تم تأكيد الطلب، وسيتم تجهيزه للتوصيل":"Order confirmed and being prepared for delivery",
+  "طلبك في الطريق إليك 🚚":"Your order is on its way 🚚",
   "الحالة: تم تأكيد الطلب":"Status: order confirmed","الحالة: تم رفض الطلب":"Status: order declined",
-  "تأكيد الطلب":"Confirm order","رفض الطلب":"Decline order",
+  "استلام الطلب":"Accept order","تأكيد الطلب":"Confirm order","تم شحن الطلب":"Mark as shipped","رفض الطلب":"Decline order",
   "الاسم":"Name","الهاتف":"Phone","العنوان":"Address","اللون":"Color","المقاس":"Size","ملاحظات":"Notes"
  };
  const apply=root=>{
