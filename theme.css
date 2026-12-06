@@ -260,3 +260,62 @@ html[data-souki-theme="dark"] body.following-page .avatar{
   background:#243c2d!important;
   border:1px solid var(--souki-line);
 }
+
+
+/* Seller profile page: balanced surfaces and readable controls in dark mode. */
+html[data-souki-theme="dark"] .profile-page{
+ background:#19271e!important;
+ border-color:#304238!important;
+ box-shadow:0 8px 24px rgba(0,0,0,.22)!important;
+}
+html[data-souki-theme="dark"] .profile-page .stats{
+ background:#22352a!important;
+ color:#dce9df!important;
+ border:1px solid #344b3b!important;
+}
+html[data-souki-theme="dark"] .profile-tabs{
+ background:#19271e!important;
+ border-color:#304238!important;
+}
+html[data-souki-theme="dark"] .profile-tabs a,
+html[data-souki-theme="dark"] .profile-tabs span{
+ color:#c2d0c6!important;
+ background:transparent!important;
+}
+html[data-souki-theme="dark"] .profile-tabs .active{
+ color:#70d39a!important;
+ border-bottom-color:#35b978!important;
+}
+html[data-souki-theme="dark"] .profile-page .share-profile{
+ background:#087443!important;
+ color:#fff!important;
+ border-color:#087443!important;
+}
+html[data-souki-theme="dark"] .profile-page .profile-settings{
+ background:#243b2d!important;
+ color:#ccebd7!important;
+ border-color:#3b5a45!important;
+}
+html[data-souki-theme="dark"] .profile-page .bio-toggle{
+ color:#73d49c!important;
+}
+html[data-souki-theme="dark"] .profile-page .product{
+ background:#19271e!important;
+ color:#edf4ef!important;
+ border-color:#304238!important;
+ box-shadow:0 3px 12px rgba(0,0,0,.16)!important;
+}
+html[data-souki-theme="dark"] .profile-page .product .title{
+ color:#edf4ef!important;
+}
+html[data-souki-theme="dark"] .profile-page .product .meta{
+ color:#aab8af!important;
+}
+html[data-souki-theme="dark"] .profile-page .product .price{
+ color:#62d395!important;
+}
+html[data-souki-theme="dark"] .profile-page .state{
+ background:#19271e!important;
+ color:#aab8af!important;
+ border-color:#304238!important;
+}
