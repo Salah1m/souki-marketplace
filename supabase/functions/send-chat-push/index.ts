@@ -100,7 +100,7 @@ Deno.serve(async (req: Request) => {
     // resolution failures that previously caused every push request to return 404.
     const { data: message, error: messageError } = await admin
       .from("messages")
-      .select("id,body,sender_id,conversation_id")
+      .select("id,body,sender_id,conversation_id,message_type")
       .eq("id", body.message_id)
       .maybeSingle();
 
@@ -171,9 +171,12 @@ Deno.serve(async (req: Request) => {
     // Cloudflare Pages serves from the domain root.
     const appBasePath = appOrigin === "https://salah1m.github.io" ? "/souki-marketplace" : "";
     const chatUrl = appOrigin + appBasePath + "/chat.html?id=" + encodeURIComponent(message.conversation_id);
+    const isOrder = message.message_type === "order";
+    const notificationTitle = isOrder ? "طلب شراء جديد في سوقي" : "رسالة جديدة في سوقي";
+    const notificationBody = isOrder ? "لديك طلب شراء جديد. افتح سوقي للاطلاع على التفاصيل." : String(message.body || "").slice(0, 140);
     const payload = JSON.stringify({
-      title: "رسالة جديدة في سوقي",
-      body: String(message.body || "").slice(0, 140),
+      title: notificationTitle,
+      body: notificationBody,
       tag: "souki-chat-" + message.conversation_id,
       url: chatUrl,
       listing: listingTitle,
@@ -220,8 +223,8 @@ Deno.serve(async (req: Request) => {
                 message: {
                   token: row.token,
                   notification: {
-                    title: "رسالة جديدة في سوقي",
-                    body: String(message.body || "لديك رسالة جديدة").slice(0, 140),
+                    title: notificationTitle,
+                    body: notificationBody,
                   },
                   data: {
                     url: chatUrl,
