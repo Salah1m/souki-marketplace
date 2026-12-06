@@ -42,7 +42,7 @@ async function init(){
  if(followersResult.error)console.error("Seller followers:",followersResult.error);
  const profile=profileResult.data,ads=adsResult.data||[];
  $("name").textContent=profile?.display_name||tr.seller;
- $("handle").textContent="@"+String((profile?.display_name||"souki").trim().toLowerCase().replace(/\\s+/g,""));
+ $("handle").textContent="@"+String((profile?.display_name||"souki").trim().toLowerCase().replace(/\s+/g,""));
  $("adsHeading").textContent=tr.adsHeading;$("adsTabLabel").textContent=isFr?"Annonces":isEn?"Listings":"إعلاناته";
  document.querySelector(".back").textContent=tr.back;
  $("avatar").src=profile?.avatar_url||"https://www.gravatar.com/avatar/?d=mp";
