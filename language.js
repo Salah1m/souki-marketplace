@@ -325,7 +325,7 @@ if(titles[document.title])document.title=titles[document.title];
  const lang=(()=>{try{return localStorage.getItem("souki-language")||"ar"}catch(e){return"ar"}})();
  if(lang==="ar")return;
  const d=lang==="fr"?{
-  "الإعدادات":"Paramètres","تفضيلات العرض":"Préférences d’affichage","السيرة الذاتية للملف الشخصي":"Biographie du profil","نبذة قصيرة عنك أو عن متجرك":"Une courte présentation de vous ou de votre boutique","ستظهر هذه النبذة للزوار في ملفك الشخصي. الحد الأقصى 240 حرفاً.":"Cette présentation sera visible sur votre profil. 240 caractères maximum.","اكتب نبذة قصيرة عنك أو عن متجرك...":"Écrivez quelques mots sur vous ou votre boutique…",,"موقعك":"Votre emplacement","الإشعارات":"Notifications",
+  "الإعدادات":"Paramètres","تفضيلات العرض":"Préférences d’affichage","السيرة الذاتية للملف الشخصي":"Biographie du profil","نبذة قصيرة عنك أو عن متجرك":"Une courte présentation de vous ou de votre boutique","ستظهر هذه النبذة للزوار في ملفك الشخصي. الحد الأقصى 240 حرفاً.":"Cette présentation sera visible sur votre profil. 240 caractères maximum.","اكتب نبذة قصيرة عنك أو عن متجرك...":"Écrivez quelques mots sur vous ou votre boutique…","موقعك":"Votre emplacement","الإشعارات":"Notifications",
   "العملة المفضلة":"Devise préférée","مظهر الموقع":"Apparence du site","البلد":"Pays","المدينة":"Ville",
   "حفظ إعداداتي":"Enregistrer mes paramètres","اللغة":"Langue","فاتح":"Clair","داكن":"Sombre",
   "خصوصيتك مهمة":"Votre confidentialité est importante","تفعيل إشعارات الرسائل على الهاتف":"Activer les notifications de messages sur le téléphone",
@@ -333,7 +333,7 @@ if(titles[document.title])document.title=titles[document.title];
   "MAD - الدرهم المغربي":"MAD - Dirham marocain","EUR - اليورو":"EUR - Euro","USD - الدولار الأمريكي":"USD - Dollar américain",
   "المغرب":"Maroc","الجزائر":"Algérie","تونس":"Tunisie","مصر":"Égypte","السعودية":"Arabie saoudite","الإمارات":"Émirats arabes unis","فرنسا":"France","بلد آخر":"Autre pays"
  }:{
-  "الإعدادات":"Settings","تفضيلات العرض":"Display preferences","السيرة الذاتية للملف الشخصي":"Profile bio","نبذة قصيرة عنك أو عن متجرك":"A short introduction about you or your store","ستظهر هذه النبذة للزوار في ملفك الشخصي. الحد الأقصى 240 حرفاً.":"This bio will be visible to visitors on your profile. Maximum 240 characters.","اكتب نبذة قصيرة عنك أو عن متجرك...":"Write a short introduction about you or your store…",,"موقعك":"Your location","الإشعارات":"Notifications",
+  "الإعدادات":"Settings","تفضيلات العرض":"Display preferences","السيرة الذاتية للملف الشخصي":"Profile bio","نبذة قصيرة عنك أو عن متجرك":"A short introduction about you or your store","ستظهر هذه النبذة للزوار في ملفك الشخصي. الحد الأقصى 240 حرفاً.":"This bio will be visible to visitors on your profile. Maximum 240 characters.","اكتب نبذة قصيرة عنك أو عن متجرك...":"Write a short introduction about you or your store…","موقعك":"Your location","الإشعارات":"Notifications",
   "العملة المفضلة":"Preferred currency","مظهر الموقع":"Site appearance","البلد":"Country","المدينة":"City",
   "حفظ إعداداتي":"Save my settings","اللغة":"Language","فاتح":"Light","داكن":"Dark",
   "خصوصيتك مهمة":"Your privacy matters","تفعيل إشعارات الرسائل على الهاتف":"Enable message notifications on this phone",
