@@ -553,6 +553,8 @@ async function refreshAccountButton(){
  $("login").textContent="تسجيل الدخول أو إنشاء حساب";
  $("login").onclick=loginWithGoogle;
  const mark=$("brandmark");
+ const accountNav=document.querySelector('.navlinks a[href="account.html"]');
+ if(accountNav&&session?.user)accountNav.href="seller.html?id="+encodeURIComponent(session.user.id);
  if(!mark)return;
  mark.classList.remove("has-photo","profile-clickable");
  mark.innerHTML="س";
@@ -570,16 +572,16 @@ async function refreshAccountButton(){
  }
  mark.classList.add("profile-clickable");
  mark.setAttribute("role","link");mark.setAttribute("tabindex","0");
- mark.onclick=e=>{e.preventDefault();e.stopPropagation();location.href="account.html"};
+ mark.onclick=e=>{e.preventDefault();e.stopPropagation();location.href="seller.html?id="+encodeURIComponent(user.id)};
  mark.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();location.href="account.html"}};
 }
 async function loginWithGoogle(){try{if(window.soukiNativeGoogleLogin){await window.soukiNativeGoogleLogin(supabaseClient);return}const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:"https://salah1m.github.io/souki-marketplace/"}});if(error)toast("تعذر تسجيل الدخول: "+error.message)}catch(error){toast("تعذر تسجيل الدخول: "+(error.message||error))}}
-async function openProfile(){const {data:{user},error}=await supabaseClient.auth.getUser();if(error||!user){toast("يرجى تسجيل الدخول أولاً");return}location.href="account.html"}
+async function openProfile(){const {data:{user},error}=await supabaseClient.auth.getUser();if(error||!user){toast("يرجى تسجيل الدخول أولاً");return}location.href="seller.html?id="+encodeURIComponent(user.id)}
 $("login").onclick=loginWithGoogle;
 $("mobileHome").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
 $("mobileCategories").onclick=()=>$("categories").scrollIntoView({behavior:"smooth"});
 $("mobilePost").onclick=()=>$("openPost").click();
-$("mobileAccount").onclick=async()=>{const btn=$("mobileAccount");btn.disabled=true;try{const {data:{session}}=await supabaseClient.auth.getSession();if(session){location.href="account.html";return}loginWithGoogle()}finally{btn.disabled=false}};$("mobileMessages").onclick=()=>location.href="messages.html";
+$("mobileAccount").onclick=async()=>{const btn=$("mobileAccount");btn.disabled=true;try{const {data:{session}}=await supabaseClient.auth.getSession();if(session){location.href="seller.html?id="+encodeURIComponent(session.user.id);return}loginWithGoogle()}finally{btn.disabled=false}};$("mobileMessages").onclick=()=>location.href="messages.html";
 let unreadBadgeChannel=null,unreadRefreshTimer=null;
 async function refreshUnreadMessagesBadge(){
  const badges=[$("unreadMessagesBadge"),$("desktopUnreadMessagesBadge")].filter(Boolean);if(!badges.length)return;
