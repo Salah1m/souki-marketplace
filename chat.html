@@ -201,7 +201,7 @@ async function load(){
   $("status").textContent="لقد حظرت هذا المستخدم. يمكنك فك الحظر في أي وقت للعودة إلى المحادثة.";
   $("status").classList.remove("hidden");
  }else if(listingId){$("suggestions").classList.remove("hidden")}
- channel=db.channel("souki-chat-"+conversation.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+conversation.id},payload=>{if(payload.new.sender_id!==user.id)appendMessage(payload.new);}).on("postgres_changes",{event:"DELETE",schema:"public",table:"messages",filter:"conversation_id=eq."+conversation.id},payload=>{const el=document.querySelector('[data-message="'+payload.old.id+'"]');if(el)el.remove()}).on("postgres_changes",{event:"UPDATE",schema:"public",table:"listing_orders",filter:"conversation_id=eq."+conversation.id},payload=>{const el=document.querySelector('[data-order-id="'+payload.new.id+'"]');if(el){const state=el.querySelector(".souki-order-state");if(state){const labels={pending:"طلب جديد: في انتظار استلام البائع",received:"تم استلام طلبك، سيتواصل معك البائع قريباً",confirmed:"تم تأكيد الطلب، وسيتم تجهيزه للتوصيل",shipped:"طلبك في الطريق إليك 🚚",rejected:"عذراً، تم رفض الطلب"};state.textContent="الحالة: "+(labels[payload.new.status]||payload.new.status)}const actions=el.querySelector(".souki-order-actions");if(actions)actions.remove();}}).subscribe();
+ channel=db.channel("souki-chat-"+conversation.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+conversation.id},payload=>{if(payload.new.sender_id!==user.id)appendMessage(payload.new);}).on("postgres_changes",{event:"DELETE",schema:"public",table:"messages",filter:"conversation_id=eq."+conversation.id},payload=>{const el=document.querySelector('[data-message="'+payload.old.id+'"]');if(el)el.remove()}).on("postgres_changes",{event:"UPDATE",schema:"public",table:"listing_orders",filter:"conversation_id=eq."+conversation.id},payload=>{const el=document.querySelector('[data-order-id="'+payload.new.id+'"]');if(el&&typeof el._renderOrderStatus==="function")el._renderOrderStatus(payload.new.status)}).subscribe();
 }
 function openChatImage(src){const viewer=document.createElement("div");viewer.className="chat-image-viewer";viewer.setAttribute("role","dialog");viewer.setAttribute("aria-label","عرض الصورة");const img=document.createElement("img");img.src=src;img.alt="صورة المحادثة";const close=document.createElement("button");close.type="button";close.textContent="×";close.setAttribute("aria-label","إغلاق");const dismiss=()=>viewer.remove();viewer.addEventListener("click",e=>{if(e.target===viewer)dismiss()});close.addEventListener("click",dismiss);viewer.append(img,close);document.body.appendChild(viewer)}
 function placeMessageInChronologicalOrder(el){const box=$("messages"),stamp=Number(el.dataset.createdAt)||0,next=[...box.children].find(node=>node!==el&&node.dataset?.createdAt&&((Number(node.dataset.createdAt)||0)>stamp||((Number(node.dataset.createdAt)||0)===stamp&&String(node.dataset.message||"").localeCompare(String(el.dataset.message||""))>0)));if(next)box.insertBefore(el,next);else box.appendChild(el)}
@@ -240,6 +240,7 @@ async function appendMessage(m){
      card.appendChild(actions);
     }
    };
+   el._renderOrderStatus=renderStatus;
    renderStatus(o.status);
    el.appendChild(card);
   }
