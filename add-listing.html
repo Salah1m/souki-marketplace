@@ -35,20 +35,18 @@ main{width:min(680px,calc(100% - 24px));margin:24px auto 50px}
 .primary:disabled{opacity:.6;cursor:wait}
 .notice{padding:16px;border-radius:14px;background:#fff8e6;color:#755514;line-height:1.8;margin-bottom:15px}
 .hidden{display:none!important}
-/* Keep contact choice at the bottom, directly after the WhatsApp number */
-#adForm>#adPhoneField{order:6}
-#adForm>#communicationModeField{order:7}
-#adForm>.primary{order:8}
-/* Visual order only: photos first, then product details */
-#adForm>.field:nth-child(7){order:-1}
-#adForm>.field:nth-child(1){order:0}
-#adForm>.field:nth-child(2){order:1}
-#adForm>.field:nth-child(5){order:2}
-#adForm>.field:nth-child(3){order:3}
-#adForm>.field:nth-child(4){order:4}
-#adForm>.field:nth-child(6){order:5}
-#adForm>.field:nth-child(8){order:6}
-#adForm>.primary{order:7}
+/* Keep purchase and contact choices together at the bottom */
+#adForm>.photo-field{order:0}
+#adForm>#adTitleField{order:1}
+#adForm>#adPriceField{order:2}
+#adForm>#adConditionField{order:3}
+#adForm>#adDescriptionField{order:4}
+#adForm>#adCategoryField{order:5}
+#adForm>#adCityField{order:6}
+#adForm>#adPhoneField{order:7}
+#adForm>#communicationModeField{order:8}
+#adForm>#acceptsOrdersField{order:9}
+#adForm>.primary{order:10}
 @media(max-width:560px){
  .nav{height:64px;width:calc(100% - 24px)}
  .brand{font-size:21px}
@@ -164,12 +162,12 @@ main{width:min(680px,calc(100% - 24px));margin:24px auto 50px}
 <div id="authNotice" class="notice hidden">لإضافة إعلان، سجّل الدخول أولاً إلى حسابك في سوقي.<button class="login" id="loginBtn" type="button">تسجيل الدخول باستخدام Google</button></div>
 <section class="card">
 <form class="formgrid" id="adForm">
-<div class="field"><label for="adTitle">اسم المنتج</label><input id="adTitle" maxlength="90" required placeholder="مثلاً: iPhone 13 أو Samsung Galaxy"></div>
-<div class="field"><label for="adPrice">السعر بالدرهم</label><input id="adPrice" type="number" min="0" step="0.01" required placeholder="أدخل السعر"></div>
-<div class="field"><label for="adCondition">حالة المنتج</label><select id="adCondition" required><option value="">اختر حالة المنتج</option><option value="new">✨ جديد</option><option value="used">♻️ مستعمل</option></select></div>
-<div class="field"><label for="adDescription">وصف الإعلان</label><textarea id="adDescription" maxlength="5000" placeholder="اكتب تفاصيل المنتج وحالته ومميزاته..."></textarea></div>
-<div class="field"><label for="adCategory">الفئة</label><select id="adCategory" required><option value="">اختر الفئة</option></select></div>
-<div class="field"><label for="adCity">المدينة</label><select id="adCity" required><option value="">اختر المدينة</option></select></div>
+<div class="field" id="adTitleField"><label for="adTitle">اسم المنتج</label><input id="adTitle" maxlength="90" required placeholder="مثلاً: iPhone 13 أو Samsung Galaxy"></div>
+<div class="field" id="adPriceField"><label for="adPrice">السعر بالدرهم</label><input id="adPrice" type="number" min="0" step="0.01" required placeholder="أدخل السعر"></div>
+<div class="field" id="adConditionField"><label for="adCondition">حالة المنتج</label><select id="adCondition" required><option value="">اختر حالة المنتج</option><option value="new">✨ جديد</option><option value="used">♻️ مستعمل</option></select></div>
+<div class="field" id="adDescriptionField"><label for="adDescription">وصف الإعلان</label><textarea id="adDescription" maxlength="5000" placeholder="اكتب تفاصيل المنتج وحالته ومميزاته..."></textarea></div>
+<div class="field" id="adCategoryField"><label for="adCategory">الفئة</label><select id="adCategory" required><option value="">اختر الفئة</option></select></div>
+<div class="field" id="adCityField"><label for="adCity">المدينة</label><select id="adCity" required><option value="">اختر المدينة</option></select></div>
 <div class="field photo-field"><label for="adImages">صور المنتج (حتى 5 صور)</label><div class="upload-box" id="uploadBox"><div class="upload-symbol">＋</div><strong>إضافة صور</strong><span class="upload-button">اختيار من الهاتف</span><div class="preview" id="imagePreview"></div><input id="adImages" type="file" accept="image/*" multiple required aria-label="اختيار صور المنتج"></div><div class="hint">اختر صورة واحدة على الأقل، وحتى 5 صور.</div></div>
 <div class="field" id="adPhoneField"><label for="adPhone">رقم WhatsApp</label><input id="adPhone" type="tel" inputmode="numeric" placeholder="2126XXXXXXXX"><div class="hint">اكتب الرقم مع رمز الدولة، مثلاً 212.</div></div>
 <div class="field" id="communicationModeField"><label for="communicationMode">طريقة التواصل معك</label><select id="communicationMode" required><option value="both" selected>💬 محادثة داخل سوقي + WhatsApp</option><option value="chat">💬 المحادثة داخل سوقي فقط</option><option value="whatsapp">🟢 WhatsApp فقط</option></select><div class="hint">اختر كيف تريد أن يتواصل معك المشترون بخصوص هذا الإعلان.</div></div>
@@ -187,8 +185,16 @@ const categories=["سيارات","عقارات","هواتف وإلكترونيا
 const cities=["الدار البيضاء","الرباط","مراكش","فاس","طنجة","أكادير","مكناس","وجدة","القنيطرة","تطوان","آسفي","الجديدة","الناظور","بني ملال","خريبكة","العيون","الداخلة","ورزازات","الصويرة","سطات"];
 function fill(id,items){const select=$(id);const placeholder=select.options[0];select.replaceChildren(placeholder);items.forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value;select.add(option)});select.selectedIndex=0;select.disabled=false}
 fill("adCategory",categories);fill("adCity",cities);
-function updateContactFields(){const mode=$("communicationMode").value;const needsWhatsApp=mode==="whatsapp"||mode==="both";$("adPhoneField").classList.toggle("hidden",!needsWhatsApp);$("adPhone").required=needsWhatsApp;if(!needsWhatsApp)$("adPhone").value=""}
+function updateContactFields(){
+ const acceptsOrders=$("acceptsOrders").value==="true";
+ const mode=$("communicationMode").value;
+ const needsWhatsApp=!acceptsOrders&&(mode==="whatsapp"||mode==="both");
+ $("adPhoneField").classList.toggle("hidden",acceptsOrders||!needsWhatsApp);
+ $("communicationModeField").classList.toggle("hidden",acceptsOrders);
+ $("adPhone").required=needsWhatsApp;
+}
 $("communicationMode").addEventListener("change",updateContactFields);
+$("acceptsOrders").addEventListener("change",updateContactFields);
 updateContactFields();
 async function currentUser(){const {data:{user}}=await db.auth.getUser();return user}
 async function checkAuth(){const user=await currentUser();$("authNotice").classList.toggle("hidden",!!user);$("adForm").classList.toggle("hidden",!user);return user}
@@ -206,10 +212,10 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeLightbox()});
 
 $("adForm").onsubmit=async e=>{e.preventDefault();const user=await currentUser();if(!user){await checkAuth();return}
 const title=$("adTitle").value.trim(),price=Number($("adPrice").value),condition=$("adCondition").value,category=$("adCategory").value,city=$("adCity").value,files=[...$("adImages").files];
-const mode=$("communicationMode").value,phone=$("adPhone").value.replace(/\D/g,"");if(!title||!Number.isFinite(price)||price<0||!condition||!category||!city||!["chat","whatsapp","both"].includes(mode)||((mode==="whatsapp"||mode==="both")&&!phone)||files.length<1||files.length>5){alert("يرجى إكمال الحقول المطلوبة واختيار صورة واحدة على الأقل، وإدخال رقم WhatsApp عند اختياره.");return}
+const acceptsOrders=$("acceptsOrders").value==="true",selectedMode=$("communicationMode").value,mode=acceptsOrders?"chat":selectedMode,phone=acceptsOrders?"":$("adPhone").value.replace(/\D/g,"");if(!title||!Number.isFinite(price)||price<0||!condition||!category||!city||!["chat","whatsapp","both"].includes(mode)||(!acceptsOrders&&(mode==="whatsapp"||mode==="both")&&!phone)||files.length<1||files.length>5){alert("يرجى إكمال الحقول المطلوبة واختيار صورة واحدة على الأقل، وإدخال رقم WhatsApp عند اختياره.");return}
 const btn=$("publishBtn");btn.disabled=true;btn.textContent="جارٍ نشر الإعلان...";
 try{const imageUrls=[];for(const file of files){const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";const path=user.id+"/"+crypto.randomUUID()+"."+ext;const {error:upErr}=await db.storage.from("listing-images").upload(path,file,{contentType:file.type,upsert:false});if(upErr)throw upErr;const {data}=db.storage.from("listing-images").getPublicUrl(path);imageUrls.push(data.publicUrl)}
-const payload={seller_id:user.id,title,description:$("adDescription").value.trim(),price,product_condition:condition,category,city,whatsapp:phone,communication_mode:mode,accepts_orders:$("acceptsOrders").value==="true",image_urls:imageUrls};
+const payload={seller_id:user.id,title,description:$("adDescription").value.trim(),price,product_condition:condition,category,city,whatsapp:phone,communication_mode:mode,accepts_orders:acceptsOrders,image_urls:imageUrls};
 const {data:createdListing,error}=await db.from("listings").insert(payload).select("id").single();if(error)throw error;
 try{const {error:pushError}=await db.functions.invoke("send-admin-listing-push",{body:{listing_id:createdListing.id}});if(pushError)console.warn("Admin listing push failed:",pushError.message)}catch(pushError){console.warn("Admin listing push failed:",pushError)}
 sessionStorage.setItem("souki-success-toast","تم نشر إعلانك بنجاح!");location.href="./?published=1#latest";
