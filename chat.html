@@ -205,6 +205,20 @@ async function load(){
 }
 function openChatImage(src){const viewer=document.createElement("div");viewer.className="chat-image-viewer";viewer.setAttribute("role","dialog");viewer.setAttribute("aria-label","عرض الصورة");const img=document.createElement("img");img.src=src;img.alt="صورة المحادثة";const close=document.createElement("button");close.type="button";close.textContent="×";close.setAttribute("aria-label","إغلاق");const dismiss=()=>viewer.remove();viewer.addEventListener("click",e=>{if(e.target===viewer)dismiss()});close.addEventListener("click",dismiss);viewer.append(img,close);document.body.appendChild(viewer)}
 function placeMessageInChronologicalOrder(el){const box=$("messages"),stamp=Number(el.dataset.createdAt)||0,next=[...box.children].find(node=>node!==el&&node.dataset?.createdAt&&((Number(node.dataset.createdAt)||0)>stamp||((Number(node.dataset.createdAt)||0)===stamp&&String(node.dataset.message||"").localeCompare(String(el.dataset.message||""))>0)));if(next)box.insertBefore(el,next);else box.appendChild(el)}
+async function publishOrderStatusMessage(order,status){
+ const updates={
+  received:"📦 تحديث الطلب: استلم البائع طلبك، وسيتواصل معك قريباً.",
+  confirmed:"✅ تحديث الطلب: تم تأكيد طلبك، وسيتم تجهيزه للتوصيل.",
+  shipped:"🚚 تحديث الطلب: تم شحن طلبك، وهو في الطريق إليك.",
+  delivered:"🎉 تحديث الطلب: أكد المشتري استلام الطلب. شكراً لتسوقك عبر سوقي.",
+  rejected:"⚠️ تحديث الطلب: نعتذر، لم يتم قبول طلبك."
+ };
+ const body=updates[status];if(!body)return;
+ const {data:sent,error}=await db.from("messages").insert({conversation_id:order.conversation_id,sender_id:user.id,body,message_type:"text"}).select("id,sender_id,body,created_at,read_at,message_type").single();
+ if(error){console.warn("Order status message error:",error.message);return}
+ await appendMessage(sent);
+ db.functions.invoke("send-chat-push",{body:{message_id:sent.id}}).then(({error})=>{if(error)console.warn("Order status push error:",error.message)}).catch(err=>console.warn("Order status push error:",err));
+}
 async function appendMessage(m){
  if(document.querySelector('[data-message="'+m.id+'"]'))return;
  const mine=m.sender_id===user.id,el=document.createElement("div");
@@ -221,20 +235,22 @@ async function appendMessage(m){
    el.dataset.orderId=o.id;
    const state=document.createElement("strong");state.className="souki-order-state";state.style.cssText="display:block;font-size:13px;line-height:1.7;margin-top:4px";card.appendChild(state);
    const statusInfo={
-    pending:{text:"طلب جديد: في انتظار استلام البائع",next:[["received","استلام الطلب","#087443"],["rejected","رفض الطلب","#b42318"]]},
-    received:{text:"تم استلام طلبك، سيتواصل معك البائع قريباً",next:[["confirmed","تأكيد الطلب","#087443"],["rejected","رفض الطلب","#b42318"]]},
-    confirmed:{text:"تم تأكيد الطلب، وسيتم تجهيزه للتوصيل",next:[["shipped","تم شحن الطلب","#1769aa"]]},
-    shipped:{text:"طلبك في الطريق إليك 🚚",next:[]},
-    rejected:{text:"عذراً، تم رفض الطلب",next:[]}
+    pending:{text:"طلب جديد: في انتظار استلام البائع",sellerNext:[["received","استلام الطلب","#087443"],["rejected","رفض الطلب","#b42318"]]},
+    received:{text:"تم استلام طلبك، سيتواصل معك البائع قريباً",sellerNext:[["confirmed","تأكيد الطلب","#087443"],["rejected","رفض الطلب","#b42318"]]},
+    confirmed:{text:"تم تأكيد الطلب، وسيتم تجهيزه للتوصيل",sellerNext:[["shipped","تم شحن الطلب","#1769aa"]]},
+    shipped:{text:"طلبك في الطريق إليك 🚚",buyerNext:[["delivered","تأكيد استلام الطلب","#087443"]]},
+    delivered:{text:"تم تأكيد استلامك للطلب. شكراً لتسوقك معنا! 🎉"},
+    rejected:{text:"عذراً، تم رفض الطلب",sellerNext:[]}
    };
    const renderStatus=(status)=>{
     const info=statusInfo[status]||statusInfo.pending;state.textContent="الحالة: "+info.text;
     const previous=card.querySelector(".souki-order-actions");if(previous)previous.remove();
-    if(user.id===o.seller_id&&info.next.length){
+    const next=user.id===o.seller_id?(info.sellerNext||[]):user.id===o.buyer_id?(info.buyerNext||[]):[];
+    if(next.length){
      const actions=document.createElement("div");actions.className="souki-order-actions";actions.style.cssText="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px";
-     for(const [nextStatus,label,color] of info.next){
+     for(const [nextStatus,label,color] of next){
       const btn=document.createElement("button");btn.type="button";btn.textContent=label;btn.style.cssText="flex:1;min-width:115px;padding:10px 12px;border:0;border-radius:10px;background:"+color+";color:#fff;font-weight:800";
-      btn.onclick=async()=>{btn.disabled=true;const {error:updateError}=await db.from("listing_orders").update({status:nextStatus}).eq("id",o.id).eq("seller_id",user.id);if(updateError){alert("تعذر تحديث حالة الطلب: "+updateError.message);btn.disabled=false;return}o.status=nextStatus;renderStatus(nextStatus);};
+      btn.onclick=async()=>{btn.disabled=true;const query=db.from("listing_orders").update({status:nextStatus}).eq("id",o.id);if(user.id===o.seller_id)query.eq("seller_id",user.id);else query.eq("buyer_id",user.id);const {error:updateError}=await query;if(updateError){alert("تعذر تحديث حالة الطلب: "+updateError.message);btn.disabled=false;return}o.status=nextStatus;renderStatus(nextStatus);await publishOrderStatusMessage(o,nextStatus);};
       actions.appendChild(btn);
      }
      card.appendChild(actions);
