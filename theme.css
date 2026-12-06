@@ -319,3 +319,18 @@ html[data-souki-theme="dark"] .profile-page .state{
  color:#aab8af!important;
  border-color:#304238!important;
 }
+
+
+html[data-souki-theme="dark"] body.followers-page{background:#101a14!important;color:#edf4ef!important}
+html[data-souki-theme="dark"] body.followers-page header{background:#19271e!important;border-bottom:1px solid #304238!important}
+html[data-souki-theme="dark"] body.followers-page .person,
+html[data-souki-theme="dark"] body.followers-page .state{background:#1b2c22!important;color:#edf4ef!important;border-color:#344b3b!important;box-shadow:0 3px 12px rgba(0,0,0,.14)}
+html[data-souki-theme="dark"] body.followers-page h1,
+html[data-souki-theme="dark"] body.followers-page .name{color:#edf4ef!important}
+html[data-souki-theme="dark"] body.followers-page .sub,
+html[data-souki-theme="dark"] body.followers-page .meta{color:#b4c2b8!important}
+html[data-souki-theme="dark"] body.followers-page .brand,
+html[data-souki-theme="dark"] body.followers-page .back,
+html[data-souki-theme="dark"] body.followers-page .open{color:#73d6a0!important}
+html[data-souki-theme="dark"] body.followers-page .avatar{background:#263a2d!important;border:1px solid #3a5543}
+
