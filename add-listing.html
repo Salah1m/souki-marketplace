@@ -195,6 +195,30 @@ function updateContactFields(){
 $("communicationMode").addEventListener("change",updateContactFields);
 $("acceptsOrders").addEventListener("change",updateContactFields);
 updateContactFields();
+async function optimizeListingImage(file){
+ if(!["image/jpeg","image/png","image/webp","image/avif"].includes((file.type||"").toLowerCase()))return file;
+ if(file.size<450*1024&&file.type==="image/webp")return file;
+ if(typeof createImageBitmap!=="function")return file;
+ let bitmap;
+ try{
+  bitmap=await createImageBitmap(file);
+  const maxSide=1600,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+  if(scale===1&&file.size<700*1024)return file;
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const context=canvas.getContext("2d",{alpha:true});
+  if(!context)return file;
+  context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.82));
+  if(!blob||blob.size>=file.size)return file;
+  const base=(file.name||"listing-image").replace(/\.[^.]+$/,"").replace(/[^a-zA-Z0-9_-]/g,"_")||"listing-image";
+  return new File([blob],base+".webp",{type:"image/webp",lastModified:Date.now()});
+ }catch(error){
+  console.warn("Image optimization skipped; original will be uploaded:",error);
+  return file;
+ }finally{if(bitmap&&typeof bitmap.close==="function")bitmap.close();}
+}
 async function currentUser(){const {data:{user}}=await db.auth.getUser();return user}
 async function checkAuth(){const user=await currentUser();$("authNotice").classList.toggle("hidden",!!user);$("adForm").classList.toggle("hidden",!user);return user}
 $("loginBtn").onclick=async()=>{try{if(window.soukiNativeGoogleLogin){await window.soukiNativeGoogleLogin(db);return}const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});if(error)alert("تعذر تسجيل الدخول: "+error.message)}catch(error){alert("تعذر تسجيل الدخول: "+(error.message||error))}};
@@ -213,7 +237,7 @@ $("adForm").onsubmit=async e=>{e.preventDefault();const user=await currentUser()
 const title=$("adTitle").value.trim(),price=Number($("adPrice").value),condition=$("adCondition").value,category=$("adCategory").value,city=$("adCity").value,files=[...$("adImages").files];
 const acceptsOrders=$("acceptsOrders").value==="true",selectedMode=$("communicationMode").value,mode=acceptsOrders?"chat":selectedMode,phone=acceptsOrders?"":$("adPhone").value.replace(/\D/g,"");if(!title||!Number.isFinite(price)||price<0||!condition||!category||!city||!["chat","whatsapp","both"].includes(mode)||(!acceptsOrders&&(mode==="whatsapp"||mode==="both")&&!phone)||files.length<1||files.length>5){alert("يرجى إكمال الحقول المطلوبة واختيار صورة واحدة على الأقل، وإدخال رقم WhatsApp عند اختياره.");return}
 const btn=$("publishBtn");btn.disabled=true;btn.textContent="جارٍ نشر الإعلان...";
-try{const imageUrls=[];for(const file of files){const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";const path=user.id+"/"+crypto.randomUUID()+"."+ext;const {error:upErr}=await db.storage.from("listing-images").upload(path,file,{contentType:file.type,upsert:false});if(upErr)throw upErr;const {data}=db.storage.from("listing-images").getPublicUrl(path);imageUrls.push(data.publicUrl)}
+try{const imageUrls=[];for(const file of files){const optimizedFile=await optimizeListingImage(file);const ext=optimizedFile.type==="image/webp"?"webp":(optimizedFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";const path=user.id+"/"+crypto.randomUUID()+"."+ext;const {error:upErr}=await db.storage.from("listing-images").upload(path,optimizedFile,{contentType:optimizedFile.type||file.type,upsert:false});if(upErr)throw upErr;const {data}=db.storage.from("listing-images").getPublicUrl(path);imageUrls.push(data.publicUrl)}
 const payload={seller_id:user.id,title,description:$("adDescription").value.trim(),price,product_condition:condition,category,city,whatsapp:phone,communication_mode:mode,accepts_orders:acceptsOrders,image_urls:imageUrls};
 const {data:createdListing,error}=await db.from("listings").insert(payload).select("id").single();if(error)throw error;
 try{const {error:pushError}=await db.functions.invoke("send-admin-listing-push",{body:{listing_id:createdListing.id}});if(pushError)console.warn("Admin listing push failed:",pushError.message)}catch(pushError){console.warn("Admin listing push failed:",pushError)}
