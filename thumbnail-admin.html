@@ -14,7 +14,7 @@ a{background:#edf5ef;color:#087443;margin-inline-start:8px}
 .note{font-size:13px;background:#fff7e5;border:1px solid #f1dfb4;padding:12px;border-radius:12px}
 </style></head><body><main>
 <h1>تحسين صور الإعلانات</h1>
-<p>تتم معالجة صور الإعلانات القديمة على دفعات صغيرة من 5 إعلانات. الصور الأصلية تبقى محفوظة، وأي صورة مصغّرة موجودة مسبقاً يتم تجاوزها.</p>
+<p>تتم معالجة جميع صور كل إعلان على دفعات من 5 إعلانات. الصور المصغّرة التي أُنشئت سابقاً سيتم تجاوزها، والصور الأصلية تبقى محفوظة.</p>
 <div class="note">هذه العملية مخصصة لحساب المدير. اترك الصفحة مفتوحة أثناء المعالجة وانتظر ظهور النتيجة قبل الانتقال للدفعة التالية.</div>
 <p><strong id="batch">الدفعة الأولى: 5 إعلانات</strong></p>
 <button id="run">بدء معالجة الدفعة الأولى</button><a href="./">العودة إلى سوقي</a>
@@ -44,7 +44,7 @@ button.addEventListener("click",async()=>{
   if(!response.ok||!data.success)throw new Error(data.error||("فشل الطلب برمز "+response.status));
   status.textContent="اكتملت الدفعة.\nالإعلانات المفحوصة: "+data.processed_listings+
    "\nصور مصغّرة جديدة: "+data.created+"\nموجودة مسبقاً: "+data.already_had_thumbnail+
-   "\nتعذّر معالجتها: "+data.failed+"\n\n"+(data.results||[]).map(x=>x.listing_id+": "+x.status+
+   "\nتعذّر معالجتها: "+data.failed+"\n\n"+(data.results||[]).map(x=>x.listing_id+": صور جديدة "+x.images_created+"، موجودة "+x.images_existing+"، أخطاء "+x.images_failed+
    (x.saved_percent!==undefined?" (توفير "+x.saved_percent+"%)":"")+
    (x.reason?" — "+x.reason:"")).join("\n");
   nextOffset=data.next_offset;
