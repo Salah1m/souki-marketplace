@@ -14,43 +14,54 @@ a{background:#edf5ef;color:#087443;margin-inline-start:8px}
 .note{font-size:13px;background:#fff7e5;border:1px solid #f1dfb4;padding:12px;border-radius:12px}
 </style></head><body><main>
 <h1>تحسين صور الإعلانات</h1>
-<p>تتم معالجة جميع صور كل إعلان على دفعات من 5 إعلانات. الصور المصغّرة التي أُنشئت سابقاً سيتم تجاوزها، والصور الأصلية تبقى محفوظة.</p>
-<div class="note">هذه العملية مخصصة لحساب المدير. اترك الصفحة مفتوحة أثناء المعالجة وانتظر ظهور النتيجة قبل الانتقال للدفعة التالية.</div>
-<p><strong id="batch">الدفعة الأولى: 5 إعلانات</strong></p>
-<button id="run">بدء معالجة الدفعة الأولى</button><a href="./">العودة إلى سوقي</a>
+<p>تتم معالجة صورة واحدة في كل طلب لتجنب انتهاء مهلة الخادم. كل ضغطة تعالج حتى 5 صور بطلبات منفصلة. الصور المصغّرة الموجودة مسبقاً يتم تجاوزها، والصور الأصلية تبقى محفوظة.</p>
+<div class="note">هذه العملية مخصصة لحساب المدير. اترك الصفحة مفتوحة أثناء المعالجة. يمكنك متابعة التقدم بالضغط على الزر بعد ظهور النتيجة.</div>
+<p><strong id="batch">جاهز لمعالجة الصور</strong></p>
+<button id="run">معالجة 5 صور تالية</button><a href="./">العودة إلى سوقي</a>
 <div id="status" role="status">جاهز. لم تبدأ أي معالجة بعد.</div>
 </main>
 <script>
 const SUPABASE_URL="https://fvaffhfopoxgrofyilqx.supabase.co";
 const SUPABASE_KEY="sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX";
 const button=document.getElementById("run"),status=document.getElementById("status"),batch=document.getElementById("batch");
-let nextOffset=0;
+let nextOffset=Number(localStorage.getItem("soukiThumbOffset")||"0");
+let nextImageIndex=Number(localStorage.getItem("soukiThumbImageIndex")||"0");
+let finished=false;
 button.addEventListener("click",async()=>{
- if(nextOffset===null)return;
+ if(finished)return;
  button.disabled=true;
- status.textContent="تم الضغط. جارٍ التحقق من جلسة المدير…";
+ let created=0,exists=0,failed=0,processed=0;
+ const details=[];
  try{
   const raw=localStorage.getItem("sb-fvaffhfopoxgrofyilqx-auth-token");
   if(!raw)throw new Error("لم نعثر على جلسة دخول. افتح Souki وسجّل الدخول بحساب المدير في هذا المتصفح، ثم أعد فتح هذه الصفحة.");
   const saved=JSON.parse(raw);
   const token=saved?.access_token||saved?.currentSession?.access_token||saved?.session?.access_token;
   if(!token)throw new Error("جلسة الدخول غير مكتملة. سجّل الدخول إلى Souki من جديد.");
-  status.textContent="تم التحقق من الجلسة. جارٍ معالجة 5 إعلانات…";
-  const response=await fetch(SUPABASE_URL+"/functions/v1/generate-listing-thumbnail",{
-   method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+token},
-   body:JSON.stringify({action:"process_batch",offset:nextOffset})
-  });
-  const data=await response.json().catch(()=>({error:"استجابة غير مفهومة من الخادم."}));
-  if(!response.ok||!data.success)throw new Error(data.error||("فشل الطلب برمز "+response.status));
-  status.textContent="اكتملت الدفعة.\nالإعلانات المفحوصة: "+data.processed_listings+
-   "\nصور مصغّرة جديدة: "+data.created+"\nموجودة مسبقاً: "+data.already_had_thumbnail+
-   "\nتعذّر معالجتها: "+data.failed+"\n\n"+(data.results||[]).map(x=>x.listing_id+": صور جديدة "+x.images_created+"، موجودة "+x.images_existing+"، أخطاء "+x.images_failed+
-   (x.saved_percent!==undefined?" (توفير "+x.saved_percent+"%)":"")+
-   (x.reason?" — "+x.reason:"")).join("\n");
-  nextOffset=data.next_offset;
-  if(nextOffset===null){button.textContent="اكتملت جميع الدفعات";batch.textContent="انتهت الإعلانات المتاحة للمعالجة";}
-  else{button.textContent="معالجة الدفعة التالية (5 إعلانات)";batch.textContent="الدفعة التالية تبدأ من الإعلان رقم "+(nextOffset+1);}
- }catch(error){status.textContent="لم تكتمل المعالجة: "+(error.message||String(error));}
- finally{button.disabled=nextOffset===null;}
+  for(let i=0;i<5;i++){
+   status.textContent="جارٍ معالجة الصورة رقم "+(i+1)+" من 5 في هذه الدفعة…";
+   const response=await fetch(SUPABASE_URL+"/functions/v1/generate-listing-thumbnail",{
+    method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+token},
+    body:JSON.stringify({action:"process_next",offset:nextOffset,image_index:nextImageIndex})
+   });
+   const data=await response.json().catch(()=>({error:"استجابة غير مفهومة من الخادم."}));
+   if(!response.ok||!data.success)throw new Error(data.error||("فشل الطلب برمز "+response.status));
+   if(data.done){finished=true;break;}
+   if(data.skipped_listing){nextOffset=data.next_offset;nextImageIndex=0;i--;continue;}
+   const r=data.result||{};
+   processed++;
+   if(r.status==="created")created++;
+   else if(r.status==="exists")exists++;
+   else if(r.status==="failed")failed++;
+   details.push(data.listing_id+": صورة "+(data.image_index+1)+" — "+r.status+(r.saved_percent!==undefined?" (توفير "+r.saved_percent+"%)":"")+(r.reason?" — "+r.reason:""));
+   nextOffset=data.next_offset;nextImageIndex=data.next_image_index;
+   localStorage.setItem("soukiThumbOffset",String(nextOffset));
+   localStorage.setItem("soukiThumbImageIndex",String(nextImageIndex));
+  }
+  status.textContent="انتهت هذه الدفعة.\nالصور المفحوصة: "+processed+"\nصور جديدة: "+created+"\nموجودة مسبقاً: "+exists+"\nأخطاء: "+failed+"\n\n"+details.join("\n");
+  if(finished){button.textContent="اكتملت جميع الصور";batch.textContent="انتهت الصور المتاحة للمعالجة";button.disabled=true;}
+  else{button.textContent="معالجة 5 صور تالية";batch.textContent="موقع التقدم: الإعلان "+(nextOffset+1)+"، الصورة "+(nextImageIndex+1);}
+ }catch(error){status.textContent="توقفت الدفعة: "+(error.message||String(error))+"\nيمكنك الضغط مجدداً للمتابعة من آخر صورة محفوظة.";}
+ finally{if(!finished)button.disabled=false;}
 });
 </script></body></html>
