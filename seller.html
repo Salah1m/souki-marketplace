@@ -18,7 +18,7 @@ main{width:min(1050px,calc(100% - 24px));margin:14px auto 40px}.profile{backgrou
 <body><header><div class="nav"><a class="back" href="./#latest" aria-label="العودة إلى الإعلانات" id="backLink">←</a><a class="brand" href="./">SOUKI · سوقي</a><div class="nav-actions"><button class="nav-icon" id="shareProfileTop" type="button" aria-label="مشاركة الملف">↗</button><a class="nav-icon hidden" id="profileSettingsTop" href="settings.html" aria-label="الإعدادات">⚙</a></div></div></header>
 <main><section class="profile profile-page" id="profile"><div class="cover" id="cover" role="img" aria-label="صورة غلاف الملف الشخصي"><img id="coverImage" alt="" hidden><div class="cover-decor">📱　🎧　⌚</div><span class="cover-brand"><b>SOUKI</b><small>SHOPPING</small></span><input id="coverFile" type="file" accept="image/*" hidden></div><div class="profile-main"><img class="avatar" id="avatar" src="https://www.gravatar.com/avatar/?d=mp" alt="صورة البائع"><div class="identity"><div class="name" id="name">جارٍ تحميل الملف الشخصي...</div><div class="handle" id="handle"></div><div class="city" id="city"></div><div class="bio" id="bio"></div><button class="bio-toggle" id="bioToggle" type="button" hidden>عرض المزيد</button></div><div class="stats"><span id="adsCount">🛍️</span><a id="followers" class="followers-link" href="#">👥</a></div><div class="profile-actions"><button class="share-profile" id="shareProfile" type="button">مشاركة الملف</button><a class="profile-settings hidden" id="profileSettings" href="account.html">تعديل الملف الشخصي</a><button class="follow" id="follow" hidden>+ متابعة</button></div></div></section>
 <div class="profile-tabs"><span class="active">▣ <b id="adsTabLabel">إعلاناته</b></span><a id="followersTab" href="#">♧ <b id="followersTabLabel">المتابعون</b></a></div>
-<div class="heading"><h2 id="adsHeading">إعلانات هذا البائع</h2></div><section class="grid" id="ads"><div class="state">جارٍ تحميل الإعلانات...</div></section></main>
+<div class="heading"><h2 id="adsHeading">إعلانات هذا البائع</h2></div><section class="grid" id="ads"><div class="state">جارٍ تحميل الإعلانات...</div></section><div id="sellerLoadMoreWrap" style="text-align:center;padding:18px 0" hidden><button id="sellerLoadMore" type="button" style="border:0;border-radius:10px;background:#087443;color:#fff;padding:11px 24px;font:inherit;font-weight:800;cursor:pointer">عرض المزيد</button></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL="https://fvaffhfopoxgrofyilqx.supabase.co",KEY="sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX";
@@ -30,17 +30,55 @@ document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl
 const tr={loadingProfile:isFr?"Chargement du profil…":isEn?"Loading seller profile…":"جارٍ تحميل الملف الشخصي...",loadingFollowers:isFr?"Chargement des abonnés…":isEn?"Loading followers…":"جارٍ تحميل المتابعين...",loadingAds:isFr?"Chargement des annonces…":isEn?"Loading ads…":"جارٍ تحميل الإعلانات...",seller:isFr?"Vendeur sur SOUKI":isEn?"SOUKI seller":"بائع على سوقي",member:isFr?"Membre de SOUKI":isEn?"SOUKI member":"عضو في سوقي",adsHeading:isFr?"Annonces de ce vendeur":isEn?"Seller listings":"إعلانات هذا البائع",shareProfile:isFr?"Partager le profil":isEn?"Share profile":"مشاركة الملف الشخصي",editProfile:isFr?"Modifier le profil":isEn?"Edit profile":"تعديل الملف الشخصي",followersTab:isFr?"Abonnés":isEn?"Followers":"المتابعون",viewMore:isFr?"Voir plus":isEn?"Read more":"عرض المزيد",viewLess:isFr?"Voir moins":isEn?"Show less":"عرض أقل",backAria:isFr?"Retour":isEn?"Back":"رجوع",follow:isFr?"Suivre":isEn?"Follow":"+ متابعة",following:isFr?"✓ Suivi":isEn?"✓ Following":"✓ تتابعه",followers:n=>isFr?`${n} abonnés`:isEn?`${n} followers`:`${n} متابع`,ads:n=>isFr?`${n} annonces`:isEn?`${n} ads`:`${n} إعلان`,back:isFr?"← Retour":isEn?"← Back":"← رجوع",login:isFr?"Veuillez vous connecter d’abord pour suivre ce vendeur.":isEn?"Please sign in first to follow this seller.":"يرجى تسجيل الدخول أولاً لمتابعة البائع.",shareAd:isFr?"Partager l’annonce":isEn?"Share listing":"مشاركة الإعلان",copied:isFr?"Lien copié":isEn?"Link copied":"تم نسخ الرابط",shareError:isFr?"Impossible de partager ce lien.":isEn?"Could not share this link.":"تعذرت مشاركة الرابط.",noAds:isFr?"Aucune annonce disponible pour ce vendeur pour le moment.":isEn?"This seller has no available listings right now.":"لا توجد إعلانات متاحة لهذا البائع حالياً.",adsError:isFr?"Impossible de charger les annonces de ce vendeur. Actualisez la page.":isEn?"Could not load this seller’s listings. Please refresh.":"تعذر تحميل إعلانات هذا البائع. حاول تحديث الصفحة.",followError:isFr?"Impossible de mettre à jour l’abonnement. Réessayez.":isEn?"Could not update follow status. Please try again.":"تعذر تحديث المتابعة. حاول مرة أخرى."};
 const number=n=>Number(n||0).toLocaleString(isFr?"fr-FR":isEn?"en-US":"ar-MA");
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let sellerAdsOffset=0,sellerAdsHasMore=false,sellerAdsLoading=false;
+const SELLER_ADS_PAGE_SIZE=12;
+function sellerAdCard(ad,owner){
+ const img=Array.isArray(ad.image_urls)&&ad.image_urls[0]?ad.image_urls[0]:"https://www.gravatar.com/avatar/?d=mp";
+ return '<article class="product"><a class="product-link" href="listing.html?id='+encodeURIComponent(ad.id)+'"><img class="photo" loading="lazy" decoding="async" src="'+esc(img)+'" alt=""><div class="body"><div class="title">'+esc(ad.title)+'</div><div class="price">'+Number(ad.price||0).toLocaleString("ar-MA")+' درهم</div><div class="meta">📍 '+esc(ad.city)+'</div></div></a>'+(owner?'<button class="listing-share" type="button" data-listing-id="'+esc(ad.id)+'">↗ '+esc(tr.shareAd)+'</button>':'')+'</article>';
+}
+function renderSellerAds(items,owner,append=false){
+ if(!items.length&&!append){$("ads").innerHTML='<div class="state">'+esc(tr.noAds)+'</div>';return}
+ const html=items.map(ad=>sellerAdCard(ad,owner)).join("");
+ if(append)$("ads").insertAdjacentHTML("beforeend",html);else $("ads").innerHTML=html;
+}
+function updateSellerLoadMoreButton(){
+ const wrap=$("sellerLoadMoreWrap"),button=$("sellerLoadMore");
+ if(!wrap||!button)return;
+ wrap.hidden=!sellerAdsHasMore;
+ button.disabled=sellerAdsLoading;
+ button.textContent=sellerAdsLoading?(isFr?"Chargement…":isEn?"Loading…":"جارٍ تحميل المزيد…"):(isFr?"Voir plus":isEn?"Load more":"عرض المزيد");
+}
+async function loadMoreSellerAds(){
+ if(sellerAdsLoading||!sellerAdsHasMore)return;
+ sellerAdsLoading=true;updateSellerLoadMoreButton();
+ try{
+  const {data,error}=await pub.from("listings").select("id,title,price,city,image_urls,created_at,status")
+   .eq("seller_id",sellerId).eq("status","active")
+   .order("created_at",{ascending:false})
+   .range(sellerAdsOffset,sellerAdsOffset+SELLER_ADS_PAGE_SIZE-1);
+  if(error)throw error;
+  const items=data||[];
+  const owner=window.soukiSellerIsOwner===true;
+  renderSellerAds(items,owner,true);
+  sellerAdsOffset+=items.length;sellerAdsHasMore=items.length===SELLER_ADS_PAGE_SIZE;
+ }catch(error){console.warn("Seller more listings:",error);alert(isFr?"Impossible de charger plus d’annonces.":isEn?"Could not load more listings.":"تعذر تحميل المزيد من الإعلانات. حاول مرة أخرى.");}
+ finally{sellerAdsLoading=false;updateSellerLoadMoreButton();}
+}
 async function init(){
  $("shareProfile").textContent=tr.shareProfile;$("shareProfileTop").setAttribute("aria-label",tr.shareProfile);$("profileSettings").textContent=tr.editProfile;$("followersTabLabel").textContent=tr.followersTab;$("backLink").setAttribute("aria-label",tr.backAria);
  const showError=message=>{$("name").textContent=message;$("followers").textContent="";$("ads").innerHTML='<div class="state">'+esc(message)+'</div>';};
  const timeout=(promise,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error("انتهت مهلة الاتصال أثناء تحميل "+label)),15000))]);
  if(!sellerId){showError("رابط الملف الشخصي غير صحيح.");return;}
- const {data:sessionData}=await db.auth.getSession();const user=sessionData?.session?.user||null;
- const [profileResult,adsResult,followersResult]=await timeout(Promise.all([
+ const [sessionResult,profileResult,adsResult,followersResult]=await timeout(Promise.all([
+  db.auth.getSession(),
   pub.from("profiles").select("display_name,avatar_url,bio,cover_url").eq("id",sellerId).maybeSingle(),
-  pub.from("listings").select("id,title,price,city,image_urls,created_at,status").eq("seller_id",sellerId).eq("status","active").order("created_at",{ascending:false}),
+  pub.from("listings").select("id,title,price,city,image_urls,created_at,status",{count:"exact"}).eq("seller_id",sellerId).eq("status","active").order("created_at",{ascending:false}).range(0,11),
   pub.rpc("get_seller_follower_count",{p_seller_id:sellerId})
  ]),"بيانات البائع");
+ const user=sessionResult.data?.session?.user||null;
+ let totalAds=adsResult.count??(adsResult.data||[]).length;
+ sellerAdsOffset=(adsResult.data||[]).length;
+ sellerAdsHasMore=sellerAdsOffset<totalAds;
  if(profileResult.error)console.error("Seller profile:",profileResult.error);
  if(adsResult.error)console.error("Seller ads:",adsResult.error);
  if(followersResult.error)console.error("Seller followers:",followersResult.error);
@@ -51,7 +89,7 @@ async function init(){
  document.querySelector(".back").textContent=tr.back;
  $("avatar").src=profile?.avatar_url||"https://www.gravatar.com/avatar/?d=mp";$("bio").textContent=profile?.bio||"";const hasLongBio=String(profile?.bio||"").length>85;$("bioToggle").hidden=!hasLongBio;$("bioToggle").textContent=tr.viewMore;$("bioToggle").onclick=()=>{const expanded=$("bio").classList.toggle("expanded");$("bioToggle").textContent=expanded?tr.viewLess:tr.viewMore};
  if(profile?.cover_url){$("coverImage").src=profile.cover_url;$("coverImage").hidden=false;$("cover").classList.add("has-image")}
- const owner=user?.id===sellerId;
+ const owner=user?.id===sellerId;window.soukiSellerIsOwner=owner;
  $("adsHeading").textContent=owner?(isFr?"Mes annonces":isEn?"My listings":"إعلاناتي"):tr.adsHeading;
  $("adsTabLabel").textContent=owner?(isFr?"Mes annonces":isEn?"My listings":"إعلاناتي"):(isFr?"Annonces":isEn?"Listings":"إعلاناته");
  if(owner){$("followers").href="followers.html?id="+encodeURIComponent(sellerId);$("followersTab").href="followers.html?id="+encodeURIComponent(sellerId)}else{$("followers").removeAttribute("href");$("followersTab").removeAttribute("href");$("followers").setAttribute("aria-disabled","true");$("followersTab").setAttribute("aria-disabled","true")}
@@ -61,8 +99,10 @@ async function init(){
  $("city").textContent=ads.length?"📍 "+(ads[0].city||""):tr.member;
  $("adsCount").textContent="🛍️ "+tr.ads(number(ads.length));
  if(adsResult.error){$("ads").innerHTML='<div class="state">'+esc(tr.adsError)+'</div>';return;}
- if(!ads.length){$("ads").innerHTML='<div class="state">'+esc(tr.noAds)+'</div>';}
- else{$("ads").innerHTML=ads.map(ad=>{const img=Array.isArray(ad.image_urls)&&ad.image_urls[0]?ad.image_urls[0]:"https://www.gravatar.com/avatar/?d=mp";const card='<article class="product"><a class="product-link" href="listing.html?id='+encodeURIComponent(ad.id)+'"><img class="photo" loading="lazy" src="'+esc(img)+'" alt=""><div class="body"><div class="title">'+esc(ad.title)+'</div><div class="price">'+Number(ad.price||0).toLocaleString("ar-MA")+' درهم</div><div class="meta">📍 '+esc(ad.city)+'</div></div></a>'+(owner?'<button class="listing-share" type="button" data-listing-id="'+esc(ad.id)+'">↗ '+esc(tr.shareAd)+'</button>':'')+'</article>';return card;}).join("");if(owner){$("ads").querySelectorAll(".listing-share").forEach(button=>{button.addEventListener("click",async event=>{event.preventDefault();event.stopPropagation();const url=new URL("listing.html?id="+encodeURIComponent(button.dataset.listingId),location.href).href;button.disabled=true;try{if(window.SoukiNativeShare&&typeof window.SoukiNativeShare.share==="function"){window.SoukiNativeShare.share(tr.shareAd,url)}else if(navigator.share){await navigator.share({title:tr.shareAd,text:isFr?"Découvrez cette annonce sur SOUKI":isEn?"Check out this listing on SOUKI":"شاهد هذا الإعلان على سوقي",url})}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);const original=button.textContent;button.textContent="✓ "+tr.copied;setTimeout(()=>{button.textContent=original},2200)}else{prompt(tr.shareAd,url)}}catch(error){if(error.name!=="AbortError"){console.warn("Listing share:",error);alert(tr.shareError)}}finally{button.disabled=false}})});}}
+ renderSellerAds(ads,owner);
+ $("adsCount").textContent="🛍️ "+tr.ads(number(totalAds));
+ updateSellerLoadMoreButton();
+ $("sellerLoadMore").onclick=loadMoreSellerAds;
  const btn=$("follow");
  const shareProfile=async()=>{const url=location.href.split("#")[0];try{const shareTitle=isFr?"Partager le profil":isEn?"Share profile":"مشاركة الملف الشخصي";if(window.SoukiNativeShare&&typeof window.SoukiNativeShare.share==="function"){window.SoukiNativeShare.share(shareTitle,url);return}if(navigator.share){await navigator.share({title:shareTitle,text:isFr?"Découvrez ce profil sur SOUKI":isEn?"View this seller on SOUKI":"شاهد هذا الملف الشخصي على سوقي",url})}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);["shareProfile","shareProfileTop"].forEach(id=>{const el=$(id);if(el)el.textContent="✓"});setTimeout(()=>{const a=$("shareProfile");if(a)a.textContent=tr.shareProfile;const b=$("shareProfileTop");if(b)b.textContent="↗"},2200)}else{prompt(isFr?"Copiez le lien du profil":isEn?"Copy profile link":"انسخ رابط الملف الشخصي",url)}}catch(e){if(e.name!=="AbortError")console.warn("Profile share:",e)}};
  $("shareProfile").onclick=shareProfile;$("shareProfileTop").onclick=shareProfile;
