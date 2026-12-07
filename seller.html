@@ -32,9 +32,24 @@ const number=n=>Number(n||0).toLocaleString(isFr?"fr-FR":isEn?"en-US":"ar-MA");
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let sellerAdsOffset=0,sellerAdsHasMore=false,sellerAdsLoading=false,sellerAdsObserver=null;
 const SELLER_ADS_PAGE_SIZE=12;
+function listingThumbnailUrl(originalUrl){
+ try{
+  const u=new URL(originalUrl);
+  if(u.hostname!=="fvaffhfopoxgrofyilqx.supabase.co")return originalUrl;
+  const marker="/storage/v1/object/public/listing-images/";
+  const i=u.pathname.indexOf(marker);
+  if(i<0)return originalUrl;
+  const path=decodeURIComponent(u.pathname.slice(i+marker.length));
+  const slash=path.lastIndexOf("/");
+  const file=path.slice(slash+1),base=file.replace(/\.[^.]+$/,"");
+  const thumbPath=path.slice(0,slash+1)+"thumbs/"+base+".webp";
+  return SUPABASE_URL+marker+thumbPath.split("/").map(encodeURIComponent).join("/");
+ }catch(e){return originalUrl}
+}
 function sellerAdCard(ad,owner){
- const img=Array.isArray(ad.image_urls)&&ad.image_urls[0]?ad.image_urls[0]:"https://www.gravatar.com/avatar/?d=mp";
- return '<article class="product"><a class="product-link" href="listing.html?id='+encodeURIComponent(ad.id)+'"><img class="photo" loading="lazy" decoding="async" src="'+esc(img)+'" alt=""><div class="body"><div class="title">'+esc(ad.title)+'</div><div class="price">'+Number(ad.price||0).toLocaleString("ar-MA")+' درهم</div><div class="meta">📍 '+esc(ad.city)+'</div></div></a>'+(owner?'<button class="listing-share" type="button" data-listing-id="'+esc(ad.id)+'">↗ '+esc(tr.shareAd)+'</button>':'')+'</article>';
+ const original=Array.isArray(ad.image_urls)&&ad.image_urls[0]?ad.image_urls[0]:"https://www.gravatar.com/avatar/?d=mp";
+ const img=listingThumbnailUrl(original);
+ return '<article class="product"><a class="product-link" href="listing.html?id='+encodeURIComponent(ad.id)+'"><img class="photo" loading="lazy" decoding="async" src="'+esc(img)+'" data-original-src="'+esc(original)+'" onerror="this.onerror=null;this.src=this.dataset.originalSrc" alt=""><div class="body"><div class="title">'+esc(ad.title)+'</div><div class="price">'+Number(ad.price||0).toLocaleString("ar-MA")+' درهم</div><div class="meta">📍 '+esc(ad.city)+'</div></div></a>'+(owner?'<button class="listing-share" type="button" data-listing-id="'+esc(ad.id)+'">↗ '+esc(tr.shareAd)+'</button>':'')+'</article>';
 }
 function renderSellerAds(items,owner,append=false){
  if(!items.length&&!append){$("ads").innerHTML='<div class="state">'+esc(tr.noAds)+'</div>';return}
