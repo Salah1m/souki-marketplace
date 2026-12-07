@@ -105,7 +105,33 @@ html[data-souki-theme="dark"] .tools .minor{background:#223b2d;color:#c5ecd3;bor
 #compose .composer-field #body{color:#f3fff7!important;-webkit-text-fill-color:#f3fff7!important;caret-color:#f3fff7!important}
 #compose .composer-field #body::placeholder{color:#b9d3c3!important;-webkit-text-fill-color:#b9d3c3!important;opacity:1}
 </style><script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script><style>.bubble.media-bubble{display:inline-flex;flex-direction:column;align-items:flex-start;width:fit-content!important;max-width:min(58%,230px)!important;padding:7px 8px!important;gap:2px}.bubble.media-bubble img.chat-image{display:block;width:auto!important;max-width:min(165px,44vw)!important;max-height:175px!important;object-fit:contain;border-radius:10px;cursor:zoom-in}.bubble.media-bubble audio{display:block;width:175px!important;max-width:100%!important;height:34px!important;margin:3px 0!important}.bubble .message-text{font-size:14px;line-height:1.5}.chat-image-viewer{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;padding:18px;cursor:zoom-out}.chat-image-viewer img{max-width:100%;max-height:88dvh;object-fit:contain;border-radius:8px}.chat-image-viewer button{position:absolute;top:calc(env(safe-area-inset-top) + 16px);left:16px;width:44px;height:44px;border-radius:50%;background:#ffffff22;color:white;font-size:25px}.bubble.media-bubble .upload-state{font-size:11px;color:#8da99a;margin-top:5px}.bubble.media-bubble.upload-pending{opacity:.84}.bubble.media-bubble.upload-failed .upload-state{color:#ff9b91}</style></head><body>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script><style>.bubble.media-bubble{display:inline-flex;flex-direction:column;align-items:flex-start;width:fit-content!important;max-width:min(58%,230px)!important;padding:7px 8px!important;gap:2px}.bubble.media-bubble img.chat-image{display:block;width:auto!important;max-width:min(165px,44vw)!important;max-height:175px!important;object-fit:contain;border-radius:10px;cursor:zoom-in}.bubble.media-bubble audio{display:block;width:175px!important;max-width:100%!important;height:34px!important;margin:3px 0!important}.bubble .message-text{font-size:14px;line-height:1.5}.chat-image-viewer{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;padding:18px;cursor:zoom-out}.chat-image-viewer img{max-width:100%;max-height:88dvh;object-fit:contain;border-radius:8px}.chat-image-viewer button{position:absolute;top:calc(env(safe-area-inset-top) + 16px);left:16px;width:44px;height:44px;border-radius:50%;background:#ffffff22;color:white;font-size:25px}.bubble.media-bubble .upload-state{font-size:11px;color:#8da99a;margin-top:5px}.bubble.media-bubble.upload-pending{opacity:.84}.bubble.media-bubble.upload-failed .upload-state{color:#ff9b91}</style><style>
+/* Order cards: clear hierarchy and accessible contrast in both themes */
+.souki-order-card{width:min(100%,390px);min-width:min(100%,300px);display:grid;gap:11px;padding:16px;border-radius:18px;background:linear-gradient(145deg,#f7fcf8,#edf7f0);border:1px solid #cce5d3;color:#183c29;box-shadow:0 4px 14px rgba(16,65,39,.07);line-height:1.65}
+.souki-order-heading{display:block;font-size:16px;font-weight:850;color:#075d39;padding-bottom:9px;border-bottom:1px solid #d6e9dc}
+.souki-order-card>div{font-size:14px;line-height:1.7;color:#294638}
+.souki-order-state{display:block;font-size:13px;line-height:1.75;margin-top:3px;padding:10px 11px;border-radius:11px;background:#e4f3e9;color:#075d39;font-weight:850}
+.souki-order-actions button{min-height:46px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+html[data-souki-theme="dark"] .souki-order-card{background:linear-gradient(145deg,#20392b,#192d22)!important;border-color:#3d654b!important;color:#f1f8f3!important;box-shadow:0 5px 18px rgba(0,0,0,.22)}
+html[data-souki-theme="dark"] .souki-order-heading{color:#b9f0cb!important;border-bottom-color:#365542}
+html[data-souki-theme="dark"] .souki-order-card>div{color:#e4efe7!important}
+html[data-souki-theme="dark"] .souki-order-state{background:#294b36!important;color:#c9f5d6!important;border:1px solid #3d6a4c}
+html[data-souki-theme="dark"] .souki-order-actions button{filter:brightness(1.08)}
+@media(max-width:560px){.souki-order-card{width:100%;min-width:0;padding:14px;border-radius:16px;gap:10px}.souki-order-card>div{font-size:13px}}
+</style><style>
+/* Show the exact listing attached to each order */
+.souki-order-product{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;background:#e8f4ec;border:1px solid #d4e9da;min-width:0}
+.souki-order-product-image,.souki-order-product-placeholder{width:76px;height:76px;min-width:76px;object-fit:cover;border-radius:11px;background:#dcebe0}
+.souki-order-product-placeholder{display:grid;place-items:center;font-size:30px}
+.souki-order-product-details{display:grid;gap:5px;min-width:0}
+.souki-order-product-label{font-size:11px;color:#587463;font-weight:700}
+.souki-order-product-title{font-size:15px;line-height:1.5;color:#174d31;overflow-wrap:anywhere}
+html[data-souki-theme="dark"] .souki-order-product{background:#172a1e!important;border-color:#365a41!important}
+html[data-souki-theme="dark"] .souki-order-product-image,html[data-souki-theme="dark"] .souki-order-product-placeholder{background:#263d2d}
+html[data-souki-theme="dark"] .souki-order-product-label{color:#a9d9b7!important}
+html[data-souki-theme="dark"] .souki-order-product-title{color:#e8f7ec!important}
+@media(max-width:560px){.souki-order-product-image,.souki-order-product-placeholder{width:68px;height:68px;min-width:68px}}
+</style></head><body>
 <header class="top"><a href="./">سوقي · SOUKI</a><a href="messages.html">الرسائل ←</a></header>
 <main class="wrap"><section class="panel"><div class="head"><div class="chat-person"><img id="sellerAvatar" class="chat-person-avatar" alt="" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="><div class="chat-person-info"><strong id="sellerName">مستخدم سوقي</strong><a id="title" class="chat-listing-link" href="./">محادثة الإعلان</a></div></div><small id="subtitle">رسائلك الخاصة مع البائع</small></div><div id="tools" class="tools hidden"><button class="minor" id="block" type="button">حظر المستخدم</button><button class="minor" id="report" type="button">الإبلاغ عن المحادثة</button></div><div id="selectionToolbar" class="selection-toolbar hidden" aria-live="polite"><span id="selectionCount">تم تحديد 0 رسالة</span><button type="button" id="cancelSelection" class="selection-cancel">إلغاء</button><button type="button" id="deleteSelected" class="selection-delete">حذف المحدد</button></div><div id="status" class="status">جارٍ تحميل المحادثة...</div><div id="messages" class="messages hidden" aria-live="polite"></div><div id="suggestions" class="suggestions hidden"><button type="button" data-quick="السلام عليكم، هل لا يزال هذا المنتج متوفراً؟">هل المنتج متوفر؟</button><button type="button" data-quick="مرحباً، هل يمكن معرفة آخر سعر؟">هل السعر قابل للتفاوض؟</button><button type="button" data-quick="مرحباً، أريد معرفة المزيد من التفاصيل حول هذا المنتج.">أريد تفاصيل أكثر</button></div><form id="compose" class="compose hidden"><div class="composer-field"><button class="media-btn mic-main" id="recordAudio" type="button" title="تسجيل رسالة صوتية" aria-label="تسجيل رسالة صوتية"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button class="media-btn image-main" id="pickImage" type="button" title="إرفاق صورة" aria-label="إرفاق صورة"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="10" r="1.6" fill="currentColor"/><path d="m4 17 5-5 3.5 3 2.5-2 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="media-btn location-main" id="shareLocation" type="button" title="إرسال الموقع" aria-label="إرسال الموقع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden><textarea id="body" maxlength="4000" placeholder="اكتب رسالتك..."></textarea></div><button class="send" id="send" type="submit" aria-label="إرسال الرسالة">➤</button><div id="recordingBar" class="recording-bar hidden"><div class="voice-wave" aria-hidden="true"><i style="--h:8px"></i><i style="--h:15px"></i><i style="--h:22px"></i><i style="--h:29px"></i><i style="--h:13px"></i><i style="--h:20px"></i><i style="--h:27px"></i><i style="--h:11px"></i><i style="--h:18px"></i><i style="--h:25px"></i><i style="--h:9px"></i><i style="--h:16px"></i><i style="--h:23px"></i><i style="--h:30px"></i><i style="--h:14px"></i><i style="--h:21px"></i><i style="--h:28px"></i><i style="--h:12px"></i><i style="--h:19px"></i><i style="--h:26px"></i><i style="--h:10px"></i><i style="--h:17px"></i><i style="--h:24px"></i><i style="--h:8px"></i></div><div class="recording-meta"><span class="recording-status"><i aria-hidden="true"></i><span>جارٍ التسجيل</span></span><span id="recordTimer">00:00</span></div><button type="button" class="voice-control" id="pauseRecording" aria-label="إيقاف مؤقت" title="إيقاف مؤقت">Ⅱ</button><button type="button" class="voice-send-round" id="sendVoice" aria-label="إرسال التسجيل" title="إرسال التسجيل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2 21 3l-7.2 18-2.4-7.1L3 11.2Zm8.4 2.7L21 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="voice-delete-round" id="cancelRecording" aria-label="حذف التسجيل" title="حذف التسجيل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div id="mediaHint" class="media-hint" aria-live="polite"></div></form></section></main>
 <div id="locationDialog" class="dialog-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="locationTitle"><div class="dialog-card location-dialog"><h3 id="locationTitle">إرسال موقع</h3><p>اضغط على الخريطة لتحديد المكان، أو استخدم موقعك الحالي. لن يُرسل الموقع إلا بعد تأكيدك.</p><div id="locationMap" aria-label="خريطة تحديد الموقع"></div><div class="location-actions"><button type="button" class="dialog-cancel" id="useMyLocation">موقعي الحالي</button><span id="locationCoordinates">لم يتم تحديد موقع بعد</span></div><div class="dialog-actions"><button type="button" class="dialog-cancel" id="cancelLocation">إلغاء</button><button type="button" class="dialog-primary" id="sendLocation" disabled>إرسال الموقع</button></div></div></div><div id="reportDialog" class="dialog-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reportTitle"><div class="dialog-card"><h3 id="reportTitle">الإبلاغ عن المحادثة</h3><p>أخبر إدارة سوقي بسبب الإبلاغ. سيصل البلاغ إلى فريق الدعم لمراجعته.</p><textarea id="reportReason" maxlength="1200" placeholder="اكتب سبب الإبلاغ هنا..."></textarea><div class="dialog-note" id="reportFeedback">يرجى كتابة سبب واضح لا يقل عن 3 أحرف.</div><div class="dialog-actions"><button type="button" class="dialog-cancel" id="cancelReport">إلغاء</button><button type="button" class="dialog-primary" id="submitReport">إرسال البلاغ</button></div></div></div>
@@ -176,10 +202,10 @@ async function load(){
  const auth=await db.auth.getUser();user=auth.data.user;
  if(!user){showStatus("يجب تسجيل الدخول قبل إرسال الرسائل.");const b=document.createElement("button");b.className="login";b.textContent="تسجيل الدخول باستخدام Google";b.onclick=async()=>{try{if(window.soukiNativeGoogleLogin){await window.soukiNativeGoogleLogin(db);return}const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});if(error)alert(error.message)}catch(error){alert(error.message||error)}};$("status").appendChild(document.createElement("br"));$("status").appendChild(b);return}
  if(listingId){
-  const {data:l,error}=await db.from("listings").select("id,seller_id,title,status,communication_mode").eq("id",listingId).maybeSingle();
+  const {data:l,error}=await db.from("listings").select("id,seller_id,title,status,communication_mode,accepts_orders").eq("id",listingId).maybeSingle();
   if(error||!l||l.status!=="active"){showStatus("الإعلان غير متاح للمراسلة.");return}
   if(l.seller_id===user.id){showStatus("لا يمكنك بدء محادثة مع نفسك.");return}
-  if(!["chat","both"].includes(l.communication_mode||"whatsapp")){showStatus("هذا الإعلان لا يقبل الرسائل الداخلية.");return}
+  if(!["chat","both"].includes(l.communication_mode||"whatsapp")&&!l.accepts_orders){showStatus("هذا الإعلان لا يقبل الرسائل الداخلية.");return}
   otherId=l.seller_id;currentListingTitle=l.title;
   let found=await db.from("conversations").select("*").eq("listing_id",listingId).eq("buyer_id",user.id).maybeSingle();
   if(found.error){showStatus("تعذر فتح المحادثة: "+found.error.message);return}
@@ -201,15 +227,77 @@ async function load(){
   $("status").textContent="لقد حظرت هذا المستخدم. يمكنك فك الحظر في أي وقت للعودة إلى المحادثة.";
   $("status").classList.remove("hidden");
  }else if(listingId){$("suggestions").classList.remove("hidden")}
- channel=db.channel("souki-chat-"+conversation.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+conversation.id},payload=>{if(payload.new.sender_id!==user.id)appendMessage(payload.new);}).on("postgres_changes",{event:"DELETE",schema:"public",table:"messages",filter:"conversation_id=eq."+conversation.id},payload=>{const el=document.querySelector('[data-message="'+payload.old.id+'"]');if(el)el.remove()}).subscribe();
+ channel=db.channel("souki-chat-"+conversation.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+conversation.id},payload=>{if(payload.new.sender_id!==user.id)appendMessage(payload.new);}).on("postgres_changes",{event:"DELETE",schema:"public",table:"messages",filter:"conversation_id=eq."+conversation.id},payload=>{const el=document.querySelector('[data-message="'+payload.old.id+'"]');if(el)el.remove()}).on("postgres_changes",{event:"UPDATE",schema:"public",table:"listing_orders",filter:"conversation_id=eq."+conversation.id},payload=>{const el=document.querySelector('[data-order-id="'+payload.new.id+'"]');if(el&&typeof el._renderOrderStatus==="function")el._renderOrderStatus(payload.new.status)}).subscribe();
 }
 function openChatImage(src){const viewer=document.createElement("div");viewer.className="chat-image-viewer";viewer.setAttribute("role","dialog");viewer.setAttribute("aria-label","عرض الصورة");const img=document.createElement("img");img.src=src;img.alt="صورة المحادثة";const close=document.createElement("button");close.type="button";close.textContent="×";close.setAttribute("aria-label","إغلاق");const dismiss=()=>viewer.remove();viewer.addEventListener("click",e=>{if(e.target===viewer)dismiss()});close.addEventListener("click",dismiss);viewer.append(img,close);document.body.appendChild(viewer)}
 function placeMessageInChronologicalOrder(el){const box=$("messages"),stamp=Number(el.dataset.createdAt)||0,next=[...box.children].find(node=>node!==el&&node.dataset?.createdAt&&((Number(node.dataset.createdAt)||0)>stamp||((Number(node.dataset.createdAt)||0)===stamp&&String(node.dataset.message||"").localeCompare(String(el.dataset.message||""))>0)));if(next)box.insertBefore(el,next);else box.appendChild(el)}
+async function publishOrderStatusMessage(order,status){
+ const updates={
+  received:"📦 تحديث الطلب: استلم البائع طلبك، وسيتواصل معك قريباً.",
+  confirmed:"✅ تحديث الطلب: تم تأكيد طلبك، وسيتم تجهيزه للتوصيل.",
+  shipped:"🚚 تحديث الطلب: تم شحن طلبك، وهو في الطريق إليك.",
+  delivered:"🎉 تحديث الطلب: أكد المشتري استلام الطلب. شكراً لتسوقك عبر سوقي.",
+  rejected:"⚠️ تحديث الطلب: نعتذر، لم يتم قبول طلبك."
+ };
+ const body=updates[status];if(!body)return;
+ const {data:sent,error}=await db.from("messages").insert({conversation_id:order.conversation_id,sender_id:user.id,body,message_type:"order_update"}).select("id,sender_id,body,created_at,read_at,message_type").single();
+ if(error){console.warn("Order status message error:",error.message);return}
+ await appendMessage(sent);
+ db.functions.invoke("send-chat-push",{body:{message_id:sent.id}}).then(({error})=>{if(error)console.warn("Order status push error:",error.message)}).catch(err=>console.warn("Order status push error:",err));
+}
 async function appendMessage(m){
  if(document.querySelector('[data-message="'+m.id+'"]'))return;
  const mine=m.sender_id===user.id,el=document.createElement("div");
  el.className="bubble"+(mine?" mine":"")+(m.message_type==="image"||m.message_type==="audio"?" media-bubble":"");el.dataset.message=m.id;el.dataset.createdAt=String(Date.parse(m.created_at)||Date.now());
- if(m.message_type==="location"){
+ if(m.message_type==="order"){
+  const {data:o,error}=await db.from("listing_orders").select("id,listing_id,buyer_id,seller_id,customer_name,phone,address,quantity,options,status,created_at").eq("id",String(m.body||"")).maybeSingle();
+  if(error||!o){const fallback=document.createElement("div");fallback.textContent="🛒 طلب شراء";el.appendChild(fallback)}
+  else{
+   const card=document.createElement("div");card.className="souki-order-card";
+   const {data:product}=await db.from("listings").select("title,image_urls").eq("id",o.listing_id).maybeSingle();
+   const productBox=document.createElement("div");productBox.className="souki-order-product";
+   if(Array.isArray(product?.image_urls)&&product.image_urls[0]){
+    const productImage=document.createElement("img");productImage.className="souki-order-product-image";productImage.src=product.image_urls[0];productImage.alt=product?.title||"صورة المنتج";productImage.loading="lazy";productImage.onerror=()=>{productImage.style.display="none"};productBox.appendChild(productImage);
+   }else{
+    const productPlaceholder=document.createElement("div");productPlaceholder.className="souki-order-product-placeholder";productPlaceholder.textContent="🛍️";productBox.appendChild(productPlaceholder);
+   }
+   const productDetails=document.createElement("div");productDetails.className="souki-order-product-details";
+   const productLabel=document.createElement("span");productLabel.className="souki-order-product-label";productLabel.textContent="المنتج المطلوب";
+   const productTitle=document.createElement("strong");productTitle.className="souki-order-product-title";productTitle.textContent=product?.title||"إعلان لم يعد متاحاً";
+   productDetails.append(productLabel,productTitle);productBox.appendChild(productDetails);card.appendChild(productBox);
+   const heading=document.createElement("strong");heading.className="souki-order-heading";heading.textContent="🛒 تفاصيل الطلب";card.appendChild(heading);
+   const line=(label,value)=>{if(value===null||value===undefined||value==="")return;const p=document.createElement("div");p.style.cssText="font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere";p.textContent=label+": "+value;card.appendChild(p)};
+   line("الاسم",o.customer_name);line("الهاتف",o.phone);line("العنوان",o.address);line("الكمية",o.quantity);
+   line("اللون",o.options?.color);line("المقاس",o.options?.size);line("ملاحظات",o.options?.notes);
+   el.dataset.orderId=o.id;
+   const state=document.createElement("strong");state.className="souki-order-state";card.appendChild(state);
+   const statusInfo={
+    pending:{text:"طلب جديد: في انتظار استلام البائع",sellerNext:[["received","استلام الطلب","#087443"],["rejected","رفض الطلب","#b42318"]]},
+    received:{text:"تم استلام طلبك، سيتواصل معك البائع قريباً",sellerNext:[["confirmed","تأكيد الطلب","#087443"],["rejected","رفض الطلب","#b42318"]]},
+    confirmed:{text:"تم تأكيد الطلب، وسيتم تجهيزه للتوصيل",sellerNext:[["shipped","تم شحن الطلب","#1769aa"]]},
+    shipped:{text:"طلبك في الطريق إليك 🚚",buyerNext:[["delivered","تأكيد استلام الطلب","#087443"]]},
+    delivered:{text:"تم تأكيد استلامك للطلب. شكراً لتسوقك معنا! 🎉"},
+    rejected:{text:"عذراً، تم رفض الطلب",sellerNext:[]}
+   };
+   const renderStatus=(status)=>{
+    const info=statusInfo[status]||statusInfo.pending;state.textContent="الحالة: "+info.text;
+    const previous=card.querySelector(".souki-order-actions");if(previous)previous.remove();
+    const next=user.id===o.seller_id?(info.sellerNext||[]):user.id===o.buyer_id?(info.buyerNext||[]):[];
+    if(next.length){
+     const actions=document.createElement("div");actions.className="souki-order-actions";actions.style.cssText="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px";
+     for(const [nextStatus,label,color] of next){
+      const btn=document.createElement("button");btn.type="button";btn.textContent=label;btn.style.cssText="flex:1;min-width:115px;padding:10px 12px;border:0;border-radius:10px;background:"+color+";color:#fff;font-weight:800";
+      btn.onclick=async()=>{btn.disabled=true;const query=db.from("listing_orders").update({status:nextStatus}).eq("id",o.id);if(user.id===o.seller_id)query.eq("seller_id",user.id);else query.eq("buyer_id",user.id);const {error:updateError}=await query;if(updateError){alert("تعذر تحديث حالة الطلب: "+updateError.message);btn.disabled=false;return}o.status=nextStatus;renderStatus(nextStatus);await publishOrderStatusMessage(o,nextStatus);};
+      actions.appendChild(btn);
+     }
+     card.appendChild(actions);
+    }
+   };
+   el._renderOrderStatus=renderStatus;
+   renderStatus(o.status);
+   el.appendChild(card);
+  }
+ }else if(m.message_type==="location"){
   let point=null;try{point=JSON.parse(m.body||"{}")}catch(e){}
   const lat=Number(point?.lat),lng=Number(point?.lng);
   if(Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180){

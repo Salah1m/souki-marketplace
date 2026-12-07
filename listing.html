@@ -98,7 +98,37 @@ h1{font-size:25px;line-height:1.5;margin:0 0 12px}
  h1{font-size:22px}
  .price{font-size:27px}
 }
-body.souki-dark{--ink:#edf4ef;--muted:#aab8af;--bg:#101a14;--line:#2b3b30;background:#101a14;color:#edf4ef}body.souki-dark header,body.souki-dark .panel,body.souki-dark .state,body.souki-dark .edit-form{background:#19271e!important;color:#edf4ef!important;border-color:#34483a!important}body.souki-dark .description,body.souki-dark .meta{color:#c0cec4}</style>
+body.souki-dark{--ink:#edf4ef;--muted:#aab8af;--bg:#101a14;--line:#2b3b30;background:#101a14;color:#edf4ef}body.souki-dark header,body.souki-dark .panel,body.souki-dark .state,body.souki-dark .edit-form{background:#19271e!important;color:#edf4ef!important;border-color:#34483a!important}body.souki-dark .description,body.souki-dark .meta{color:#c0cec4}
+/* SOUKI order request modal */
+.souki-order-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,24,16,.66);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.souki-order-dialog{width:min(100%,520px);max-height:min(92dvh,820px);overflow:auto;background:#fff;color:#17251d;border:1px solid rgba(255,255,255,.65);border-radius:24px;box-shadow:0 24px 80px rgba(0,0,0,.28);overscroll-behavior:contain}
+.souki-order-head{position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:19px 21px 15px;background:linear-gradient(135deg,#f2faf5,#fff);border-bottom:1px solid #e8efe9}
+.souki-order-kicker{display:inline-flex;align-items:center;gap:6px;color:#087443;font-size:11px;font-weight:850;letter-spacing:.2px;margin-bottom:5px}
+.souki-order-head h2{font-size:21px;line-height:1.35;margin:0;font-weight:900;color:#17251d}
+.souki-order-head p{font-size:12px;line-height:1.7;color:#6b776f;margin:5px 0 0}
+.souki-order-close{flex:0 0 36px;width:36px;height:36px;border:0;border-radius:12px;background:#e8f2eb;color:#315541;font-size:22px;cursor:pointer}
+.souki-order-body{padding:17px 21px 21px;display:grid;gap:13px}
+.souki-order-product{display:flex;align-items:center;gap:12px;padding:11px;border:1px solid #e6eee8;border-radius:15px;background:#fbfdfb}
+.souki-order-product img{width:58px;height:58px;flex:0 0 58px;object-fit:cover;border-radius:11px;background:#edf2ee}
+.souki-order-product strong{display:block;font-size:13px;line-height:1.5;color:#26382d}
+.souki-order-product span{display:block;margin-top:3px;color:#087443;font-size:12px;font-weight:850}
+.souki-order-section{display:flex;align-items:center;gap:8px;margin:2px 0 -3px;color:#385444;font-size:12px;font-weight:900}
+.souki-order-section:before{content:"";width:4px;height:16px;border-radius:4px;background:#0b9257}
+.souki-order-field{display:grid;gap:6px;min-width:0}
+.souki-order-field label{font-size:12px;font-weight:800;color:#34473a}
+.souki-order-field input,.souki-order-field textarea{width:100%;min-width:0;border:1px solid #dce6de;border-radius:12px;padding:12px 13px;background:#fbfdfb;color:#18251e;font:inherit;font-size:14px;outline:none;transition:border-color .18s,box-shadow .18s}
+.souki-order-field input{min-height:47px}.souki-order-field textarea{min-height:78px;resize:vertical;line-height:1.65}
+.souki-order-field input:focus,.souki-order-field textarea:focus{border-color:#0b9257;box-shadow:0 0 0 3px rgba(11,146,87,.12);background:#fff}
+.souki-order-field input::placeholder,.souki-order-field textarea::placeholder{color:#9aa69d}
+.souki-order-two{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.souki-order-actions{display:grid;grid-template-columns:.8fr 1.2fr;gap:10px;padding-top:4px}
+.souki-order-actions button{min-height:49px;border:0;border-radius:13px;font:inherit;font-size:14px;font-weight:900;cursor:pointer;transition:transform .15s,opacity .15s}
+.souki-order-actions button:active{transform:scale(.98)}
+.souki-order-cancel{background:#edf2ee;color:#435349}.souki-order-submit{background:linear-gradient(135deg,#0b9257,#087443);color:#fff;box-shadow:0 7px 18px rgba(8,116,67,.18)}.souki-order-submit:disabled{opacity:.65;cursor:wait;box-shadow:none}
+.souki-order-note{text-align:center;color:#849087;font-size:10px;line-height:1.6;margin:-3px 0 0}
+body.souki-dark .souki-order-dialog{background:#19271e;color:#edf4ef;border-color:#34483a}body.souki-dark .souki-order-head{background:linear-gradient(135deg,#20372a,#19271e);border-color:#34483a}body.souki-dark .souki-order-head h2,body.souki-dark .souki-order-product strong{color:#edf4ef}body.souki-dark .souki-order-field label{color:#d2e0d6}body.souki-dark .souki-order-field input,body.souki-dark .souki-order-field textarea{background:#101a14;color:#edf4ef;border-color:#3a5041}body.souki-dark .souki-order-product{background:#142119;border-color:#34483a}body.souki-dark .souki-order-cancel{background:#2c3d32;color:#e4eee7}
+@media(max-width:480px){.souki-order-overlay{padding:9px;align-items:flex-end}.souki-order-dialog{width:100%;max-height:94dvh;border-radius:22px 22px 16px 16px}.souki-order-head{padding:16px 16px 12px}.souki-order-head h2{font-size:19px}.souki-order-body{padding:14px 16px 17px;gap:11px}.souki-order-product img{width:52px;height:52px;flex-basis:52px}.souki-order-field input{min-height:44px}.souki-order-field textarea{min-height:68px}.souki-order-actions button{min-height:47px}}
+</style>
 <script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
 <link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script></head>
 <body>
@@ -144,7 +174,7 @@ async function load(){
  // اجلب الإعلان أولاً دون انتظار جلسة المستخدم.
  // شغّل التحقق من الجلسة بالتوازي مع طلب الإعلان.
  const authPromise=(async()=>{try{return await Promise.race([db.auth.getUser(),new Promise(resolve=>setTimeout(()=>resolve({data:{user:null}}),1800))]);}catch(authError){console.warn("تعذر التحقق من جلسة الزائر؛ سيظهر الإعلان كزائر",authError);return {data:{user:null}};}})();
- const listingPromise=publicDb.from("listings").select("id,seller_id,title,description,price,product_condition,category,city,image_urls,whatsapp,created_at,status,sales_count,communication_mode").eq("id",id).maybeSingle();
+ const listingPromise=publicDb.from("listings").select("id,seller_id,title,description,price,product_condition,category,city,image_urls,whatsapp,created_at,status,sales_count,communication_mode,accepts_orders").eq("id",id).maybeSingle();
  const listingResult=await Promise.race([listingPromise,new Promise(resolve=>setTimeout(()=>resolve({data:null,error:{message:"انتهت مهلة الاتصال بقاعدة البيانات"}}),15000))]);
  const {data,error}=listingResult;
  if(error||!data){root.textContent="تعذر تحميل الإعلان. تحقق من اتصال الإنترنت وحاول مجدداً.";console.error("Listing query:",error);return;}
@@ -167,8 +197,9 @@ async function load(){
  const images=Array.isArray(data.image_urls)&&data.image_urls.length?data.image_urls:["https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=900"];
  const date=data.created_at?new Date(data.created_at).toLocaleDateString(pageLocale):"";
  const mode=data.communication_mode||"whatsapp";
- const wa=data.whatsapp&&["whatsapp","both"].includes(mode)?'<a class="whatsapp" id="whatsappContact" target="_blank" rel="noopener" href="https://wa.me/'+encodeURIComponent(data.whatsapp)+'">تواصل مع البائع عبر WhatsApp</a>':"";
- const chatButton=["chat","both"].includes(mode)?'<a class="whatsapp" style="background:#087443" id="chatContact" href="chat.html?listing='+encodeURIComponent(data.id)+'">💬 مراسلة البائع داخل سوقي</a>':"";
+ const wa=!data.accepts_orders&&data.whatsapp&&["whatsapp","both"].includes(mode)?'<a class="whatsapp" id="whatsappContact" target="_blank" rel="noopener" href="https://wa.me/'+encodeURIComponent(data.whatsapp)+'">تواصل مع البائع عبر WhatsApp</a>':"";
+ const chatButton=!data.accepts_orders&&["chat","both"].includes(mode)?'<a class="whatsapp" style="background:#087443" id="chatContact" href="chat.html?listing='+encodeURIComponent(data.id)+'">💬 مراسلة البائع داخل سوقي</a>':"";
+ const orderButton=data.accepts_orders&&user?.id!==data.seller_id?'<button class="whatsapp" id="orderNow" type="button" style="background:#0b9257;width:100%;border:0;cursor:pointer">🛒 اطلب الآن</button>':"";
  const canDelete=!!user&&user.id===data.seller_id;
  const editButton=canDelete?'<button class="edit-ad" id="editAd" type="button">✏️ تعديل الإعلان</button>':"";
  const deleteButton=canDelete?'<button class="delete-ad" id="deleteAd" type="button">🗑️ حذف الإعلان</button>':"";
@@ -210,7 +241,7 @@ async function load(){
  if(!productJson){productJson=document.createElement("script");productJson.id="souki-product-schema";productJson.type="application/ld+json";document.head.appendChild(productJson);}
  productJson.textContent=JSON.stringify(productSchema);
  root.className="";
- root.innerHTML='<div class="grid"><section class="panel"><div class="image-stage"><img class="main-image" id="mainImage" fetchpriority="high" loading="eager" decoding="async" src="'+esc(images[0])+'" alt="'+esc(data.title)+'"></div>' +(images.length>1?'<div class="thumbs">'+images.map((src,i)=>'<button class="thumb '+(i===0?"active":"")+'" type="button" data-index="'+i+'"><img loading="lazy" decoding="async" src="'+esc(src)+'" alt="صورة '+(i+1)+'"></button>').join("")+'</div>':"")+'</section><section><div class="panel"><h1>'+esc(data.title)+'</h1><div class="price">'+Number(data.price).toLocaleString("ar-MA")+' درهم</div><div class="meta"><span>📍 '+esc(localizedCity(data.city))+'</span><span>🏷️ '+esc(localizedCategory(data.category))+'</span>'+(data.product_condition?'<span>'+(data.product_condition==="new"?"✨ "+localizedCondition("new"):"♻️ "+localizedCondition(data.product_condition))+'</span>':"")+(date?'<span>🗓️ '+date+'</span>':"")+'<span id="listingViewCount">👁️ '+listingViews.toLocaleString(pageLocale)+' '+viewLabel+'</span>'+'</div><h3>وصف الإعلان</h3><p class="description collapsed" id="listingDescription">'+(data.description?esc(data.description):"لم يضف البائع وصفاً لهذا الإعلان بعد.")+'</p><button class="description-toggle" id="descriptionToggle" type="button" hidden>عرض المزيد</button>'+chatButton+wa+availabilityButton+editButton+deleteButton+'<form class="edit-form" id="editForm"><div class="edit-field"><label for="editTitle">اسم الإعلان</label><input id="editTitle" maxlength="100" required></div><div class="edit-field"><label for="editPrice">السعر بالدرهم</label><input id="editPrice" type="number" min="0" step="0.01" required></div><div class="edit-field"><label for="editDescription">وصف الإعلان</label><textarea id="editDescription" maxlength="5000"></textarea></div><div class="edit-field"><label for="editCategory">الفئة</label><select id="editCategory" required></select></div><div class="edit-field"><label for="editCity">المدينة</label><select id="editCity" required></select></div><div class="edit-field"><label for="editWhatsapp">رقم WhatsApp</label><input id="editWhatsapp" type="tel" placeholder="2126XXXXXXXX"></div><div class="edit-actions"><button class="edit-save" id="saveEdit" type="submit">حفظ التعديلات</button><button class="edit-cancel" id="cancelEdit" type="button">إلغاء</button></div></form></div><div class="panel"><div class="seller"><a href="seller.html?id='+encodeURIComponent(data.seller_id)+'" aria-label="عرض الملف الشخصي للبائع"><img class="seller-icon" style="object-fit:cover;cursor:pointer" src="'+esc(sellerProfile?.avatar_url||"https://www.gravatar.com/avatar/?d=mp")+'" alt="صورة البائع"></a><div class="seller-info"><a href="seller.html?id='+encodeURIComponent(data.seller_id)+'" style="color:inherit;text-decoration:none"><strong>'+esc(sellerProfile?.display_name||"بائع على سوقي")+'</strong><div style="color:#6b776f;font-size:13px;margin-top:4px">📍 '+esc(localizedCity(data.city))+'</div></a><div class="seller-follow"><button class="follow-btn" id="followSeller" type="button" hidden>+ متابعة</button><span class="follower-count" id="followerCount">جارٍ تحميل المتابعين...</span></div></div></div>'+reviewMarkup+sellerPendingHtml+'</div></section></div>';
+ root.innerHTML='<div class="grid"><section class="panel"><div class="image-stage"><img class="main-image" id="mainImage" fetchpriority="high" loading="eager" decoding="async" src="'+esc(images[0])+'" alt="'+esc(data.title)+'"></div>' +(images.length>1?'<div class="thumbs">'+images.map((src,i)=>'<button class="thumb '+(i===0?"active":"")+'" type="button" data-index="'+i+'"><img loading="lazy" decoding="async" src="'+esc(src)+'" alt="صورة '+(i+1)+'"></button>').join("")+'</div>':"")+'</section><section><div class="panel"><h1>'+esc(data.title)+'</h1><div class="price">'+Number(data.price).toLocaleString("ar-MA")+' درهم</div><div class="meta"><span>📍 '+esc(localizedCity(data.city))+'</span><span>🏷️ '+esc(localizedCategory(data.category))+'</span>'+(data.product_condition?'<span>'+(data.product_condition==="new"?"✨ "+localizedCondition("new"):"♻️ "+localizedCondition(data.product_condition))+'</span>':"")+(date?'<span>🗓️ '+date+'</span>':"")+'<span id="listingViewCount">👁️ '+listingViews.toLocaleString(pageLocale)+' '+viewLabel+'</span>'+'</div><h3>وصف الإعلان</h3><p class="description collapsed" id="listingDescription">'+(data.description?esc(data.description):"لم يضف البائع وصفاً لهذا الإعلان بعد.")+'</p><button class="description-toggle" id="descriptionToggle" type="button" hidden>عرض المزيد</button>'+orderButton+chatButton+wa+availabilityButton+editButton+deleteButton+'<form class="edit-form" id="editForm"><div class="edit-field"><label for="editTitle">اسم الإعلان</label><input id="editTitle" maxlength="100" required></div><div class="edit-field"><label for="editPrice">السعر بالدرهم</label><input id="editPrice" type="number" min="0" step="0.01" required></div><div class="edit-field"><label for="editDescription">وصف الإعلان</label><textarea id="editDescription" maxlength="5000"></textarea></div><div class="edit-field"><label for="editCategory">الفئة</label><select id="editCategory" required></select></div><div class="edit-field"><label for="editCity">المدينة</label><select id="editCity" required></select></div><div class="edit-field" id="editWhatsappField"><label for="editWhatsapp">رقم WhatsApp</label><input id="editWhatsapp" type="tel" placeholder="2126XXXXXXXX"></div><div class="edit-field"><label for="editAcceptsOrders">استقبال الطلبات</label><select id="editAcceptsOrders"><option value="false">إعلان عادي</option><option value="true">استقبال الطلبات – اطلب الآن</option></select></div><div class="edit-actions"><button class="edit-save" id="saveEdit" type="submit">حفظ التعديلات</button><button class="edit-cancel" id="cancelEdit" type="button">إلغاء</button></div></form></div><div class="panel"><div class="seller"><a href="seller.html?id='+encodeURIComponent(data.seller_id)+'" aria-label="عرض الملف الشخصي للبائع"><img class="seller-icon" style="object-fit:cover;cursor:pointer" src="'+esc(sellerProfile?.avatar_url||"https://www.gravatar.com/avatar/?d=mp")+'" alt="صورة البائع"></a><div class="seller-info"><a href="seller.html?id='+encodeURIComponent(data.seller_id)+'" style="color:inherit;text-decoration:none"><strong>'+esc(sellerProfile?.display_name||"بائع على سوقي")+'</strong><div style="color:#6b776f;font-size:13px;margin-top:4px">📍 '+esc(localizedCity(data.city))+'</div></a><div class="seller-follow"><button class="follow-btn" id="followSeller" type="button" hidden>+ متابعة</button><span class="follower-count" id="followerCount">جارٍ تحميل المتابعين...</span></div></div></div>'+reviewMarkup+sellerPendingHtml+'</div></section></div>';
   viewsPromise.then(count=>{const viewNode=document.getElementById("listingViewCount");if(viewNode)viewNode.textContent="👁️ "+Number(count||0).toLocaleString(pageLocale)+" "+viewLabel;});
  root.querySelectorAll("[data-index]").forEach(button=>button.addEventListener("click",()=>{const n=Number(button.dataset.index);document.getElementById("mainImage").src=images[n];root.querySelectorAll(".thumb").forEach(el=>el.classList.toggle("active",el===button));}));
  const descriptionElement=document.getElementById("listingDescription");
@@ -279,6 +310,46 @@ async function load(){
  },{passive:true});
 
 
+
+ const orderNow=document.getElementById("orderNow");
+ if(orderNow){
+  orderNow.addEventListener("click",async()=>{
+   if(!user){alert("يرجى تسجيل الدخول أولاً لإرسال طلب.");return;}
+   let modal=document.getElementById("soukiOrderModal");
+   if(!modal){
+    modal=document.createElement("div");modal.id="soukiOrderModal";
+    modal.className="souki-order-overlay";modal.setAttribute("role","presentation");
+    modal.innerHTML='<form id="soukiOrderForm" class="souki-order-dialog" role="dialog" aria-modal="true" aria-labelledby="soukiOrderTitle"><div class="souki-order-head"><div><span class="souki-order-kicker">🛍️ SOUKI · طلب شراء</span><h2 id="soukiOrderTitle">أكمل طلبك بسهولة</h2><p>أدخل معلوماتك، وسيتواصل معك البائع لتأكيد الطلب والتوصيل.</p></div><button type="button" class="souki-order-close" id="cancelSoukiOrder" aria-label="إغلاق">×</button></div><div class="souki-order-body"><div class="souki-order-product"><img src="'+esc(images[0]||"")+'" alt=""><div><strong>'+esc(data.title)+'</strong><span>'+Number(data.price).toLocaleString("ar-MA")+' درهم</span></div></div><div class="souki-order-section">معلومات التواصل</div><div class="souki-order-field"><label for="soukiCustomerName">الاسم الكامل</label><input id="soukiCustomerName" name="customer_name" required minlength="2" maxlength="100" autocomplete="name" placeholder="اكتب اسمك الكامل"></div><div class="souki-order-field"><label for="soukiCustomerPhone">رقم الهاتف</label><input id="soukiCustomerPhone" name="phone" required type="tel" maxlength="30" autocomplete="tel" placeholder="+212 6XXXXXXXX"></div><div class="souki-order-field"><label for="soukiCustomerAddress">العنوان بالتفصيل</label><textarea id="soukiCustomerAddress" name="address" required minlength="5" maxlength="500" autocomplete="street-address" placeholder="المدينة، الحي، الشارع ورقم المنزل"></textarea></div><div class="souki-order-section">تفاصيل الطلب</div><div class="souki-order-field"><label for="soukiOrderQuantity">الكمية</label><input id="soukiOrderQuantity" name="quantity" type="number" min="1" max="1000" value="1" required inputmode="numeric"></div><div class="souki-order-two"><div class="souki-order-field"><label for="soukiOrderColor">اللون (اختياري)</label><input id="soukiOrderColor" name="color" maxlength="80" placeholder="مثلاً: أسود"></div><div class="souki-order-field"><label for="soukiOrderSize">المقاس (اختياري)</label><input id="soukiOrderSize" name="size" maxlength="80" placeholder="مثلاً: XL"></div></div><div class="souki-order-field"><label for="soukiOrderNotes">ملاحظات إضافية (اختياري)</label><textarea id="soukiOrderNotes" name="notes" maxlength="1000" placeholder="أي تفاصيل تريد إخبار البائع بها"></textarea></div><div class="souki-order-actions"><button type="button" class="souki-order-cancel" id="cancelSoukiOrderBottom">إلغاء</button><button type="submit" class="souki-order-submit" id="submitSoukiOrder">تأكيد وإرسال الطلب</button></div><p class="souki-order-note">سيتم إرسال طلبك إلى البائع عبر محادثات سوقي. لا يتم الدفع داخل المنصة.</p></div></form>';
+    document.body.appendChild(modal);
+    modal.addEventListener("click",e=>{if(e.target===modal)modal.remove()});
+    modal.querySelector("#cancelSoukiOrder").onclick=()=>modal.remove();
+    modal.querySelector("#cancelSoukiOrderBottom").onclick=()=>modal.remove();
+    modal.querySelector("form").onsubmit=async e=>{
+     e.preventDefault();
+     const form=e.currentTarget,fd=new FormData(form),submit=form.querySelector("#submitSoukiOrder");
+     const customerName=String(fd.get("customer_name")||"").trim(),phone=String(fd.get("phone")||"").trim(),address=String(fd.get("address")||"").trim(),quantity=Number(fd.get("quantity"));
+     if(customerName.length<2||phone.replace(/\\D/g,"").length<6||address.length<5||!Number.isInteger(quantity)||quantity<1||quantity>1000){alert("يرجى التأكد من الاسم ورقم الهاتف والعنوان والكمية.");return}
+     submit.disabled=true;submit.textContent="جارٍ إرسال الطلب...";
+     try{
+      let conv=await db.from("conversations").select("id").eq("listing_id",data.id).eq("buyer_id",user.id).maybeSingle();
+      if(conv.error)throw conv.error;
+      let conversationId=conv.data?.id;
+      if(!conversationId){
+       const made=await db.from("conversations").insert({listing_id:data.id,buyer_id:user.id,seller_id:data.seller_id}).select("id").single();
+       if(made.error)throw made.error;conversationId=made.data.id;
+      }
+      const options={color:String(fd.get("color")||"").trim(),size:String(fd.get("size")||"").trim(),notes:String(fd.get("notes")||"").trim()};
+      const result=await db.rpc("create_listing_order",{p_listing_id:data.id,p_conversation_id:conversationId,p_customer_name:customerName,p_phone:phone,p_address:address,p_quantity:quantity,p_options:options});
+      if(result.error)throw result.error;
+      try{await db.functions.invoke("send-chat-push",{body:{message_id:result.data?.[0]?.message_id}})}catch(pushError){console.warn("Order push notification failed",pushError)}
+      modal.remove();alert("تم إرسال طلبك بنجاح! يمكنك متابعة التفاصيل في محادثاتك مع البائع.");location.href="chat.html?id="+encodeURIComponent(conversationId);
+     }catch(err){console.error("Souki order failed",err);alert("تعذر إرسال الطلب: "+(err.message||"حاول مرة أخرى."));submit.disabled=false;submit.textContent="إرسال الطلب"}
+    };
+   }
+   modal.style.display="flex";
+  });
+ }
+
  const followButton=document.getElementById("followSeller");
  const followerCount=document.getElementById("followerCount");
  if(followButton&&followerCount&&data.seller_id){
@@ -336,6 +407,9 @@ async function load(){
   document.getElementById("editPrice").value=data.price??"";
   document.getElementById("editDescription").value=data.description||"";
   document.getElementById("editWhatsapp").value=data.whatsapp||"";
+  document.getElementById("editAcceptsOrders").value=data.accepts_orders?"true":"false";
+  const syncEditOrderMode=()=>document.getElementById("editWhatsappField").classList.toggle("hidden",document.getElementById("editAcceptsOrders").value==="true");
+  document.getElementById("editAcceptsOrders").addEventListener("change",syncEditOrderMode);syncEditOrderMode();
   fill(document.getElementById("editCategory"),categories,data.category);
   fill(document.getElementById("editCity"),cities,data.city);
   editBtn.addEventListener("click",()=>{editForm.classList.toggle("open");if(editForm.classList.contains("open"))editForm.scrollIntoView({behavior:"smooth",block:"center"});});
@@ -345,7 +419,7 @@ async function load(){
    const saveBtn=document.getElementById("saveEdit");
    const {data:{user:currentUser}}=await db.auth.getUser();
    if(!currentUser||currentUser.id!==data.seller_id){alert("ليس لديك صلاحية تعديل هذا الإعلان.");return;}
-   const updates={title:document.getElementById("editTitle").value.trim(),price:Number(document.getElementById("editPrice").value),description:document.getElementById("editDescription").value.trim(),category:document.getElementById("editCategory").value,city:document.getElementById("editCity").value,whatsapp:document.getElementById("editWhatsapp").value.replace(/\D/g,"")};
+   const updates={title:document.getElementById("editTitle").value.trim(),price:Number(document.getElementById("editPrice").value),description:document.getElementById("editDescription").value.trim(),category:document.getElementById("editCategory").value,city:document.getElementById("editCity").value,whatsapp:document.getElementById("editAcceptsOrders").value==="true"?"":document.getElementById("editWhatsapp").value.replace(/\D/g,""),accepts_orders:document.getElementById("editAcceptsOrders").value==="true"};
    if(!updates.title||!Number.isFinite(updates.price)||updates.price<0){alert("يرجى إدخال اسم وسعر صحيحين.");return;}
    saveBtn.disabled=true;saveBtn.textContent="جارٍ حفظ التعديلات...";
    const {error:updateError}=await db.from("listings").update(updates).eq("id",data.id).eq("seller_id",currentUser.id);

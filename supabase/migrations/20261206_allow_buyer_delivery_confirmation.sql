@@ -1,0 +1,36 @@
+alter table public.listing_orders drop constraint if exists listing_orders_status_check;
+alter table public.listing_orders add constraint listing_orders_status_check
+check (status in ('pending','received','confirmed','shipped','delivered','rejected'));
+
+create or replace function public.guard_listing_order_update()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+ if new.listing_id is distinct from old.listing_id
+  or new.conversation_id is distinct from old.conversation_id
+  or new.buyer_id is distinct from old.buyer_id
+  or new.seller_id is distinct from old.seller_id
+  or new.customer_name is distinct from old.customer_name
+  or new.phone is distinct from old.phone
+  or new.address is distinct from old.address
+  or new.quantity is distinct from old.quantity
+  or new.options is distinct from old.options
+ then raise exception 'لا يمكن تعديل بيانات الطلب الأساسية'; end if;
+ if not (
+   (old.status = 'pending' and new.status in ('received','rejected'))
+   or (old.status = 'received' and new.status in ('confirmed','rejected'))
+   or (old.status = 'confirmed' and new.status = 'shipped')
+   or (old.status = 'shipped' and new.status = 'delivered')
+ ) then raise exception 'انتقال حالة الطلب غير صالح'; end if;
+ new.updated_at := now();
+ return new;
+end;
+$$;
+
+drop policy if exists "Buyers confirm delivered listing orders" on public.listing_orders;
+create policy "Buyers confirm delivered listing orders"
+on public.listing_orders for update to authenticated
+using (buyer_id = (select auth.uid()) and status = 'shipped')
+with check (buyer_id = (select auth.uid()) and status = 'delivered');

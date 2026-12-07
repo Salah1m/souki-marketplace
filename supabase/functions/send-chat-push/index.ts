@@ -5,8 +5,11 @@ const allowedOrigins = new Set([
   "https://salah1m.github.io",
   "https://souki-marketplace.pages.dev",
 ]);
+function isAllowedOrigin(origin: string | null) {
+  return !!origin && (allowedOrigins.has(origin) || /^https:\/\/[a-z0-9-]+\.souki-marketplace\.pages\.dev$/i.test(origin));
+}
 function corsHeaders(origin: string | null) {
-  const safeOrigin = origin && allowedOrigins.has(origin) ? origin : "https://salah1m.github.io";
+  const safeOrigin = isAllowedOrigin(origin) ? origin! : "https://salah1m.github.io";
   return {
     "Access-Control-Allow-Origin": safeOrigin,
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -100,7 +103,7 @@ Deno.serve(async (req: Request) => {
     // resolution failures that previously caused every push request to return 404.
     const { data: message, error: messageError } = await admin
       .from("messages")
-      .select("id,body,sender_id,conversation_id")
+      .select("id,body,sender_id,conversation_id,message_type")
       .eq("id", body.message_id)
       .maybeSingle();
 
@@ -166,14 +169,18 @@ Deno.serve(async (req: Request) => {
     }
 
     const origin = req.headers.get("Origin");
-    const appOrigin = origin && allowedOrigins.has(origin) ? origin : "https://salah1m.github.io";
+    const appOrigin = isAllowedOrigin(origin) ? origin! : "https://salah1m.github.io";
     // GitHub Pages serves this repository under /souki-marketplace/.
     // Cloudflare Pages serves from the domain root.
     const appBasePath = appOrigin === "https://salah1m.github.io" ? "/souki-marketplace" : "";
     const chatUrl = appOrigin + appBasePath + "/chat.html?id=" + encodeURIComponent(message.conversation_id);
+    const isOrder = message.message_type === "order";
+    const isOrderUpdate = message.message_type === "order_update";
+    const notificationTitle = isOrder ? "طلب شراء جديد في سوقي" : isOrderUpdate ? "تحديث طلبك في سوقي" : "رسالة جديدة في سوقي";
+    const notificationBody = isOrder ? "لديك طلب شراء جديد. افتح سوقي للاطلاع على التفاصيل." : String(message.body || "").slice(0, 140);
     const payload = JSON.stringify({
-      title: "رسالة جديدة في سوقي",
-      body: String(message.body || "").slice(0, 140),
+      title: notificationTitle,
+      body: notificationBody,
       tag: "souki-chat-" + message.conversation_id,
       url: chatUrl,
       listing: listingTitle,
@@ -220,8 +227,8 @@ Deno.serve(async (req: Request) => {
                 message: {
                   token: row.token,
                   notification: {
-                    title: "رسالة جديدة في سوقي",
-                    body: String(message.body || "لديك رسالة جديدة").slice(0, 140),
+                    title: notificationTitle,
+                    body: notificationBody,
                   },
                   data: {
                     url: chatUrl,
