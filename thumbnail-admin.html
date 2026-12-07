@@ -1,9 +1,8 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
-<head>
+<html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#087443">
-<title>اختبار الصور المصغّرة | SOUKI</title>
+<title>تحسين صور الإعلانات | SOUKI</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f3;color:#1d2c22;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;padding:24px}
 main{max-width:620px;margin:35px auto;background:#fff;border:1px solid #e1e9e2;border-radius:20px;padding:24px;box-shadow:0 10px 35px #12331b0d}
@@ -12,64 +11,46 @@ button,a{display:inline-block;border:0;border-radius:10px;padding:12px 18px;font
 button{background:#087443;color:white;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
 a{background:#edf5ef;color:#087443;margin-inline-start:8px}
 #status{margin-top:18px;padding:14px;border-radius:12px;background:#f5f8f5;white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere}
-small{color:#77847b}.test{font-size:13px;background:#fff7e5;border:1px solid #f1dfb4;padding:12px;border-radius:12px}
-</style></head>
-<body><main>
-<h1>اختبار إنشاء صورة مصغّرة</h1>
-<p>هذه صفحة اختبار إدارية لسوقي. ستتم معالجة صورة واحدة فقط من إعلان تجريبي، مع الاحتفاظ بالصورة الأصلية كما هي.</p>
-<div class="test">الإعلان التجريبي: <strong>Mlifa pour djelebbas origine france tres bonne qualitetz</strong><br><small>حجم الصورة الأصلية: 4.12 ميغابايت تقريباً</small></div>
-<p>يجب أن تكون مسجلاً الدخول بحساب المدير في Souki على نفس المتصفح.</p>
-<button id="run">إنشاء الصورة المصغّرة للاختبار</button><a href="./">العودة إلى سوقي</a>
-<div id="status" role="status">بانتظار بدء الاختبار…</div>
+.note{font-size:13px;background:#fff7e5;border:1px solid #f1dfb4;padding:12px;border-radius:12px}
+</style></head><body><main>
+<h1>تحسين صور الإعلانات</h1>
+<p>تتم معالجة صور الإعلانات القديمة على دفعات صغيرة من 5 إعلانات. الصور الأصلية تبقى محفوظة، وأي صورة مصغّرة موجودة مسبقاً يتم تجاوزها.</p>
+<div class="note">هذه العملية مخصصة لحساب المدير. اترك الصفحة مفتوحة أثناء المعالجة وانتظر ظهور النتيجة قبل الانتقال للدفعة التالية.</div>
+<p><strong id="batch">الدفعة الأولى: 5 إعلانات</strong></p>
+<button id="run">بدء معالجة الدفعة الأولى</button><a href="./">العودة إلى سوقي</a>
+<div id="status" role="status">جاهز. لم تبدأ أي معالجة بعد.</div>
 </main>
 <script>
 const SUPABASE_URL="https://fvaffhfopoxgrofyilqx.supabase.co";
 const SUPABASE_KEY="sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX";
-const listingId="e1cdf6b9-23ad-4d51-8ba2-e203f61efebd";
-const button=document.getElementById("run"),status=document.getElementById("status");
+const button=document.getElementById("run"),status=document.getElementById("status"),batch=document.getElementById("batch");
+let nextOffset=0;
 button.addEventListener("click",async()=>{
+ if(nextOffset===null)return;
  button.disabled=true;
- status.textContent="تم الضغط على الزر. جارٍ التحقق من جلسة المدير…";
+ status.textContent="تم الضغط. جارٍ التحقق من جلسة المدير…";
  try{
   const raw=localStorage.getItem("sb-fvaffhfopoxgrofyilqx-auth-token");
-  if(!raw)throw new Error("لم نعثر على جلسة دخول محفوظة. افتح سوقي في هذا المتصفح، سجّل الدخول بحساب المدير، ثم افتح صفحة الاختبار مجدداً.");
-  let saved;try{saved=JSON.parse(raw)}catch(e){throw new Error("تعذر قراءة جلسة الدخول. سجّل الخروج ثم الدخول إلى سوقي وأعد المحاولة.");}
-  const accessToken=saved?.access_token||saved?.currentSession?.access_token||saved?.session?.access_token;
-  if(!accessToken)throw new Error("جلسة الدخول غير مكتملة. سجّل الدخول إلى سوقي من جديد.");
-  status.textContent="تم العثور على الجلسة. جارٍ إرسال طلب إنشاء الصورة…";
+  if(!raw)throw new Error("لم نعثر على جلسة دخول. افتح Souki وسجّل الدخول بحساب المدير في هذا المتصفح، ثم أعد فتح هذه الصفحة.");
+  const saved=JSON.parse(raw);
+  const token=saved?.access_token||saved?.currentSession?.access_token||saved?.session?.access_token;
+  if(!token)throw new Error("جلسة الدخول غير مكتملة. سجّل الدخول إلى Souki من جديد.");
+  status.textContent="تم التحقق من الجلسة. جارٍ معالجة 5 إعلانات…";
   const response=await fetch(SUPABASE_URL+"/functions/v1/generate-listing-thumbnail",{
-   method:"POST",
-   headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+accessToken},
-   body:JSON.stringify({action:"process_one",listing_id:listingId})
+   method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+token},
+   body:JSON.stringify({action:"process_batch",offset:nextOffset})
   });
   const data=await response.json().catch(()=>({error:"استجابة غير مفهومة من الخادم."}));
   if(!response.ok||!data.success)throw new Error(data.error||("فشل الطلب برمز "+response.status));
-  status.textContent=data.already_exists
-   ?"الصورة المصغّرة موجودة مسبقاً. المسار: "+data.thumbnail_path
-   :"نجح الاختبار!\\nحجم الأصل: "+(data.original_bytes/1024).toFixed(1)+" KB\\nحجم المصغّرة: "+(data.thumbnail_bytes/1024).toFixed(1)+" KB\\nالتوفير: "+data.saved_percent+"%\\n\\nرابط الصورة المصغّرة:\\n"+data.thumbnail_url;
- }catch(error){status.textContent="لم يكتمل الاختبار: "+(error.message||String(error));}
- finally{button.disabled=false;}
-});
-</script>
-<script>
-const SUPABASE_URL="https://fvaffhfopoxgrofyilqx.supabase.co";
-const SUPABASE_KEY="sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX";
-const supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const listingId="e1cdf6b9-23ad-4d51-8ba2-e203f61efebd";
-const button=document.getElementById("run"),status=document.getElementById("status");
-button.addEventListener("click",async()=>{
- button.disabled=true;status.textContent="جارٍ التحقق من جلسة المدير…";
- try{
-  const {data:{session},error:sessionError}=await supabase.auth.getSession();
-  if(sessionError||!session)throw new Error("لم نجد جلسة دخول. افتح سوقي وسجّل الدخول بحساب المدير، ثم ارجع إلى هذه الصفحة.");
-  status.textContent="تم العثور على الجلسة. جارٍ إنشاء الصورة المصغّرة…";
-  const {data,error}=await supabase.functions.invoke("generate-listing-thumbnail",{body:{action:"process_one",listing_id:listingId}});
-  if(error)throw error;
-  if(!data?.success)throw new Error(data?.error||"لم تنجح المعالجة.");
-  status.textContent=data.already_exists
-   ?"الصورة المصغّرة موجودة مسبقاً. المسار: "+data.thumbnail_path
-   :"نجح الاختبار!\nحجم الأصل: "+(data.original_bytes/1024).toFixed(1)+" KB\nحجم المصغّرة: "+(data.thumbnail_bytes/1024).toFixed(1)+" KB\nالتوفير: "+data.saved_percent+"%\n\nرابط الصورة المصغّرة:\n"+data.thumbnail_url;
- }catch(error){status.textContent="لم يكتمل الاختبار: "+(error.message||String(error));}
- finally{button.disabled=false;}
+  status.textContent="اكتملت الدفعة.\nالإعلانات المفحوصة: "+data.processed_listings+
+   "\nصور مصغّرة جديدة: "+data.created+"\nموجودة مسبقاً: "+data.already_had_thumbnail+
+   "\nتعذّر معالجتها: "+data.failed+"\n\n"+(data.results||[]).map(x=>x.listing_id+": "+x.status+
+   (x.saved_percent!==undefined?" (توفير "+x.saved_percent+"%)":"")+
+   (x.reason?" — "+x.reason:"")).join("\n");
+  nextOffset=data.next_offset;
+  if(nextOffset===null){button.textContent="اكتملت جميع الدفعات";batch.textContent="انتهت الإعلانات المتاحة للمعالجة";}
+  else{button.textContent="معالجة الدفعة التالية (5 إعلانات)";batch.textContent="الدفعة التالية تبدأ من الإعلان رقم "+(nextOffset+1);}
+ }catch(error){status.textContent="لم تكتمل المعالجة: "+(error.message||String(error));}
+ finally{button.disabled=nextOffset===null;}
 });
 </script></body></html>
