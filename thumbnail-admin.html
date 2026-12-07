@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#087443">
+<title>اختبار الصور المصغّرة | SOUKI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f3;color:#1d2c22;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;padding:24px}
+main{max-width:620px;margin:35px auto;background:#fff;border:1px solid #e1e9e2;border-radius:20px;padding:24px;box-shadow:0 10px 35px #12331b0d}
+h1{font-size:22px;margin:0 0 8px;color:#087443}p{line-height:1.8;color:#65736a}
+button,a{display:inline-block;border:0;border-radius:10px;padding:12px 18px;font:inherit;font-weight:800;text-decoration:none}
+button{background:#087443;color:white;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
+a{background:#edf5ef;color:#087443;margin-inline-start:8px}
+#status{margin-top:18px;padding:14px;border-radius:12px;background:#f5f8f5;white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere}
+small{color:#77847b}.test{font-size:13px;background:#fff7e5;border:1px solid #f1dfb4;padding:12px;border-radius:12px}
+</style></head>
+<body><main>
+<h1>اختبار إنشاء صورة مصغّرة</h1>
+<p>هذه صفحة اختبار إدارية لسوقي. ستتم معالجة صورة واحدة فقط من إعلان تجريبي، مع الاحتفاظ بالصورة الأصلية كما هي.</p>
+<div class="test">الإعلان التجريبي: <strong>Mlifa pour djelebbas origine france tres bonne qualitetz</strong><br><small>حجم الصورة الأصلية: 4.12 ميغابايت تقريباً</small></div>
+<p>يجب أن تكون مسجلاً الدخول بحساب المدير في Souki على نفس المتصفح.</p>
+<button id="run">إنشاء الصورة المصغّرة للاختبار</button><a href="./">العودة إلى سوقي</a>
+<div id="status" role="status">بانتظار بدء الاختبار…</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://fvaffhfopoxgrofyilqx.supabase.co";
+const SUPABASE_KEY="sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX";
+const supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const listingId="e1cdf6b9-23ad-4d51-8ba2-e203f61efebd";
+const button=document.getElementById("run"),status=document.getElementById("status");
+button.addEventListener("click",async()=>{
+ button.disabled=true;status.textContent="جارٍ التحقق من جلسة المدير…";
+ try{
+  const {data:{session},error:sessionError}=await supabase.auth.getSession();
+  if(sessionError||!session)throw new Error("لم نجد جلسة دخول. افتح سوقي وسجّل الدخول بحساب المدير، ثم ارجع إلى هذه الصفحة.");
+  status.textContent="تم العثور على الجلسة. جارٍ إنشاء الصورة المصغّرة…";
+  const {data,error}=await supabase.functions.invoke("generate-listing-thumbnail",{body:{action:"process_one",listing_id:listingId}});
+  if(error)throw error;
+  if(!data?.success)throw new Error(data?.error||"لم تنجح المعالجة.");
+  status.textContent=data.already_exists
+   ?"الصورة المصغّرة موجودة مسبقاً. المسار: "+data.thumbnail_path
+   :"نجح الاختبار!\nحجم الأصل: "+(data.original_bytes/1024).toFixed(1)+" KB\nحجم المصغّرة: "+(data.thumbnail_bytes/1024).toFixed(1)+" KB\nالتوفير: "+data.saved_percent+"%\n\nرابط الصورة المصغّرة:\n"+data.thumbnail_url;
+ }catch(error){status.textContent="لم يكتمل الاختبار: "+(error.message||String(error));}
+ finally{button.disabled=false;}
+});
+</script></body></html>
