@@ -104,6 +104,8 @@ $("newListingAlertsToggle").addEventListener("change",async e=>{
  window.soukiNotify?.(enabled?"تم تفعيل إشعارات الإعلانات الجديدة للمدير.":"تم إيقاف إشعارات الإعلانات الجديدة للمدير.");
 });
 async function loadAds(){
+ const requestedStatus=new URLSearchParams(window.location.search).get("status");
+ if(["active","hidden","sold"].includes(requestedStatus))$("filter").value=requestedStatus;
  $("list").innerHTML='<div class="empty">جارٍ تحميل الإعلانات...</div>';
  const {data,error}=await db.from("listings").select("*").order("created_at",{ascending:false});
  if(error){$("list").innerHTML='<div class="empty">تعذر تحميل الإعلانات: '+esc(error.message)+'</div>';return}
