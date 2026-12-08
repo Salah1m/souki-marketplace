@@ -32,28 +32,127 @@ html[data-souki-theme="dark"] .admin-alert-row{background:#1c2d22!important;bord
 .admin-alert-count{display:inline-flex;align-items:center;justify-content:center;min-width:27px;height:27px;padding:0 7px;border-radius:99px;background:#087443;color:#fff;font-size:14px;font-variant-numeric:tabular-nums}
 html[data-souki-theme="dark"] .admin-alert-open{background:#203a2a;border-color:#355443;color:#bce8cb}
 html[data-souki-theme="dark"] .admin-alert-count{background:#087443;color:#fff}
+
+/* Admin dashboard layout refresh */
+.admin-main{width:min(1080px,calc(100% - 28px));margin:24px auto 60px}
+.admin-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:23px 25px;border:1px solid #dce8df;border-radius:22px;background:linear-gradient(125deg,#f5fbf6,#eaf5ed);margin-bottom:20px}
+.admin-hero .eyebrow,.section-kicker{display:block;color:#168354;font-size:10px;font-weight:900;letter-spacing:1.4px;margin-bottom:6px}
+.admin-hero h1{font-size:25px;margin:0;color:#163d2a}
+.admin-hero p{margin:7px 0 0;color:#6b7a70;font-size:14px}
+.admin-account{display:flex;align-items:center;gap:9px;padding:9px 13px;border-radius:99px;background:#fff;border:1px solid #dfeae2;max-width:100%}
+.admin-account .meta{overflow-wrap:anywhere;font-size:12px}
+.account-dot{width:8px;height:8px;border-radius:50%;background:#16a36a;flex:0 0 8px}
+.admin-section{margin:18px 0 22px;padding:19px;border:1px solid #e0e9e2;border-radius:19px;background:#fff;box-shadow:0 5px 18px #153b2208}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.section-heading h2{font-size:19px;margin:0;color:#203b2b}
+.section-heading p{font-size:12px;color:#77847b;margin:5px 0 0}
+.section-kicker{font-size:9px;margin-bottom:4px}
+.admin-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
+.admin-stats .stat{min-width:0;border-radius:15px;padding:16px;border:1px solid #e2ebe4;background:#f9fcfa}
+.admin-stats .stat span{font-size:13px;font-weight:750;color:#66756b}
+.admin-stats .stat b{font-size:29px;margin-top:7px}
+.admin-stats .stat small{display:block;color:#8a968e;font-size:11px;margin-top:3px}
+.admin-stats .stat-active b{color:#0b9660}.admin-stats .stat-hidden b{color:#b27a25}
+.admin-tools-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.admin-tool{display:flex;align-items:center;gap:11px;min-width:0;padding:15px 13px;border:1px solid #dfe9e1;border-radius:15px;text-decoration:none;color:#214332;background:#f7fbf8;transition:transform .15s,border-color .15s}
+.admin-tool:hover{transform:translateY(-2px);border-color:#9fcbb0}
+.admin-tool>span:nth-child(2){min-width:0;flex:1}
+.tool-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:#e7f3ea;font-size:20px;flex:0 0 40px}
+.admin-tool strong{display:block;font-size:13px;line-height:1.5}
+.admin-tool small{display:block;color:#7a887e;font-size:10px;line-height:1.5;margin-top:3px}
+.tool-arrow{font-size:17px;color:#188153;font-weight:900;flex:0 0 auto}
+.support-tool .tool-icon{background:#e8f1fb}.announcements-tool .tool-icon{background:#fff3dc}.analytics-tool .tool-icon{background:#e8f4ec}
+.admin-alert-panel{padding:18px!important;margin:18px 0 22px!important}
+.admin-alert-head{align-items:center}
+.compact-heading{margin:0}
+.admin-alert-toggle{display:flex;align-items:center;gap:9px;white-space:nowrap}
+.admin-alert-open{margin-top:15px!important;justify-content:space-between!important;background:#f2f8f3!important;border-color:#dceade!important;padding:13px 15px!important}
+.content-section{padding:19px}
+.content-section .section-heading{padding-bottom:13px;border-bottom:1px solid #edf1ed}
+.content-section .report-count{min-width:31px;text-align:center}
+.admin-list-tools{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:10px;margin:0 0 14px}
+.admin-search,.admin-filter{display:flex;align-items:center;gap:9px;min-width:0;border:1px solid #dfe8e1;border-radius:12px;padding:0 12px;background:#fbfdfb}
+.admin-search>span{font-size:23px;color:#819087}
+.admin-search input{width:100%;min-width:0;border:0!important;outline:0;background:transparent!important;padding:12px 0!important}
+.admin-filter{justify-content:space-between}
+.admin-filter>span{font-size:11px;color:#718076;white-space:nowrap}
+.admin-filter select{border:0;background:transparent;padding:11px 0;font:inherit;min-width:0;max-width:100%;outline:0}
+.list{gap:10px}
+.item{border-color:#e5ece6;border-radius:14px}
+@media(max-width:720px){
+ .admin-main{width:calc(100% - 22px);margin:14px auto 38px}
+ .admin-hero{padding:17px;border-radius:17px;align-items:flex-start;flex-direction:column;gap:12px}
+ .admin-hero h1{font-size:21px}.admin-hero p{font-size:12px}
+ .admin-account{padding:7px 10px}
+ .admin-section{padding:14px;margin:13px 0 16px;border-radius:16px}
+ .section-heading h2{font-size:17px}.section-heading p{font-size:11px}
+ .admin-stats{gap:8px}.admin-stats .stat{padding:12px 10px}.admin-stats .stat b{font-size:25px}.admin-stats .stat small{font-size:9px}
+ .admin-tools-grid{grid-template-columns:1fr;gap:8px}
+ .admin-tool{padding:12px}
+ .admin-tool strong{font-size:13px}.admin-tool small{font-size:10px}
+ .admin-alert-head{flex-direction:column;align-items:stretch;gap:12px}
+ .admin-alert-toggle{justify-content:space-between}
+ .admin-list-tools{grid-template-columns:1fr}
+ .admin-filter{min-height:43px}
+ .content-section{padding:13px}
+}
+@media(max-width:380px){.admin-stats .stat span{font-size:11px}.admin-stats .stat b{font-size:22px}.admin-hero h1{font-size:19px}}
+html[data-souki-theme="dark"] .admin-hero{background:linear-gradient(125deg,#1a3023,#203c2b)!important;border-color:#355443!important}
+html[data-souki-theme="dark"] .admin-hero h1,html[data-souki-theme="dark"] .section-heading h2{color:#e5f2e9!important}
+html[data-souki-theme="dark"] .admin-hero p,html[data-souki-theme="dark"] .section-heading p,html[data-souki-theme="dark"] .admin-tool small,html[data-souki-theme="dark"] .admin-stats .stat small{color:#a7b9ad!important}
+html[data-souki-theme="dark"] .admin-account,html[data-souki-theme="dark"] .admin-section{background:#17291f!important;border-color:#304b3a!important}
+html[data-souki-theme="dark"] .admin-stats .stat,html[data-souki-theme="dark"] .admin-tool,html[data-souki-theme="dark"] .admin-search,html[data-souki-theme="dark"] .admin-filter{background:#1d3326!important;border-color:#355443!important;color:#e1eee5!important}
+html[data-souki-theme="dark"] .admin-stats .stat span,html[data-souki-theme="dark"] .admin-filter>span{color:#b2c3b7!important}
+html[data-souki-theme="dark"] .admin-tool{color:#dcebe0!important}
+html[data-souki-theme="dark"] .admin-tool .tool-icon{background:#294634!important}
+html[data-souki-theme="dark"] .admin-search input,html[data-souki-theme="dark"] .admin-filter select{color:#e5f2e9!important}
+html[data-souki-theme="dark"] .admin-alert-open{background:#203a2a!important;border-color:#355443!important}
+html[data-souki-theme="dark"] .content-section .section-heading{border-color:#304638!important}
+html[data-souki-theme="dark"] .item,html[data-souki-theme="dark"] .report-item{background:#1b3024!important;border-color:#355443!important}
 </style><script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
 <link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script></head>
 <body>
 <header><div class="nav"><a class="brand" href="./">سوقي · SOUKI</a><a class="back" href="account.html">← حسابي</a></div></header>
-<main>
-<div class="head"><h1>🛡️ لوحة إدارة SOUKI</h1><span id="adminEmail" class="meta"></span></div>
-<p class="sub">إدارة إعلانات المستخدمين ومراجعتها. يمكنك تعديل الإعلان أو إخفاؤه أو حذفه نهائياً.</p>
+<main class="admin-main">
+<section class="admin-hero">
+ <div class="admin-hero-copy">
+  <span class="eyebrow">SOUKI CONTROL CENTER</span>
+  <h1>🛡️ لوحة إدارة SOUKI</h1>
+  <p>إدارة المنصة ومتابعة الإعلانات والمستخدمين من مكان واحد.</p>
+ </div>
+ <div class="admin-account"><span class="account-dot"></span><span id="adminEmail" class="meta"></span></div>
+</section>
 <div id="notice" class="notice">جارٍ التحقق من صلاحيات الإدارة...</div>
 <section id="dashboard" class="hidden">
-<div class="stats"><div class="stat">كل الإعلانات<b id="totalCount">0</b></div><div class="stat">المتاحة<b id="activeCount">0</b></div><div class="stat">المخفية<b id="hiddenCount">0</b></div></div>
-<a href="support-admin.html" style="display:block;text-align:center;text-decoration:none;background:#eaf6ee;color:#087443;border:1px solid #d7eadc;border-radius:12px;padding:14px;font-weight:900;margin:14px 0">🎧 صندوق دعم العملاء ←</a>
-<a href="admin-announcements.html" style="display:block;text-align:center;text-decoration:none;background:#eaf6ee;color:#087443;border:1px solid #d7eadc;border-radius:12px;padding:14px;font-weight:900;margin:14px 0">📢 رسائل وإعلانات SOUKI الرسمية ←</a>
-<a href="analytics.html" style="display:block;text-align:center;text-decoration:none;background:#eaf6ee;color:#087443;border:1px solid #d7eadc;border-radius:12px;padding:14px;font-weight:900;margin:14px 0">📊 إحصائيات الموقع ومراقبة الزوار ←</a>
-<section class="admin-alert-panel">
-<div class="admin-alert-head"><strong>🔔 إشعارات الإعلانات الجديدة</strong><label class="admin-alert-toggle"><input id="newListingAlertsToggle" type="checkbox" checked> تفعيل إشعارات الإعلانات الجديدة</label></div>
-
-<a id="adminListingAlertsLink" class="admin-alert-open" href="admin-new-listings.html">📋 عرض الإعلانات الجديدة <span id="adminListingAlertsCount" class="admin-alert-count">…</span> ←</a>
-</section>
-<h2 class="section-title">🚩 بلاغات المحادثات <span id="reportCount" class="report-count">0</span></h2>
-<div id="reports" class="list"><div class="empty">جارٍ تحميل البلاغات...</div></div>
-<div class="tools"><input id="search" placeholder="ابحث باسم الإعلان أو البائع أو المدينة"><select id="filter"><option value="all">كل الحالات</option><option value="active">متاحة</option><option value="hidden">مخفية</option><option value="sold">مباعة</option></select></div>
-<div id="list" class="list"><div class="empty">جارٍ تحميل الإعلانات...</div></div>
+ <section class="admin-section overview-section">
+  <div class="section-heading"><div><span class="section-kicker">OVERVIEW</span><h2>ملخص الإعلانات</h2><p>نظرة سريعة على حالة إعلانات المنصة</p></div></div>
+  <div class="stats admin-stats">
+   <article class="stat stat-total"><span>كل الإعلانات</span><b id="totalCount">0</b><small>إجمالي الإعلانات المسجلة</small></article>
+   <article class="stat stat-active"><span>الإعلانات المتاحة</span><b id="activeCount">0</b><small>إعلانات ظاهرة للزوار</small></article>
+   <article class="stat stat-hidden"><span>الإعلانات المخفية</span><b id="hiddenCount">0</b><small>إعلانات غير ظاهرة حالياً</small></article>
+  </div>
+ </section>
+ <section class="admin-section">
+  <div class="section-heading"><div><span class="section-kicker">MANAGEMENT TOOLS</span><h2>مركز الإدارة</h2><p>الوصول السريع إلى أدوات إدارة Souki</p></div></div>
+  <div class="admin-tools-grid">
+   <a class="admin-tool support-tool" href="support-admin.html"><span class="tool-icon">🎧</span><span><strong>صندوق دعم العملاء</strong><small>متابعة رسائل ومساعدة المستخدمين</small></span><span class="tool-arrow">←</span></a>
+   <a class="admin-tool announcements-tool" href="admin-announcements.html"><span class="tool-icon">📢</span><span><strong>الرسائل والإعلانات الرسمية</strong><small>إرسال الإعلانات والتنبيهات الرسمية</small></span><span class="tool-arrow">←</span></a>
+   <a class="admin-tool analytics-tool" href="analytics.html"><span class="tool-icon">📊</span><span><strong>إحصائيات الموقع</strong><small>الزيارات ومراقبة نشاط الزوار</small></span><span class="tool-arrow">←</span></a>
+  </div>
+ </section>
+ <section class="admin-section admin-alert-panel">
+  <div class="admin-alert-head"><div class="section-heading compact-heading"><div><span class="section-kicker">LIVE ACTIVITY</span><h2>🔔 إشعارات الإعلانات الجديدة</h2><p>تنبيه عند نشر إعلان جديد على المنصة</p></div></div><label class="admin-alert-toggle"><input id="newListingAlertsToggle" type="checkbox" checked><span>تفعيل الإشعارات</span></label></div>
+  <a id="adminListingAlertsLink" class="admin-alert-open" href="admin-new-listings.html"><span>📋 عرض الإعلانات الجديدة</span><span id="adminListingAlertsCount" class="admin-alert-count">…</span><span class="tool-arrow">←</span></a>
+ </section>
+ <section class="admin-section content-section">
+  <div class="section-heading"><div><span class="section-kicker">CUSTOMER SAFETY</span><h2>🚩 بلاغات المحادثات</h2><p>مراجعة البلاغات والتحقق من المحادثات عند الحاجة</p></div><span id="reportCount" class="report-count">0</span></div>
+  <div id="reports" class="list"><div class="empty">جارٍ تحميل البلاغات...</div></div>
+ </section>
+ <section class="admin-section content-section listings-section">
+  <div class="section-heading"><div><span class="section-kicker">LISTING MANAGEMENT</span><h2>إدارة الإعلانات</h2><p>البحث عن إعلان ومراجعة حالته أو اتخاذ إجراء بشأنه</p></div></div>
+  <div class="tools admin-list-tools"><label class="admin-search"><span>⌕</span><input id="search" placeholder="ابحث باسم الإعلان أو البائع أو المدينة" aria-label="البحث في الإعلانات"></label><label class="admin-filter"><span>حالة الإعلان</span><select id="filter"><option value="all">كل الحالات</option><option value="active">متاحة</option><option value="hidden">مخفية</option><option value="sold">مباعة</option></select></label></div>
+  <div id="list" class="list"><div class="empty">جارٍ تحميل الإعلانات...</div></div>
+ </section>
 </section>
 </main>
 <div id="chatModal" class="chat-modal hidden" role="dialog" aria-modal="true" aria-labelledby="chatModalTitle"><section class="chat-modal-card"><header class="chat-modal-head"><h3 id="chatModalTitle">مراجعة المحادثة المبلّغ عنها</h3><button type="button" id="closeChatModal">إغلاق ✕</button></header><div id="chatModalMeta" class="chat-modal-meta"></div><div id="chatTranscript" class="chat-transcript"><div class="empty">جارٍ تحميل المحادثة...</div></div></section></div>
