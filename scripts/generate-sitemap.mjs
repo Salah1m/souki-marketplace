@@ -5,8 +5,8 @@ const PAGE = "listing.html";
 
 function readSupabaseConfig() {
   const html = fs.readFileSync("listing.html", "utf8");
-  const url = html.match(/const SUPABASE_URL\\s*=\\s*"([^"]+)"/)?.[1];
-  const key = html.match(/const SUPABASE_KEY\\s*=\\s*"([^"]+)"/)?.[1];
+  const url = html.match(/const SUPABASE_URL\s*=\s*"([^"]+)"/)?.[1];
+  const key = html.match(/const SUPABASE_KEY\s*=\s*"([^"]+)"/)?.[1];
   if (!url || !key) throw new Error("Could not read the public Supabase configuration from listing.html");
   return { url, key };
 }
@@ -23,7 +23,7 @@ function getImages(value) {
     try { images = JSON.parse(images); } catch { images = [images]; }
   }
   if (!Array.isArray(images)) images = images ? [images] : [];
-  return [...new Set(images.filter(item => typeof item === "string" && /^https:\\/\\//i.test(item)))];
+  return [...new Set(images.filter(item => typeof item === "string" && /^https:\/\//i.test(item)))];
 }
 
 async function fetchActiveListings(url, key) {
@@ -66,23 +66,23 @@ async function main() {
   const { url, key } = readSupabaseConfig();
   const listings = await fetchActiveListings(url, key);
   const entries = [
-    "  <url>\\n    <loc>" + SITE + "/</loc>\\n    <changefreq>daily</changefreq>\\n    <priority>1.0</priority>\\n  </url>"
+    "  <url>\n    <loc>" + SITE + "/</loc>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>"
   ];
 
   for (const item of listings) {
     if (!item?.id) continue;
     const loc = SITE + "/" + PAGE + "?id=" + encodeURIComponent(item.id);
     const lastmod = item.created_at && !Number.isNaN(Date.parse(item.created_at))
-      ? "\\n    <lastmod>" + new Date(item.created_at).toISOString() + "</lastmod>"
+      ? "\n    <lastmod>" + new Date(item.created_at).toISOString() + "</lastmod>"
       : "";
     const imageTags = getImages(item.image_urls).map(image =>
-      "\\n    <image:image>\\n      <image:loc>" + xml(image) + "</image:loc>" +
-      (item.title ? "\\n      <image:title>" + xml(item.title) + "</image:title>" : "") +
-      "\\n    </image:image>"
+      "\n    <image:image>\n      <image:loc>" + xml(image) + "</image:loc>" +
+      (item.title ? "\n      <image:title>" + xml(item.title) + "</image:title>" : "") +
+      "\n    </image:image>"
     ).join("");
 
-    entries.push("  <url>\\n    <loc>" + xml(loc) + "</loc>" + lastmod + imageTags +
-      "\\n    <changefreq>weekly</changefreq>\\n    <priority>0.7</priority>\\n  </url>");
+    entries.push("  <url>\n    <loc>" + xml(loc) + "</loc>" + lastmod + imageTags +
+      "\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>");
   }
 
   const sitemap = [
@@ -91,7 +91,7 @@ async function main() {
     ...entries,
     '</urlset>',
     ''
-  ].join("\\n");
+  ].join("\n");
 
   fs.writeFileSync("sitemap.xml", sitemap, "utf8");
   console.log("Generated sitemap with " + listings.length + " active listings and " +
