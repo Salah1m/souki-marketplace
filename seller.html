@@ -19,6 +19,20 @@ main{width:min(1050px,calc(100% - 24px));margin:14px auto 40px}.profile{backgrou
 .verified-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid #35ed78;border-radius:999px;background:linear-gradient(110deg,#062c19,#0b4828 55%,#062c19);box-shadow:0 0 7px rgba(0,255,100,.28),inset 0 0 7px rgba(0,255,100,.08);color:#f3fff6;font-size:11px;font-weight:800;line-height:1.2;white-space:nowrap}
 .verified-pill-icon{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;flex:0 0 16px;border:1.5px solid #52f58a;border-radius:50%;color:#6aff9d;font-size:11px;line-height:1}
 @media(max-width:650px){.verified-wrap{gap:5px}.verified-badge{width:24px;height:24px;flex-basis:24px;font-size:14px}.verified-pill{font-size:9px;padding:4px 7px;gap:4px}.verified-pill-icon{width:14px;height:14px;flex-basis:14px}}
+/* Compact verified identity row: keep name, check and trust label on one line */
+.name{display:flex;align-items:center;flex-wrap:nowrap;gap:4px;white-space:nowrap;min-width:0;overflow:hidden}
+.seller-display-name{display:block;min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.verified-wrap{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;min-width:0}
+.verified-badge{width:22px;height:22px;flex-basis:22px;font-size:13px}
+.verified-pill{font-size:8px;padding:3px 5px;gap:3px;box-shadow:0 0 5px rgba(0,255,100,.22),inset 0 0 5px rgba(0,255,100,.06)}
+.verified-pill-icon{width:12px;height:12px;flex-basis:12px;font-size:9px}
+@media(max-width:650px){
+ .name{gap:3px}
+ .verified-wrap{gap:3px}
+ .verified-badge{width:21px;height:21px;flex-basis:21px;font-size:12px}
+ .verified-pill{font-size:8px;padding:3px 5px;gap:3px}
+ .verified-pill-icon{width:11px;height:11px;flex-basis:11px;font-size:8px}
+}
 </style><script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
 <link rel="stylesheet" href="theme.css?v=4"><script src="theme.js?v=1"></script></head>
 <body><header><div class="nav"><a class="back" href="./#latest" aria-label="العودة إلى الإعلانات" id="backLink">←</a><a class="brand" href="./">SOUKI · سوقي</a><div class="nav-actions"><button class="nav-icon" id="shareProfileTop" type="button" aria-label="مشاركة الملف">↗</button><a class="nav-icon hidden" id="profileSettingsTop" href="settings.html" aria-label="الإعدادات">⚙</a></div></div></header>
