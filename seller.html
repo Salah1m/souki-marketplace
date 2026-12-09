@@ -156,6 +156,21 @@ document.addEventListener("click",event=>{
   if(!btn||!tip)return;
   const open=!!badge&&w.contains(badge)&&tip.hidden;
   tip.hidden=!open;btn.setAttribute("aria-expanded",String(open));
+  if(open){
+   const rect=btn.getBoundingClientRect();
+   tip.style.position="fixed";
+   tip.style.transform="none";
+   tip.style.top=Math.round(rect.bottom+9)+"px";
+   tip.style.left="8px";
+   tip.style.maxWidth="calc(100vw - 24px)";
+   tip.style.boxSizing="border-box";
+   const tipRect=tip.getBoundingClientRect();
+   const left=Math.max(12,Math.min(rect.left+rect.width/2-tipRect.width/2,window.innerWidth-tipRect.width-12));
+   tip.style.left=Math.round(left)+"px";
+  }else{
+   tip.style.position="";tip.style.transform="";tip.style.top="";tip.style.left="";
+   tip.style.maxWidth="";tip.style.boxSizing="";
+  }
  });
 });
 document.addEventListener("keydown",event=>{
