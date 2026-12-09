@@ -47,6 +47,19 @@ main{width:min(1050px,calc(100% - 24px));margin:14px auto 40px}.profile{backgrou
 .profile-main .verified-pill{font-size:9px;padding:2px 6px;gap:4px}
 .profile-main .verified-pill .verified-shield{width:14px;height:14px;flex-basis:14px}
 @media(max-width:650px){.profile-main .handle{column-gap:12px}.profile-main .verified-pill{font-size:7px;padding:2px 5px;gap:2px}.profile-main .verified-pill .verified-shield{width:11px;height:11px;flex-basis:11px}}
+
+/* Restore the original Souki verified rosette beside the seller name */
+.profile-main .verified-badge{
+ width:23px;height:23px;flex:0 0 23px;
+ display:inline-flex;align-items:center;justify-content:center;
+ background:radial-gradient(circle at 35% 25%,#caffb0 0%,#52f77b 28%,#0bc94f 64%,#00833d 100%);
+ color:#fff;font:900 14px/1 Arial,sans-serif;
+ text-shadow:0 1px 2px #075b38;
+ clip-path:polygon(50% 0%,59% 10%,72% 3%,77% 17%,92% 15%,90% 30%,100% 40%,91% 50%,100% 60%,90% 70%,92% 85%,77% 83%,72% 97%,59% 90%,50% 100%,41% 90%,28% 97%,23% 83%,8% 85%,10% 70%,0% 60%,9% 50%,0% 40%,10% 30%,8% 15%,23% 17%,28% 3%,41% 10%);
+ filter:drop-shadow(0 0 3px rgba(0,255,105,.75));
+}
+@media(max-width:650px){.profile-main .verified-badge{width:22px;height:22px;flex-basis:22px;font-size:13px}}
+
 </style><script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
 <link rel="stylesheet" href="theme.css?v=4"><script src="theme.js?v=1"></script></head>
 <body><header><div class="nav"><a class="back" href="./#latest" aria-label="العودة إلى الإعلانات" id="backLink">←</a><a class="brand" href="./">SOUKI · سوقي</a><div class="nav-actions"><button class="nav-icon" id="shareProfileTop" type="button" aria-label="مشاركة الملف">↗</button><a class="nav-icon hidden" id="profileSettingsTop" href="settings.html" aria-label="الإعدادات">⚙</a></div></div></header>
