@@ -13,14 +13,12 @@ main{width:min(1050px,calc(100% - 24px));margin:14px auto 40px}.profile{backgrou
 .profile-page{display:block;padding:0;overflow:hidden;border-radius:18px;box-shadow:0 5px 20px rgba(15,55,32,.06)}.cover{height:116px;background:radial-gradient(circle at 75% 15%,#20a86a 0,transparent 28%),linear-gradient(125deg,#092b1b,#087443 58%,#0b9257);display:flex;align-items:center;justify-content:center;padding:18px;color:#fff;position:relative;overflow:hidden}.cover>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}.cover.has-image .cover-brand,.cover.has-image .cover-decor{display:none}.cover{cursor:default}.cover.owner-editable{cursor:pointer}.cover:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ffffff12 55%,transparent 70%)}.cover:after{content:"";position:absolute;width:220px;height:220px;border:1px solid #ffffff22;border-radius:50%;left:-65px;top:-150px;box-shadow:0 0 0 22px #ffffff08,0 0 0 45px #ffffff06}.cover-decor{position:absolute;left:6%;font-size:25px;opacity:.9;z-index:1}.cover-brand{font-size:27px;font-weight:950;letter-spacing:1px;position:relative;z-index:1;text-align:center}.cover-brand small{display:block;font-size:9px;letter-spacing:3px;color:#a9e9c5;margin-top:-3px}.profile-main{display:grid;grid-template-columns:90px minmax(0,1fr);align-items:center;gap:8px 14px;padding:0 18px 16px}.profile-main .avatar{width:92px;height:92px;margin-top:-40px;position:relative;z-index:2;border:4px solid white;box-shadow:0 3px 12px #123b281c}.profile-main .identity{padding-top:7px}.profile-main .name{font-size:23px}.profile-main .stats{grid-column:1/-1;margin:4px 0 2px;padding:10px 12px}.profile-actions{grid-column:1/-1;display:flex;gap:9px;align-items:center;flex-wrap:wrap}.share-profile,.profile-settings{flex:1;border:1px solid #dce8df;background:#f7fbf8;color:#175b38;border-radius:11px;padding:10px 12px;font:inherit;font-size:14px;font-weight:850;text-align:center;text-decoration:none;white-space:nowrap}.share-profile{background:#087443;color:#fff;border-color:#087443}.profile-actions .follow{flex:1;margin:0}.profile-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:0;margin:12px 0 0;background:#fff;border-bottom:1px solid var(--line);border-radius:13px 13px 0 0;overflow:hidden}.profile-tabs a,.profile-tabs span{display:flex;align-items:center;justify-content:center;gap:7px;padding:13px 5px;color:#59665e;text-decoration:none;font-size:14px}.profile-tabs .active{color:var(--green);border-bottom:3px solid var(--green)}.profile-tabs b{font-weight:800}.followers-link{color:inherit;text-decoration:none;font-weight:800}.followers-link:active{opacity:.7}.followers-link[aria-disabled="true"]{pointer-events:none;cursor:default}.bio{color:var(--muted);font-size:13px;line-height:1.6;margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.bio.expanded{display:block;overflow:visible}.bio:empty{display:none}.bio-toggle{border:0;background:transparent;color:var(--green);font:inherit;font-size:12px;font-weight:800;padding:3px 0;cursor:pointer}.bio-toggle[hidden]{display:none}.profile-actions button:disabled{opacity:.6}
 @media(max-width:650px){main{margin:10px auto 30px;width:calc(100% - 22px)}.nav{height:54px}.brand{font-size:16px}.back{font-size:13px}.nav{gap:7px}.nav-icon{width:34px;height:34px}.cover{height:96px;padding:12px}.cover-brand{font-size:23px}.cover-decor{font-size:20px;left:4%}.profile-main{grid-template-columns:76px minmax(0,1fr);gap:6px 10px;padding:0 13px 13px}.profile-main .avatar{width:78px;height:78px;margin-top:-34px;border-width:3px}.profile-main .identity{padding-top:5px}.profile-main .name{font-size:20px}.handle,.city{font-size:12px}.profile-main .stats{font-size:12px;padding:9px 8px;gap:6px;margin:4px 0 1px}.profile-actions{gap:7px}.share-profile,.profile-settings,.profile-actions .follow{padding:9px 8px;font-size:12px;border-radius:10px}.profile-tabs{margin-top:9px}.profile-tabs a,.profile-tabs span{font-size:12px;padding:11px 3px;gap:5px}.heading{margin:17px 2px 10px}.heading h2{font-size:17px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.photo{height:clamp(140px,48vw,195px)}.body{padding:9px}.title{font-size:13px}.price{font-size:16px}}
 
-.verified-badge{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 20px;width:20px;min-width:20px;height:20px;min-height:20px;aspect-ratio:1/1;box-sizing:border-box;padding:0;border:0;border-radius:50%;background:radial-gradient(circle at 32% 24%,#baff91 0%,#4bf080 25%,#12c95e 62%,#008347 100%);color:#fff;font-family:Arial,sans-serif;font-size:11px;font-weight:900;line-height:1;text-align:center;vertical-align:middle;margin-inline-start:5px;clip-path:polygon(50% 0%,56% 5%,63% 2%,68% 8%,75% 7%,78% 14%,86% 15%,86% 22%,93% 25%,92% 33%,98% 37%,95% 44%,100% 50%,95% 56%,98% 63%,92% 68%,93% 75%,86% 78%,85% 86%,78% 86%,75% 93%,67% 92%,63% 98%,56% 95%,50% 100%,44% 95%,37% 98%,32% 92%,25% 93%,22% 86%,15% 85%,14% 78%,7% 75%,8% 67%,2% 63%,5% 56%,0% 50%,5% 44%,2% 37%,8% 32%,7% 25%,14% 22%,15% 14%,22% 14%,25% 7%,33% 8%,37% 2%,44% 5%);filter:drop-shadow(0 0 2px rgba(0,255,119,.75));text-shadow:0 1px 2px #075b38;isolation:isolate;animation:verifiedGlow 2.8s ease-in-out infinite}@keyframes verifiedGlow{0%,100%{filter:drop-shadow(0 0 2px rgba(0,255,119,.55))}50%{filter:drop-shadow(0 0 5px rgba(0,255,119,.9))}}
-.verified-wrap{position:relative;display:inline-flex;align-items:center;vertical-align:middle;margin-inline-start:5px}
-.verified-badge{cursor:pointer;outline:none}
-.verified-badge:focus-visible{outline:2px solid #baff91;outline-offset:3px}
-.verified-tooltip{position:absolute;z-index:30;top:calc(100% + 9px);inset-inline-start:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid rgba(63,255,130,.9);border-radius:999px;background:linear-gradient(135deg,#092a18 0%,#0b4828 52%,#092a18 100%);box-shadow:0 0 9px rgba(0,255,110,.28),inset 0 0 8px rgba(0,255,110,.08);color:#f4fff7;font-size:11px;font-weight:700;line-height:1.35;white-space:normal;width:max-content;max-width:calc(100vw - 32px);direction:rtl;pointer-events:none}
-.verified-tooltip[hidden]{display:none}
-.verified-tooltip-icon{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;flex:0 0 17px;border:1.5px solid #54f58b;border-radius:5px;color:#69ff9b;font-size:12px;line-height:1;box-shadow:0 0 5px rgba(0,255,110,.3)}
-.verified-tooltip::before{content:"";position:absolute;bottom:100%;inset-inline-start:50%;transform:translateX(-50%);border:6px solid transparent;border-bottom-color:#37e878}
+.name{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.verified-wrap{display:inline-flex;align-items:center;gap:7px;vertical-align:middle;flex:0 0 auto}
+.verified-badge{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;flex:0 0 27px;box-sizing:border-box;border:0;border-radius:50%;background:radial-gradient(circle at 34% 24%,#d7ffb8 0%,#69ff91 22%,#13d65d 58%,#008b45 100%);color:#fff;font-family:Arial,sans-serif;font-size:16px;font-weight:900;line-height:1;text-shadow:0 1px 2px #075b38;clip-path:polygon(50% 0%,57% 6%,65% 2%,70% 9%,78% 8%,81% 16%,89% 17%,88% 25%,96% 30%,93% 38%,100% 50%,93% 62%,96% 70%,88% 75%,89% 83%,81% 84%,78% 92%,70% 91%,65% 98%,57% 94%,50% 100%,43% 94%,35% 98%,30% 91%,22% 92%,19% 84%,11% 83%,12% 75%,4% 70%,7% 62%,0% 50%,7% 38%,4% 30%,12% 25%,11% 17%,19% 16%,22% 8%,30% 9%,35% 2%,43% 6%);filter:drop-shadow(0 0 3px rgba(0,255,119,.8))}
+.verified-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid #35ed78;border-radius:999px;background:linear-gradient(110deg,#062c19,#0b4828 55%,#062c19);box-shadow:0 0 7px rgba(0,255,100,.28),inset 0 0 7px rgba(0,255,100,.08);color:#f3fff6;font-size:11px;font-weight:800;line-height:1.2;white-space:nowrap}
+.verified-pill-icon{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;flex:0 0 16px;border:1.5px solid #52f58a;border-radius:50%;color:#6aff9d;font-size:11px;line-height:1}
+@media(max-width:650px){.verified-wrap{gap:5px}.verified-badge{width:24px;height:24px;flex-basis:24px;font-size:14px}.verified-pill{font-size:9px;padding:4px 7px;gap:4px}.verified-pill-icon{width:14px;height:14px;flex-basis:14px}}
 </style><script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
 <link rel="stylesheet" href="theme.css?v=4"><script src="theme.js?v=1"></script></head>
 <body><header><div class="nav"><a class="back" href="./#latest" aria-label="العودة إلى الإعلانات" id="backLink">←</a><a class="brand" href="./">SOUKI · سوقي</a><div class="nav-actions"><button class="nav-icon" id="shareProfileTop" type="button" aria-label="مشاركة الملف">↗</button><a class="nav-icon hidden" id="profileSettingsTop" href="settings.html" aria-label="الإعدادات">⚙</a></div></div></header>
@@ -114,7 +112,7 @@ async function init(){
  if(adsResult.error)console.error("Seller ads:",adsResult.error);
 
  const profile=profileResult.data,ads=adsResult.data||[];
- $("name").innerHTML=esc(profile?.display_name||tr.seller)+(profile?.is_verified?' <span class="verified-wrap"><button type="button" class="verified-badge" aria-label="'+esc(tr.verifiedLabel)+'" aria-expanded="false">✓</button><span class="verified-tooltip" role="status" hidden><span class="verified-tooltip-icon">✓</span><span>'+esc(tr.verifiedLabel)+'</span></span></span>':"");
+ $("name").innerHTML='<span class="seller-display-name">'+esc(profile?.display_name||tr.seller)+'</span>'+(profile?.is_verified?'<span class="verified-wrap" aria-label="'+esc(tr.verifiedLabel)+'"><span class="verified-badge" aria-hidden="true">✓</span><span class="verified-pill"><span class="verified-pill-icon">✓</span><span>'+esc(tr.verifiedLabel)+'</span></span></span>':"");
  $("handle").textContent="@"+String((profile?.display_name||"souki").trim().toLowerCase().replace(/\s+/g,""));
  $("adsHeading").textContent=tr.adsHeading;$("adsTabLabel").textContent=isFr?"Annonces":isEn?"Listings":"إعلاناته";
  document.querySelector(".back").textContent=tr.back;
@@ -149,36 +147,6 @@ async function init(){
  const draw=()=>{btn.textContent=following?tr.following:tr.follow;btn.classList.toggle("following",following);};draw();
  btn.onclick=async()=>{btn.disabled=true;const result=following?await db.from("seller_follows").delete().eq("follower_id",user.id).eq("seller_id",sellerId):await db.from("seller_follows").insert({follower_id:user.id,seller_id:sellerId});if(result.error){alert(tr.followError);console.error("Follow action:",result.error);}else{following=!following;draw();const n=await pub.rpc("get_seller_follower_count",{p_seller_id:sellerId});if(!n.error)$("followers").textContent="👥 "+tr.followers(number(n.data));}btn.disabled=false;};
 }
-document.addEventListener("click",event=>{
- const badge=event.target.closest(".verified-badge");
- document.querySelectorAll(".verified-wrap").forEach(w=>{
-  const btn=w.querySelector(".verified-badge"),tip=w.querySelector(".verified-tooltip");
-  if(!btn||!tip)return;
-  const open=!!badge&&w.contains(badge)&&tip.hidden;
-  tip.hidden=!open;btn.setAttribute("aria-expanded",String(open));
-  if(open){
-   const rect=btn.getBoundingClientRect();
-   tip.style.position="fixed";
-   tip.style.transform="none";
-   tip.style.top=Math.round(rect.bottom+9)+"px";
-   tip.style.left="8px";
-   tip.style.maxWidth="calc(100vw - 24px)";
-   tip.style.boxSizing="border-box";
-   requestAnimationFrame(()=>{
-    if(tip.hidden)return;
-    const tipRect=tip.getBoundingClientRect();
-    const left=Math.max(12,Math.min(rect.left+rect.width/2-tipRect.width/2,window.innerWidth-tipRect.width-12));
-    tip.style.left=Math.round(left)+"px";
-   });
-  }else{
-   tip.style.position="";tip.style.transform="";tip.style.top="";tip.style.left="";
-   tip.style.maxWidth="";tip.style.boxSizing="";
-  }
- });
-});
-document.addEventListener("keydown",event=>{
- if(event.key==="Escape")document.querySelectorAll(".verified-wrap").forEach(w=>{const b=w.querySelector(".verified-badge"),t=w.querySelector(".verified-tooltip");if(b&&t){t.hidden=true;b.setAttribute("aria-expanded","false")}});
-});
 init().catch(error=>{$("name").textContent="تعذر تحميل الملف الشخصي";$("followers").textContent="";$("ads").innerHTML='<div class="state">'+esc(error?.message||"حدث خطأ أثناء تحميل الملف الشخصي. أعد المحاولة.")+'</div>';console.error("Seller page error:",error);});
 </script><script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script><script src="language.js?v=4"></script>
 
