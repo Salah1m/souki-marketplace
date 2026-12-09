@@ -109,7 +109,7 @@ html[data-souki-theme="dark"] .admin-search input,html[data-souki-theme="dark"] 
 html[data-souki-theme="dark"] .admin-alert-open{background:#203a2a!important;border-color:#355443!important}
 html[data-souki-theme="dark"] .content-section .section-heading{border-color:#304638!important}
 html[data-souki-theme="dark"] .item,html[data-souki-theme="dark"] .report-item{background:#1b3024!important;border-color:#355443!important}
-</style><script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
+.verify-search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}.verify-search-row input{min-width:0;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text)}.verify-search-row button,.verify-action{border:0;border-radius:11px;padding:11px 15px;background:var(--green);color:#fff;font-weight:850;cursor:pointer}.verify-results{display:grid;gap:9px;margin-top:13px}.verify-seller-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}.verify-seller-info{min-width:0}.verify-seller-info strong{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.verify-seller-info small{display:block;color:var(--muted);font-size:10px;margin-top:4px;overflow-wrap:anywhere}.verify-action{white-space:nowrap;font-size:12px}.verify-action.is-verified{background:#64756b}.verified-badge{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:#0b9b62;color:#fff;font-size:13px;font-weight:900;vertical-align:middle;box-shadow:0 0 0 2px #0b9b6220;margin-inline-start:5px}@media(max-width:560px){.verify-seller-row{align-items:flex-start;flex-direction:column}.verify-action{width:100%}}html[data-souki-theme="dark"] .verify-seller-row{background:#1d3326;border-color:#355443}html[data-souki-theme="dark"] .verify-search-row input{background:#1d3326;color:#e5f2e9;border-color:#355443}</style><script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
 <link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script></head>
 <body>
 <header><div class="nav"><a class="brand" href="./">سوقي · SOUKI</a><a class="back" href="account.html">← حسابي</a></div></header>
@@ -139,6 +139,11 @@ html[data-souki-theme="dark"] .item,html[data-souki-theme="dark"] .report-item{b
    <a class="admin-tool announcements-tool" href="admin-announcements.html"><span class="tool-icon">📢</span><span><strong>الرسائل والإعلانات الرسمية</strong><small>إرسال الإعلانات والتنبيهات الرسمية</small></span><span class="tool-arrow">←</span></a>
    <a class="admin-tool analytics-tool" href="analytics.html"><span class="tool-icon">📊</span><span><strong>إحصائيات الموقع</strong><small>الزيارات ومراقبة نشاط الزوار</small></span><span class="tool-arrow">←</span></a>
   </div>
+ </section>
+ <section class="admin-section verify-admin-section">
+  <div class="section-heading"><div><span class="section-kicker">SELLER VERIFICATION</span><h2>✓ توثيق البائعين</h2><p>ابحث عن البائع بالاسم وفعّل شارة التوثيق أو ألغها.</p></div></div>
+  <div class="verify-search-row"><input id="verifySellerSearch" type="search" placeholder="اسم البائع"><button id="verifySellerSearchBtn" type="button">بحث</button></div>
+  <div id="verifySellerResults" class="verify-results"><div class="empty">ابحث عن بائع لإدارة شارة التوثيق.</div></div>
  </section>
  <section class="admin-section admin-alert-panel">
   <div class="admin-alert-head"><div class="section-heading compact-heading"><div><span class="section-kicker">LIVE ACTIVITY</span><h2>🔔 إشعارات الإعلانات الجديدة</h2><p>تنبيه عند نشر إعلان جديد على المنصة</p></div></div><label class="admin-alert-toggle"><input id="newListingAlertsToggle" type="checkbox" checked><span>تفعيل الإشعارات</span></label></div>
@@ -202,6 +207,24 @@ $("newListingAlertsToggle").addEventListener("change",async e=>{
  adminListingAlertsEnabled=enabled;
  window.soukiNotify?.(enabled?"تم تفعيل إشعارات الإعلانات الجديدة للمدير.":"تم إيقاف إشعارات الإعلانات الجديدة للمدير.");
 });
+async function searchVerifiedSellers(){
+ const term=$("verifySellerSearch").value.trim(),box=$("verifySellerResults");
+ if(term.length<2){box.innerHTML='<div class="empty">اكتب حرفين على الأقل للبحث.</div>';return}
+ box.innerHTML='<div class="empty">جارٍ البحث...</div>';
+ const {data,error}=await db.from("profiles").select("id,display_name,is_verified").ilike("display_name","%"+term+"%").order("display_name").limit(20);
+ if(error){box.innerHTML='<div class="empty">تعذر البحث: '+esc(error.message)+'</div>';return}
+ if(!data?.length){box.innerHTML='<div class="empty">لم يتم العثور على بائع بهذا الاسم.</div>';return}
+ box.innerHTML=data.map(p=>'<article class="verify-seller-row"><div class="verify-seller-info"><strong>'+esc(p.display_name||"بائع سوقي")+(p.is_verified?' <span class="verified-badge" title="بائع موثّق">✓</span>':'')+'</strong><small>'+esc(p.id)+'</small></div><button type="button" class="verify-action '+(p.is_verified?"is-verified":"")+'" data-verify-id="'+esc(p.id)+'" data-verify-next="'+(!p.is_verified)+'">'+(p.is_verified?"إلغاء التوثيق":"تفعيل التوثيق")+'</button></article>').join("");
+ box.querySelectorAll("[data-verify-id]").forEach(btn=>btn.addEventListener("click",async()=>{
+  const id=btn.dataset.verifyId,next=btn.dataset.verifyNext==="true";
+  btn.disabled=true;btn.textContent="جارٍ الحفظ...";
+  const {error:saveError}=await db.rpc("admin_set_seller_verified",{p_seller_id:id,p_verified:next});
+  if(saveError){btn.disabled=false;btn.textContent=next?"تفعيل التوثيق":"إلغاء التوثيق";alert("تعذر تحديث التوثيق: "+saveError.message);return}
+  await searchVerifiedSellers();
+ }));
+}
+$("verifySellerSearchBtn").addEventListener("click",searchVerifiedSellers);
+$("verifySellerSearch").addEventListener("keydown",e=>{if(e.key==="Enter")searchVerifiedSellers()});
 async function loadAds(){
  const requestedStatus=new URLSearchParams(window.location.search).get("status");
  if(["active","hidden","sold"].includes(requestedStatus))$("filter").value=requestedStatus;
