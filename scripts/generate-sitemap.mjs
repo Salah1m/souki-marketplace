@@ -1,6 +1,6 @@
 import fs from "node:fs";
 
-const SITE = "https://salah1m.github.io/souki-marketplace";
+const SITE = "https://mysouki.com";
 const PAGE = "listing.html";
 
 function readSupabaseConfig() {
