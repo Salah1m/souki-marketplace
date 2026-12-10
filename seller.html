@@ -203,8 +203,8 @@ async function init(){
   target.removeAttribute("title");
   try{
    const result=await Promise.race([
-    pub.rpc("get_seller_follower_count_v2",{p_seller_id:sellerId}),
-    new Promise((_,reject)=>setTimeout(()=>reject(new Error("followers-timeout")),6000))
+    pub.rpc("get_seller_follower_count_v3",{p_seller_id:sellerId}),
+    new Promise((_,reject)=>setTimeout(()=>reject(new Error("followers-timeout")),4000))
    ]);
    if(result?.error)throw result.error;
    if(result?.data===null||result?.data===undefined)throw new Error("Empty follower count response");
@@ -262,7 +262,7 @@ async function init(){
   console.warn("Seller follow status unavailable; profile remains active:",error);
  }
  const draw=()=>{btn.textContent=following?tr.following:tr.follow;btn.classList.toggle("following",following);};draw();
- btn.onclick=async()=>{btn.disabled=true;const result=following?await db.from("seller_follows").delete().eq("follower_id",user.id).eq("seller_id",sellerId):await db.from("seller_follows").insert({follower_id:user.id,seller_id:sellerId});if(result.error){alert(tr.followError);console.error("Follow action:",result.error);}else{following=!following;draw();const n=await pub.rpc("get_seller_follower_count_v2",{p_seller_id:sellerId});if(!n.error)$("followers").textContent="👥 "+tr.followers(number(n.data));}btn.disabled=false;};
+ btn.onclick=async()=>{btn.disabled=true;const result=following?await db.from("seller_follows").delete().eq("follower_id",user.id).eq("seller_id",sellerId):await db.from("seller_follows").insert({follower_id:user.id,seller_id:sellerId});if(result.error){alert(tr.followError);console.error("Follow action:",result.error);}else{following=!following;draw();const n=await pub.rpc("get_seller_follower_count_v3",{p_seller_id:sellerId});if(!n.error)$("followers").textContent="👥 "+tr.followers(number(n.data));}btn.disabled=false;};
 }
 init().catch(error=>{$("name").textContent="تعذر تحميل الملف الشخصي";$("followers").textContent="";$("ads").innerHTML='<div class="state">'+esc(error?.message||"حدث خطأ أثناء تحميل الملف الشخصي. أعد المحاولة.")+'</div>';console.error("Seller page error:",error);}).finally(()=>{const languageScript=document.createElement("script");languageScript.src="language.js?v=10";document.body.appendChild(languageScript);});
 </script><script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script>
