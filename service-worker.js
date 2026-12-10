@@ -1,4 +1,4 @@
-const CACHE_NAME = "souki-pwa-v4-fast-navigation";
+const CACHE_NAME = "souki-pwa-v5-stable-navigation";
 const APP_SHELL = ["./", "./manifest.webmanifest", "./icons/souki.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
@@ -68,7 +68,7 @@ self.addEventListener("fetch", event => {
         event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(request, copy)));
       }
       return response;
-    }).catch(() => caches.match(request).then(cached => cached || Response.error())));
+    }).catch(() => caches.match(request).then(cached => cached || (request.mode === "navigate" ? caches.match("./") : Response.error()))));
     return;
   }
   event.respondWith(caches.match(request).then(cached => cached || fetch(request)));
