@@ -298,9 +298,17 @@ body.souki-dark .souki-notification-item span,body.souki-dark .souki-notificatio
 </style>
 <link rel="stylesheet" href="theme.css?v=4"><script src="theme.js?v=1"></script><style id="mobile-header-menu-compact-v2">
 @media(max-width:600px){
+ html body .mobile-header-menu{
+  width:max-content!important;
+  min-width:0!important;
+  max-width:calc(100vw - 28px)!important;
+  justify-items:stretch!important;
+ }
  html body .mobile-header-menu a,
  html body .mobile-header-menu button,
  html body .mobile-header-menu select{
+  width:100%!important;
+  box-sizing:border-box!important;
   font-size:10px!important;
  }
 }
