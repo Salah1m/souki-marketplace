@@ -46,8 +46,9 @@ const SUPABASE_URL="https://fvaffhfopoxgrofyilqx.supabase.co";
 const SUPABASE_KEY="sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
 const fmt=n=>Number(n||0).toLocaleString("ar-MA");
+const withTimeout=(promise,ms,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+" (timeout)")),ms))]);
 async function start(){
- const {data:{user},error}=await db.auth.getUser();
+ const {data:{user},error}=await withTimeout(db.auth.getUser(),15000,"انتهت مهلة تسجيل الدخول");
  if(error||!user){$("notice").textContent="يجب تسجيل الدخول أولاً بحساب المدير.";return}
  const {data:admin,error:adminError}=await withTimeout(db.from("admins").select("user_id").eq("user_id",user.id).maybeSingle(),15000,"انتهت مهلة التحقق من صلاحيات المدير");
  if(adminError||!admin){$("notice").textContent="ليس لديك صلاحية مشاهدة الإحصائيات.";return}
