@@ -1,4 +1,4 @@
-const CACHE_NAME = "souki-pwa-v3-language";
+const CACHE_NAME = "souki-pwa-v4-fast-navigation";
 const APP_SHELL = ["./", "./manifest.webmanifest", "./icons/souki.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
@@ -36,10 +36,31 @@ self.addEventListener("notificationclick", event => {
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
-  // Always request fresh HTML, JavaScript and CSS. Older cached pages/scripts
-  // caused language changes to disappear on navigation.
   const url = new URL(request.url);
-  const fresh = request.mode === "navigate" || /\.(?:html|js|css)$/.test(url.pathname) || url.pathname.endsWith("/");
+
+  // Reuse a previously visited page immediately, then refresh its HTML in the
+  // background so the next visit is fast without permanently serving old code.
+  if (request.mode === "navigate") {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(request);
+      const refresh = fetch(request).then(response => {
+        if (response && response.ok) cache.put(request, response.clone());
+        return response;
+      });
+      if (cached) {
+        event.waitUntil(refresh.catch(() => {}));
+        return cached;
+      }
+      try { return await refresh; }
+      catch { return (await cache.match("./")) || Response.error(); }
+    })());
+    return;
+  }
+
+  // Keep scripts and styles network-first so deployed fixes and translations
+  // are picked up immediately; cache other same-origin assets for repeat visits.
+  const fresh = /\.(?:html|js|css)$/.test(url.pathname) || url.pathname.endsWith("/");
   if (fresh) {
     event.respondWith(fetch(request).then(response => {
       if (response && response.ok) {
@@ -47,7 +68,7 @@ self.addEventListener("fetch", event => {
         event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(request, copy)));
       }
       return response;
-    }).catch(() => caches.match(request).then(cached => cached || (request.mode === "navigate" ? caches.match("./") : Response.error()))));
+    }).catch(() => caches.match(request).then(cached => cached || Response.error())));
     return;
   }
   event.respondWith(caches.match(request).then(cached => cached || fetch(request)));
