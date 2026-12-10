@@ -313,7 +313,30 @@ body.souki-dark .souki-notification-item span,body.souki-dark .souki-notificatio
  }
 }
 </style>
-</head>
+<style id="mobile-bottom-nav-header-layout">
+@media(max-width:600px){
+ .mobile-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ .mobile-nav #mobilePost{
+  align-self:center;
+  justify-self:center;
+  width:58px;
+  height:54px;
+  margin-top:-13px;
+  border-radius:15px;
+  background:#087443!important;
+  color:#fff!important;
+  box-shadow:0 5px 13px #08744345;
+  border:1px solid #35a36b!important;
+  gap:1px;
+ }
+ .mobile-nav #mobilePost span:first-child{font-size:27px;line-height:1}
+ .mobile-nav #mobilePost span:last-child{font-size:9px;color:#fff;min-height:14px}
+ body.souki-dark .mobile-nav #mobilePost{background:#087443!important;color:#fff!important}
+ .nav{justify-content:flex-start!important}
+ .nav .souki-notification-wrap{margin-inline-start:10px!important;margin-inline-end:0!important}
+ .nav .mobile-menu-toggle{margin-inline-start:auto!important}
+}
+</style></head>
 <body>
 <header class="top"><div class="wrap nav">
 <a class="brand" href="settings.html" aria-label="SOUKI"><span class="brandmark" id="brandmark">س</span><span>SOUKI</span></a>
@@ -364,7 +387,6 @@ body.souki-dark .souki-notification-item span,body.souki-dark .souki-notificatio
 <button class="primary-tab" id="mobileHome" type="button"><span>⌂</span><span data-i="home">الرئيسية</span></button>
 <button id="mobileCategories" type="button"><span>▦</span><span data-i="navCategories">الفئات</span></button>
 <button id="mobilePost" type="button"><span>＋</span><span data-i="navPost">أضف إعلاناً</span></button>
-<button id="mobileAccount" type="button"><span>♙</span><span data-i="navAccount">حسابي</span></button>
 <button id="mobileMessages" class="messages-tab" type="button"><span class="message-icon">💬</span><span data-i="messages">الرسائل</span><span id="unreadMessagesBadge" class="unread-badge" hidden>0</span></button>
 <button id="mobileLatest" type="button" onclick="location.href='favorites.html'"><span>♡</span><span data-i="navFavorites">المفضلة</span></button>
 </nav>
@@ -774,7 +796,7 @@ $("login").onclick=loginWithGoogle;
 $("mobileHome").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
 $("mobileCategories").onclick=()=>$("categories").scrollIntoView({behavior:"smooth"});
 $("mobilePost").onclick=()=>$("openPost").click();
-$("mobileAccount").onclick=async()=>{const btn=$("mobileAccount");btn.disabled=true;try{const {data:{session}}=await supabaseClient.auth.getSession();if(session){location.href="seller.html?id="+encodeURIComponent(session.user.id);return}loginWithGoogle()}finally{btn.disabled=false}};$("mobileMessages").onclick=()=>location.href="messages.html";
+$("mobileMessages").onclick=()=>location.href="messages.html";
 let unreadBadgeChannel=null,unreadRefreshTimer=null;
 async function refreshUnreadMessagesBadge(){
  const badges=[$("unreadMessagesBadge"),$("desktopUnreadMessagesBadge")].filter(Boolean);if(!badges.length)return;
