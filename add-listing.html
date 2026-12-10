@@ -243,8 +243,9 @@ async function optimizeListingImage(file){
   return file;
  }finally{if(bitmap&&typeof bitmap.close==="function")bitmap.close();}
 }
-async function currentUser(){const {data:{user}}=await db.auth.getUser();return user}
-async function checkAuth(){const user=await currentUser();$("authNotice").classList.toggle("hidden",!!user);$("adForm").classList.toggle("hidden",!user);return user}
+function withListingTimeout(task,ms,label){let timer;return Promise.race([Promise.resolve().then(()=>typeof task==="function"?task():task),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" — تحقق من الاتصال ثم حاول مجدداً")),ms)})]).finally(()=>clearTimeout(timer))}
+async function currentUser(){const {data:{session},error}=await withListingTimeout(()=>db.auth.getSession(),12000,"تعذر التحقق من تسجيل الدخول");if(error)throw error;return session?.user||null}
+async function checkAuth(){try{const user=await currentUser();$("authNotice").classList.toggle("hidden",!!user);$("adForm").classList.toggle("hidden",!user);return user}catch(error){$("authNotice").classList.remove("hidden");$("adForm").classList.add("hidden");$("authNotice").firstChild.textContent="تعذر التحقق من جلسة الدخول. "+(error.message||"أعد المحاولة.");return null}}
 $("loginBtn").onclick=async()=>{try{if(window.soukiNativeGoogleLogin){await window.soukiNativeGoogleLogin(db);return}const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});if(error)alert("تعذر تسجيل الدخول: "+error.message)}catch(error){alert("تعذر تسجيل الدخول: "+(error.message||error))}};
 let activeImageIndex=-1;
 function renderSelectedImages(){const files=[...$("adImages").files];$("imagePreview").innerHTML=files.map((f,i)=>'<img data-index="'+i+'" alt="معاينة الصورة" src="'+URL.createObjectURL(f)+'">').join("");$("uploadBox").classList.toggle("has-images",files.length>0)}
@@ -257,18 +258,18 @@ $("lightboxDelete").addEventListener("click",()=>{if(activeImageIndex<0)return;c
 $("imageLightbox").addEventListener("click",e=>{if(e.target===$("imageLightbox"))closeLightbox()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeLightbox()});
 
-$("adForm").onsubmit=async e=>{e.preventDefault();const user=await currentUser();if(!user){await checkAuth();return}
+$("adForm").onsubmit=async e=>{e.preventDefault();const btn=$("publishBtn");btn.disabled=true;btn.textContent="جارٍ التحقق من الحساب...";let user;try{user=await currentUser()}catch(error){alert("تعذر التحقق من تسجيل الدخول: "+error.message);btn.disabled=false;btn.textContent="نشر الإعلان";return}if(!user){await checkAuth();btn.disabled=false;btn.textContent="نشر الإعلان";return}
 const title=$("adTitle").value.trim(),isFree=$("adFree").checked,isNegotiable=$("adNegotiable").checked,price=isFree?0:Number($("adPrice").value),condition=$("adCondition").value,category=$("adCategory").value,city=$("adCity").value,files=[...$("adImages").files];
 const acceptsOrders=$("acceptsOrders").value==="true",selectedMode=$("communicationMode").value,mode=acceptsOrders?"chat":selectedMode,phone=acceptsOrders?"":$("adPhone").value.replace(/\D/g,"");if(!title||(!isFree&&(!Number.isFinite(price)||price<0))||!condition||!category||!city||!["chat","whatsapp","both"].includes(mode)||(!acceptsOrders&&(mode==="whatsapp"||mode==="both")&&!phone)||files.length<1||files.length>5){alert("يرجى إكمال الحقول المطلوبة واختيار صورة واحدة على الأقل، وإدخال رقم WhatsApp عند اختياره.");return}
-const btn=$("publishBtn");btn.disabled=true;btn.textContent="جارٍ نشر الإعلان...";
-try{const imageUrls=[];for(const file of files){const optimizedFile=await optimizeListingImage(file);const ext=optimizedFile.type==="image/webp"?"webp":(optimizedFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";const path=user.id+"/"+crypto.randomUUID()+"."+ext;const {error:upErr}=await db.storage.from("listing-images").upload(path,optimizedFile,{contentType:optimizedFile.type||file.type,upsert:false});if(upErr)throw upErr;const {data}=db.storage.from("listing-images").getPublicUrl(path);imageUrls.push(data.publicUrl)}
+btn.disabled=true;btn.textContent="جارٍ نشر الإعلان...";
+try{const imageUrls=[];for(const file of files){const optimizedFile=await optimizeListingImage(file);const ext=optimizedFile.type==="image/webp"?"webp":(optimizedFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";const path=user.id+"/"+crypto.randomUUID()+"."+ext;const {error:upErr}=await withListingTimeout(()=>db.storage.from("listing-images").upload(path,optimizedFile,{contentType:optimizedFile.type||file.type,upsert:false}),30000,"تعذر رفع صورة الإعلان");if(upErr)throw upErr;const {data}=db.storage.from("listing-images").getPublicUrl(path);imageUrls.push(data.publicUrl)}
 const payload={seller_id:user.id,title,description:$("adDescription").value.trim(),price,product_condition:condition,category,city,whatsapp:phone,communication_mode:mode,accepts_orders:acceptsOrders,is_negotiable:isFree?false:isNegotiable,is_free:isFree,image_urls:imageUrls};
-const {data:createdListing,error}=await db.from("listings").insert(payload).select("id").single();if(error)throw error;
-try{const {error:pushError}=await db.functions.invoke("send-admin-listing-push",{body:{listing_id:createdListing.id}});if(pushError)console.warn("Admin listing push failed:",pushError.message)}catch(pushError){console.warn("Admin listing push failed:",pushError)}
+const {data:createdListing,error}=await withListingTimeout(()=>db.from("listings").insert(payload).select("id").single(),20000,"تعذر حفظ الإعلان");if(error)throw error;
+try{const {error:pushError}=await withListingTimeout(()=>db.functions.invoke("send-admin-listing-push",{body:{listing_id:createdListing.id}}),10000,"تعذر إرسال إشعار الإدارة");if(pushError)console.warn("Admin listing push failed:",pushError.message)}catch(pushError){console.warn("Admin listing push failed:",pushError)}
 sessionStorage.setItem("souki-success-toast","تم نشر إعلانك بنجاح!");location.href="./?published=1#latest";
 }catch(err){alert("تعذر نشر الإعلان: "+err.message);btn.disabled=false;btn.textContent="نشر الإعلان"}
 };
-checkAuth();
+checkAuth().catch(error=>{console.error("Add listing auth:",error);$("authNotice").classList.remove("hidden");$("authNotice").firstChild.textContent="تعذر تحميل الحساب. "+(error.message||"أعد المحاولة.")});
 </script><script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script><script src="language.js?v=4"></script>
 <script type="module" src="native-auth.js?v=3"></script>  <script src="pull-to-refresh.js?v=1"></script>
 </body></html>
