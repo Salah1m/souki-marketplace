@@ -218,10 +218,11 @@ async function load(){
   conversation=got.data;if(user.id!==conversation.buyer_id&&user.id!==conversation.seller_id){showStatus("ليس لديك صلاحية الوصول إلى هذه المحادثة.");return}
   otherId=user.id===conversation.buyer_id?conversation.seller_id:conversation.buyer_id;
  }else{showStatus("رابط المحادثة غير صحيح.");return}
- await renderChatIdentity();
+ reveal();
+ renderChatIdentity().catch(e=>{console.warn("Chat identity could not load:",e);$("sellerName").textContent="مستخدم سوقي"});
  const blocked=await withTimeout(db.from("user_blocks").select("id").eq("blocker_id",user.id).eq("blocked_id",otherId).maybeSingle(),10000,"انتهت مهلة التحقق من الحظر");
  myBlockId=blocked.data?.id||null;
- reveal();await loadMessages();
+ try{await withTimeout(loadMessages(),25000,"انتهت مهلة تحميل سجل الرسائل")}catch(e){console.error("Chat messages loading failed:",e);showStatus("تعذر تحميل سجل الرسائل. تحقق من الاتصال ثم أعد فتح المحادثة.")}
  if(myBlockId){
   $("compose").classList.add("hidden");$("suggestions").classList.add("hidden");
   $("block").textContent="فك الحظر";$("block").classList.add("dialog-success");
@@ -383,7 +384,7 @@ $("pauseRecording").onclick=()=>{
 };
 $("sendVoice").onclick=()=>finishVoiceRecording(true);
 $("cancelRecording").onclick=()=>finishVoiceRecording(false);
-async function loadMessages(){const {data,error}=await db.from("messages").select("id,sender_id,body,created_at,read_at,message_type,media_path,media_mime_type,media_name").eq("conversation_id",conversation.id).order("created_at",{ascending:true}).limit(300);if(error){showStatus("تعذر تحميل الرسائل.");return}for(const message of(data||[])){await appendMessage(message)}if((data||[]).length)$("suggestions").classList.add("hidden");const unread=(data||[]).filter(m=>m.sender_id!==user.id&&!m.read_at).map(m=>m.id);if(unread.length)await db.from("messages").update({read_at:new Date().toISOString()}).in("id",unread);if(window.soukiScrollChatToLatest)window.soukiScrollChatToLatest();else requestAnimationFrame(()=>{$("messages").scrollTop=$("messages").scrollHeight})}
+async function loadMessages(){const {data,error}=await withTimeout(db.from("messages").select("id,sender_id,body,created_at,read_at,message_type,media_path,media_mime_type,media_name").eq("conversation_id",conversation.id).order("created_at",{ascending:true}).limit(300),15000,"انتهت مهلة جلب سجل الرسائل");if(error){showStatus("تعذر تحميل الرسائل.");return}for(const message of(data||[])){await appendMessage(message)}if((data||[]).length)$("suggestions").classList.add("hidden");const unread=(data||[]).filter(m=>m.sender_id!==user.id&&!m.read_at).map(m=>m.id);if(unread.length)await db.from("messages").update({read_at:new Date().toISOString()}).in("id",unread);if(window.soukiScrollChatToLatest)window.soukiScrollChatToLatest();else requestAnimationFrame(()=>{$("messages").scrollTop=$("messages").scrollHeight})}
 $("compose").onsubmit=async e=>{e.preventDefault();const body=$("body").value.trim();if(!body||!conversation)return;$("send").disabled=true;const {data:sent,error}=await db.from("messages").insert({conversation_id:conversation.id,sender_id:user.id,body}).select("id,sender_id,body,created_at,read_at").single();if(error)alert("تعذر إرسال الرسالة: "+error.message);else{$("body").value="";$("suggestions").classList.add("hidden");appendMessage(sent);db.functions.invoke("send-chat-push",{body:{message_id:sent.id}}).then(({error})=>{if(error)console.warn("Push notification was not delivered:",error.message)}).catch(err=>console.warn("Push notification error:",err));} $("send").disabled=false};
 $("suggestions").addEventListener("click",e=>{const b=e.target.closest("[data-quick]");if(!b)return;$("body").value=b.dataset.quick;$("body").focus()});
 let pendingDeleteIds=[],longPressTimer=null,longPressTriggered=false,selectedMessageIds=new Set(),selectionMode=false;
