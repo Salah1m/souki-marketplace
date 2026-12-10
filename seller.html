@@ -107,8 +107,8 @@ function listingThumbnailUrl(originalUrl){
 }
 function sellerAdCard(ad,owner){
  const original=Array.isArray(ad.image_urls)&&ad.image_urls[0]?ad.image_urls[0]:"https://www.gravatar.com/avatar/?d=mp";
- const img=listingThumbnailUrl(original);
- return '<article class="product"><a class="product-link" href="listing.html?id='+encodeURIComponent(ad.id)+'"><img class="photo" loading="lazy" decoding="async" src="'+esc(img)+'" data-original-src="'+esc(original)+'" onerror="this.onerror=null;this.src=this.dataset.originalSrc" alt=""><div class="body"><div class="title">'+esc(ad.title)+'</div><div class="price">'+(ad.is_free?"مجاني":Number(ad.price||0).toLocaleString("ar-MA")+" درهم")+(ad.is_negotiable?' <small>· '+(isFr?"Prix négociable":isEn?"Negotiable price":"السعر قابل للتفاوض")+'</small>':"")+'</div><div class="meta">📍 '+esc(ad.city)+'</div></div></a>'+(owner?'<button class="listing-share" type="button" data-listing-id="'+esc(ad.id)+'">↗ '+esc(tr.shareAd)+'</button>':'')+'</article>';
+ const img=original; // استخدم الصورة الأصلية مباشرة لتفادي الاعتماد على نسخة مصغّرة قد لا تكون متوفرة لبعض الإعلانات القديمة.
+ return '<article class="product"><a class="product-link" href="listing.html?id='+encodeURIComponent(ad.id)+'"><img class="photo" loading="lazy" decoding="async" src="'+esc(img)+'" onerror="this.onerror=null;this.src='https://www.gravatar.com/avatar/?d=mp'" alt=""><div class="body"><div class="title">'+esc(ad.title)+'</div><div class="price">'+(ad.is_free?"مجاني":Number(ad.price||0).toLocaleString("ar-MA")+" درهم")+(ad.is_negotiable?' <small>· '+(isFr?"Prix négociable":isEn?"Negotiable price":"السعر قابل للتفاوض")+'</small>':"")+'</div><div class="meta">📍 '+esc(ad.city)+'</div></div></a>'+(owner?'<button class="listing-share" type="button" data-listing-id="'+esc(ad.id)+'">↗ '+esc(tr.shareAd)+'</button>':'')+'</article>';
 }
 function renderSellerAds(items,owner,append=false){
  if(!items.length&&!append){$("ads").innerHTML='<div class="state">'+esc(tr.noAds)+'</div>';return}
