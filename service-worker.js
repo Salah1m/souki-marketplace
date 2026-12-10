@@ -1,4 +1,4 @@
-const CACHE_NAME = "souki-pwa-v9-follower-query-original-images";
+const CACHE_NAME = "souki-pwa-v10-seller-language-restore";
 const APP_SHELL = ["./", "./manifest.webmanifest", "./icons/souki.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
