@@ -5,7 +5,8 @@
 </style><link rel="stylesheet" href="theme.css?v=4"><script src="theme.js?v=2"></script><script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
 </head><body class="following-page"><header><div class="nav"><a class="brand" href="./">سوقي · SOUKI</a><a class="back" href="account.html">← حسابي</a></div></header><main><h1>البائعون الذين أتابعهم</h1><p class="sub">تابع إعلانات البائعين الجدد من خلال زيارة ملفاتهم الشخصية.</p><section class="list" id="list"><div class="state">جارٍ تحميل القائمة...</div></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
-const SUPABASE_URL="https://fvaffhfopoxgrofyilqx.supabase.co",KEY="sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX",db=window.supabase.createClient(SUPABASE_URL,KEY),$=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SOUKI_AUTH_OPTIONS = window.Capacitor?.isNativePlatform?.() ? { auth: { lock: async (_name, _acquireTimeout, fn) => await fn() } } : {};
+const SUPABASE_URL="https://fvaffhfopoxgrofyilqx.supabase.co",KEY="sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX",db=window.supabase.createClient(SUPABASE_URL,KEY,SOUKI_AUTH_OPTIONS),$=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function init(){
  const list=$("list");
  const fail=message=>{list.innerHTML='<div class="state">'+esc(message)+'</div>';};
