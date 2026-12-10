@@ -183,8 +183,29 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);window.soukiAut
 const $=id=>document.getElementById(id);
 const categories=["سيارات","عقارات","هواتف وإلكترونيات","حواسيب وألعاب","ملابس وأحذية","أثاث ومنزل","أجهزة منزلية","حيوانات","وظائف وخدمات","معدات وأدوات","أخرى"];
 const cities=["الدار البيضاء","الرباط","مراكش","فاس","طنجة","أكادير","مكناس","وجدة","القنيطرة","تطوان","آسفي","الجديدة","الناظور","بني ملال","خريبكة","العيون","الداخلة","ورزازات","الصويرة","سطات"];
-function fill(id,items){const select=$(id);const placeholder=select.options[0];select.replaceChildren(placeholder);items.forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value;select.add(option)});select.selectedIndex=0;select.disabled=false}
-fill("adCategory",categories);fill("adCity",cities);
+const formLanguage=(()=>{try{const value=localStorage.getItem("souki-language")||"ar";return ["ar","fr","en"].includes(value)?value:"ar"}catch(e){return"ar"}})();
+const formTranslations={
+ fr:{
+  categoryPlaceholder:"Choisissez une catégorie",cityPlaceholder:"Choisissez une ville",conditionPlaceholder:"Choisissez l’état du produit",
+  conditions:{new:"✨ Neuf",used:"♻️ Occasion"},
+  categories:["Voitures","Immobilier","Téléphones & électronique","Informatique & jeux","Vêtements & chaussures","Meubles & maison","Électroménager","Animaux","Emploi & services","Équipements & outils","Autres"],
+  cities:["Casablanca","Rabat","Marrakech","Fès","Tanger","Agadir","Meknès","Oujda","Kénitra","Tétouan","Safi","El Jadida","Nador","Béni Mellal","Khouribga","Laâyoune","Dakhla","Ouarzazate","Essaouira","Settat"]
+ },
+ en:{
+  categoryPlaceholder:"Choose a category",cityPlaceholder:"Choose a city",conditionPlaceholder:"Choose product condition",
+  conditions:{new:"✨ New",used:"♻️ Used"},
+  categories:["Cars","Real estate","Phones & electronics","Computers & gaming","Clothing & shoes","Furniture & home","Home appliances","Pets","Jobs & services","Equipment & tools","Other"],
+  cities:["Casablanca","Rabat","Marrakesh","Fez","Tangier","Agadir","Meknes","Oujda","Kenitra","Tetouan","Safi","El Jadida","Nador","Beni Mellal","Khouribga","Laayoune","Dakhla","Ouarzazate","Essaouira","Settat"]
+ }
+};
+const localizedForm=formTranslations[formLanguage]||null;
+function fill(id,items,labels,placeholder){const select=$(id);select.replaceChildren();const first=document.createElement("option");first.value="";first.textContent=placeholder;select.add(first);items.forEach((value,index)=>{const option=document.createElement("option");option.value=value;option.textContent=labels?.[index]||value;select.add(option)});select.selectedIndex=0;select.disabled=false}
+fill("adCategory",categories,localizedForm?.categories,localizedForm?.categoryPlaceholder||"اختر الفئة");
+fill("adCity",cities,localizedForm?.cities,localizedForm?.cityPlaceholder||"اختر المدينة");
+const conditionSelect=$("adCondition");
+conditionSelect.options[0].textContent=localizedForm?.conditionPlaceholder||"اختر حالة المنتج";
+conditionSelect.options[1].textContent=localizedForm?.conditions.new||"✨ جديد";
+conditionSelect.options[2].textContent=localizedForm?.conditions.used||"♻️ مستعمل";
 function updateContactFields(){
  const acceptsOrders=$("acceptsOrders").value==="true";
  const mode=$("communicationMode").value;
