@@ -336,6 +336,12 @@ body.souki-dark .souki-notification-item span,body.souki-dark .souki-notificatio
  .nav .souki-notification-wrap{margin-inline-start:10px!important;margin-inline-end:0!important}
  .nav .mobile-menu-toggle{margin-inline-start:auto!important}
 }
+</style><style id="mobile-header-login-style">
+.mobile-header-login{display:none}
+@media(max-width:600px){
+ .mobile-header-login{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;border:1px solid #dce9df;border-radius:10px;background:#087443;color:#fff;padding:8px 10px;font-size:11px;font-weight:800;min-height:38px}
+ .mobile-header-login[hidden]{display:none!important}
+}
 </style></head>
 <body>
 <header class="top"><div class="wrap nav">
@@ -346,6 +352,7 @@ body.souki-dark .souki-notification-item span,body.souki-dark .souki-notificatio
   <span id="officialNotificationBadge" class="souki-notification-badge" hidden>0</span>
  </a>
 </div>
+<button class="mobile-header-login" id="mobileHeaderLogin" type="button" data-i="login">تسجيل الدخول</button>
 <button class="mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-label="القائمة" aria-expanded="false" aria-controls="mobileHeaderMenu">☰</button>
  <nav class="navlinks" aria-label="التنقل الرئيسي">
 <a href="#categories" data-i="categories">الأقسام</a>
@@ -735,7 +742,7 @@ function renderAds(){clearTimeout(newBadgeExpiryTimer);const nextExpiry=ads.redu
 $("products").querySelectorAll("[data-menu-id]").forEach(button=>button.addEventListener("click",event=>{event.stopPropagation();const menu=$("products").querySelector('[data-ad-menu="'+button.dataset.menuId+'"]');const opening=!menu.classList.contains("open");$("products").querySelectorAll(".ad-menu.open").forEach(m=>m.classList.remove("open"));menu.classList.toggle("open",opening);button.setAttribute("aria-expanded",String(opening))}));
 $("products").querySelectorAll("[data-copy-ad],[data-share-ad]").forEach(button=>button.addEventListener("click",async event=>{event.stopPropagation();const adId=button.dataset.copyAd||button.dataset.shareAd;const url=new URL("listing.html?id="+encodeURIComponent(adId),location.href).href;button.closest(".ad-menu").classList.remove("open");try{if(button.hasAttribute("data-copy-ad")){await navigator.clipboard.writeText(url);toast("تم نسخ رابط الإعلان")}else if(window.SoukiNativeShare&&typeof window.SoukiNativeShare.share==="function"){window.SoukiNativeShare.share("مشاركة إعلان من سوقي",url)}else if(navigator.share){await navigator.share({title:"إعلان من سوقي",text:"شاهد هذا الإعلان على سوقي",url})}else{await navigator.clipboard.writeText(url);toast("تم نسخ الرابط، يمكنك مشاركته الآن")}}catch(err){if(err.name!=="AbortError")toast("تعذر مشاركة الرابط. حاول نسخ الرابط من المتصفح.")}}))}
 async function loadFavorites(){const {data:{user}}=await supabaseClient.auth.getUser();favoriteIds=new Set();if(user){const {data,error}=await supabaseClient.from("favorites").select("listing_id").eq("user_id",user.id);if(error){console.error("SOUKI favorites:",error);return}favoriteIds=new Set((data||[]).map(x=>x.listing_id))}renderRecommendations();renderAds()}
-async function toggleFavorite(id,button){if(!id)return;const {data:{user}}=await supabaseClient.auth.getUser();if(!user){toast("سجّل الدخول أولاً لحفظ المنتجات في المفضلة");return}const exists=favoriteIds.has(id);button.disabled=true;try{if(exists){const {error}=await supabaseClient.from("favorites").delete().eq("user_id",user.id).eq("listing_id",id);if(error)throw error;favoriteIds.delete(id)}else{const {error}=await supabaseClient.from("favorites").insert({user_id:user.id,listing_id:id});if(error)throw error;favoriteIds.add(id)}button.classList.toggle("active",!exists);button.textContent=exists?"♡":"♥";button.setAttribute("aria-pressed",String(!exists));toast(exists?"تمت إزالة المنتج من المفضلة":"تمت إضافة المنتج إلى المفضلة")}catch(err){toast("تعذر تحديث المفضلة: "+err.message)}finally{button.disabled=false}}
+async function toggleFavorite(id,button){if(!id)return;const {data:{user}}=await supabaseClient.auth.getUser();if(!user){await loginWithGoogle();return}const exists=favoriteIds.has(id);button.disabled=true;try{if(exists){const {error}=await supabaseClient.from("favorites").delete().eq("user_id",user.id).eq("listing_id",id);if(error)throw error;favoriteIds.delete(id)}else{const {error}=await supabaseClient.from("favorites").insert({user_id:user.id,listing_id:id});if(error)throw error;favoriteIds.add(id)}button.classList.toggle("active",!exists);button.textContent=exists?"♡":"♥";button.setAttribute("aria-pressed",String(!exists));toast(exists?"تمت إزالة المنتج من المفضلة":"تمت إضافة المنتج إلى المفضلة")}catch(err){toast("تعذر تحديث المفضلة: "+err.message)}finally{button.disabled=false}}
 const supportPicker=$("supportPicker");$("supportTrigger").addEventListener("click",()=>supportPicker.classList.add("open"));$("supportClose").addEventListener("click",()=>supportPicker.classList.remove("open"));supportPicker.addEventListener("click",e=>{if(e.target===supportPicker)supportPicker.classList.remove("open")});document.addEventListener("keydown",e=>{if(e.key==="Escape")supportPicker.classList.remove("open")});
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function setLang(v){
@@ -755,7 +762,8 @@ async function refreshAccountButton(){
  const {data:{session}}=await supabaseClient.auth.getSession();
  $("login").hidden=!!session;
   if($("mobileMenuLogin"))$("mobileMenuLogin").hidden=!!session;
- $("login").textContent="تسجيل الدخول أو إنشاء حساب";
+  if($("mobileHeaderLogin"))$("mobileHeaderLogin").hidden=!!session;
+ $("login").textContent=tr("login");
  $("login").onclick=loginWithGoogle;
  // Compact mobile header menu; primary destinations remain in the bottom navigation.
  const mobileMenu=$("mobileHeaderMenu"),mobileMenuToggle=$("mobileMenuToggle");
@@ -793,10 +801,21 @@ async function refreshAccountButton(){
 async function loginWithGoogle(){try{if(window.soukiNativeGoogleLogin){await window.soukiNativeGoogleLogin(supabaseClient);return}const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});if(error)toast("تعذر تسجيل الدخول: "+error.message)}catch(error){toast("تعذر تسجيل الدخول: "+(error.message||error))}}
 async function openProfile(){const {data:{user},error}=await supabaseClient.auth.getUser();if(error||!user){toast("يرجى تسجيل الدخول أولاً");return}location.href="seller.html?id="+encodeURIComponent(user.id)}
 $("login").onclick=loginWithGoogle;
+$("mobileHeaderLogin")?.addEventListener("click",loginWithGoogle);
+async function requireSoukiLogin(){
+ const {data:{session},error}=await supabaseClient.auth.getSession();
+ if(error)console.warn("Auth check:",error.message);
+ if(session?.user)return true;
+ await loginWithGoogle();
+ return false;
+}
+document.querySelectorAll('.navlinks a[href="messages.html"],.navlinks a[href="favorites.html"],.navlinks a[href="account.html"],#mobileHeaderMenu a[href="account.html"]').forEach(link=>{
+ link.addEventListener("click",async event=>{if(await requireSoukiLogin())return;event.preventDefault()});
+});
 $("mobileHome").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
 $("mobileCategories").onclick=()=>$("categories").scrollIntoView({behavior:"smooth"});
-$("mobilePost").onclick=()=>$("openPost").click();
-$("mobileMessages").onclick=()=>location.href="messages.html";
+$("mobilePost").onclick=async()=>{if(await requireSoukiLogin())location.href="add-listing.html"};
+$("mobileMessages").onclick=async()=>{if(await requireSoukiLogin())location.href="messages.html"};
 let unreadBadgeChannel=null,unreadRefreshTimer=null;
 async function refreshUnreadMessagesBadge(){
  const badges=[$("unreadMessagesBadge"),$("desktopUnreadMessagesBadge")].filter(Boolean);if(!badges.length)return;
@@ -846,7 +865,7 @@ async function setupUnreadMessagesBadge(){
 setupUnreadMessagesBadge();
 supabaseClient.auth.onAuthStateChange(()=>{scheduleUnreadBadgeRefresh();scheduleOfficialNotificationRefresh()});
 
-$("mobileLatest").onclick=()=>location.href="favorites.html";
+$("mobileLatest").onclick=async()=>{if(await requireSoukiLogin())location.href="favorites.html"};
 $("closeProfile").onclick=()=>$("profileModal").classList.remove("open");
 $("profileModal").onclick=e=>{if(e.target===$("profileModal"))$("profileModal").classList.remove("open")};
 $("profilePhoto").onchange=()=>{const f=$("profilePhoto").files[0];if(!f)return;if(!f.type.startsWith("image/")||f.size>5*1024*1024){$("profilePhoto").value="";toast("اختر صورة لا يتجاوز حجمها 5 ميغابايت");return}$("profileAvatar").src=URL.createObjectURL(f)};
