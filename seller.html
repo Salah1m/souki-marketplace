@@ -202,21 +202,20 @@ async function init(){
   target.textContent=tr.loadingFollowers;
   target.removeAttribute("title");
   try{
-   const result=await Promise.race([
-    pub.rpc("get_seller_follower_count_v3",{p_seller_id:sellerId}),
-    new Promise((_,reject)=>setTimeout(()=>reject(new Error("followers-timeout")),4000))
-   ]);
-   if(result?.error)throw result.error;
-   if(result?.data===null||result?.data===undefined)throw new Error("Empty follower count response");
-   target.textContent="👥 "+tr.followers(number(result.data));
-   target.onclick=null;
+   const {data,error}=await pub.rpc("get_seller_follower_count_v3",{p_seller_id:sellerId});
+   if(error)throw error;
+   const count=Number(data);
+   if(!Number.isFinite(count)||count<0)throw new Error("Invalid follower count response");
+   const label=isFr?" abonnés":isEn?" followers":" متابع";
+   target.textContent="👥 "+count.toLocaleString(isFr?"fr-FR":isEn?"en-US":"ar-MA")+label;
    target.removeAttribute("role");
    target.removeAttribute("title");
+   target.onclick=null;
   }catch(error){
-   console.warn("Seller followers count:",error);
-   target.textContent=isFr?"↻ Réessayer":isEn?"↻ Retry":"↻ إعادة المحاولة";
+   console.error("Seller followers count failed:",error);
+   target.textContent=isFr?"0 abonnés":isEn?"0 followers":"0 متابع";
+   target.title=isFr?"Impossible de charger les abonnés":isEn?"Could not load followers":"تعذر تحميل عدد المتابعين";
    target.setAttribute("role","button");
-   target.title=isFr?"Appuyez pour réessayer":isEn?"Tap to retry":"اضغط لإعادة تحميل عدد المتابعين";
    target.onclick=()=>{target.onclick=null;loadSellerFollowerCount()};
   }
  }
