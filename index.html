@@ -287,7 +287,7 @@ body.souki-dark .souki-notification-item span,body.souki-dark .souki-notificatio
  .nav>.actions{display:none!important}
  .mobile-menu-toggle{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid #e1e9e3;border-radius:11px;background:#f7faf7;color:#176a43;font-size:21px;font-weight:800}
  .mobile-header-menu{position:absolute;display:grid;gap:3px;top:calc(100% + 7px);inset-inline-end:8px;width:min(270px,calc(100vw - 20px));max-height:70vh;overflow:auto;padding:9px;background:#fff;border:1px solid #e1e9e3;border-radius:15px;box-shadow:0 12px 30px #10271b25;z-index:60}
- .mobile-header-menu[hidden]{display:none!important}
+ .mobile-header-menu[hidden],.mobile-header-menu [hidden]{display:none!important}
  .mobile-header-menu a,.mobile-header-menu button,.mobile-header-menu select{display:flex;align-items:center;width:100%;min-height:40px;padding:9px 11px;border:0;border-radius:9px;background:transparent;color:#203328;text-decoration:none;text-align:start;font:inherit;font-size:13px;font-weight:700}
  .mobile-header-menu a:active,.mobile-header-menu button:active{background:#edf5ef}
  .mobile-header-menu .mobile-menu-download{background:#eaf5ed;color:#087443}
@@ -715,12 +715,13 @@ $("openPost").onclick=()=>{location.href="add-listing.html"};$("closePost").oncl
 async function refreshAccountButton(){
  const {data:{session}}=await supabaseClient.auth.getSession();
  $("login").hidden=!!session;
+  if($("mobileMenuLogin"))$("mobileMenuLogin").hidden=!!session;
  $("login").textContent="تسجيل الدخول أو إنشاء حساب";
  $("login").onclick=loginWithGoogle;
  // Compact mobile header menu; primary destinations remain in the bottom navigation.
  const mobileMenu=$("mobileHeaderMenu"),mobileMenuToggle=$("mobileMenuToggle");
  function closeMobileHeaderMenu(){if(!mobileMenu||!mobileMenuToggle)return;mobileMenu.hidden=true;mobileMenuToggle.setAttribute("aria-expanded","false")}
- mobileMenuToggle?.addEventListener("click",()=>{const opening=mobileMenu.hidden;mobileMenu.hidden=!opening;mobileMenuToggle.setAttribute("aria-expanded",String(opening))});
+ mobileMenuToggle?.addEventListener("click",()=>{const opening=mobileMenu.hidden;mobileMenu.hidden=!opening;mobileMenuToggle.setAttribute("aria-expanded",String(opening));if(opening&&$("mobileMenuLang"))$("mobileMenuLang").value=$("lang").value});
  document.addEventListener("click",e=>{if(mobileMenu&&!mobileMenu.hidden&&!mobileMenu.contains(e.target)&&e.target!==mobileMenuToggle)closeMobileHeaderMenu()});
  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMobileHeaderMenu()});
  $("mobileMenuLang")?.addEventListener("change",e=>{$("lang").value=e.target.value;setLang(e.target.value);closeMobileHeaderMenu()});
