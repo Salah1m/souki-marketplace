@@ -22,6 +22,7 @@ html[data-souki-theme="dark"] .listingRow img,html[data-souki-theme="dark"] .lis
 <div id="notice" class="notice">يتم تجهيز صفحة إدارة الحسابات...</div>
 <section id="panel" class="hidden"><div class="bar"><input id="search" placeholder="ابحث بالاسم أو البريد الإلكتروني"><button class="btn" id="reload" type="button">تحديث ↻</button></div><div id="list" class="list"></div></section></main>
 <script>
+const uiLang=(()=>{try{return localStorage.getItem("souki-language")||"ar"}catch(e){return "ar"}})();
 const BASE="https://fvaffhfopoxgrofyilqx.supabase.co",KEY="sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX", $=id=>document.getElementById(id);
 let users=[],accessToken="";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -57,7 +58,7 @@ async function init(){
 }
 async function load(){
  $("list").innerHTML='<div class="empty">جارٍ تحميل الحسابات...</div>';$("reload").disabled=true;
- try{const data=await invoke("list");users=data.users||[];$("count").textContent=users.length.toLocaleString("ar-MA")+" حساب";render()}
+ try{const data=await invoke("list");users=data.users||[];$("count").textContent=users.length.toLocaleString(uiLang==="fr"?"fr-FR":"en-US")+(uiLang==="fr"?" comptes":uiLang==="en"?" accounts":" حساب");render()}
  catch(e){$("list").innerHTML='<div class="empty">تعذر تحميل الحسابات: '+esc(e.message)+'</div>'}
  finally{$("reload").disabled=false}
 }
