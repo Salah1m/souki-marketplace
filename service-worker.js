@@ -37,30 +37,8 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
   const url = new URL(request.url);
-
-  // Reuse a previously visited page immediately, then refresh its HTML in the
-  // background so the next visit is fast without permanently serving old code.
-  if (request.mode === "navigate") {
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match(request);
-      const refresh = fetch(request).then(response => {
-        if (response && response.ok) cache.put(request, response.clone());
-        return response;
-      });
-      if (cached) {
-        event.waitUntil(refresh.catch(() => {}));
-        return cached;
-      }
-      try { return await refresh; }
-      catch { return (await cache.match("./")) || Response.error(); }
-    })());
-    return;
-  }
-
-  // Keep scripts and styles network-first so deployed fixes and translations
-  // are picked up immediately; cache other same-origin assets for repeat visits.
-  const fresh = /\.(?:html|js|css)$/.test(url.pathname) || url.pathname.endsWith("/");
+  // Always request fresh HTML, JavaScript and CSS; use cached copies only if offline.
+  const fresh = request.mode === "navigate" || /\\.(?:html|js|css)$/.test(url.pathname) || url.pathname.endsWith("/");
   if (fresh) {
     event.respondWith(fetch(request).then(response => {
       if (response && response.ok) {
