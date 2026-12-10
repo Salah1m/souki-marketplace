@@ -45,6 +45,7 @@ main{width:min(1100px,calc(100% - 24px));margin:22px auto 50px}.head{display:fle
 const SUPABASE_URL="https://fvaffhfopoxgrofyilqx.supabase.co";
 const SUPABASE_KEY="sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
+const lang=(()=>{try{return localStorage.getItem("souki-language")||"ar"}catch(e){return "ar"}})();
 const fmt=n=>Number(n||0).toLocaleString("ar-MA");
 const withTimeout=(promise,ms,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+" (timeout)")),ms))]);
 async function start(){
@@ -83,10 +84,10 @@ async function loadStats(){
   const cityRows=Object.values(cityMap).sort((a,b)=>b.visitors.size-a.visitors.size||b.visits-a.visits).slice(0,20);
   $("topCities").innerHTML=cityRows.length?cityRows.map(x=>'<div class="page"><span><b>'+String(x.city).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+'</b> <span class="muted">'+String(x.country).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+'</span><br><span class="muted">'+fmt(x.visits)+' زيارة</span></span><b>'+fmt(x.visitors.size)+' زائر</b></div>').join(""):'<div class="muted">لا توجد بيانات مدن بعد. ستظهر المدن بعد تسجيل زيارات جديدة من المتصفحات.</div>';
   $("updated").textContent="آخر تحديث: "+new Date().toLocaleString("ar-MA");
- }catch(e){$("notice").classList.remove("hidden");$("notice").textContent="تعذر تحميل الإحصائيات: "+e.message}
+ }catch(e){$("notice").classList.remove("hidden");$("notice").textContent=(lang==="fr"?"Impossible de charger les statistiques : ":lang==="en"?"Could not load statistics: ":"تعذر تحميل الإحصائيات: ")+e.message}
  finally{$("refresh").disabled=false;$("refresh").textContent="تحديث الإحصائيات ↻"}
 }
-$("refresh").addEventListener("click",loadStats);start().catch(e=>{$("notice").classList.remove("hidden");$("notice").textContent="تعذر فتح الإحصائيات: "+e.message;console.error(e)});
+$("refresh").addEventListener("click",loadStats);start().catch(e=>{$("notice").classList.remove("hidden");$("notice").textContent=(lang==="fr"?"Impossible d’ouvrir les statistiques : ":lang==="en"?"Could not open statistics: ":"تعذر فتح الإحصائيات: ")+e.message;console.error(e)});
 </script><script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script>
   <script src="pull-to-refresh.js?v=1"></script>
 <script>
