@@ -171,7 +171,7 @@ async function init(){
   db.auth.getSession(),
   new Promise(resolve=>setTimeout(()=>resolve({data:{session:null}}),1800))
  ]).catch(error=>{console.warn("Seller session check:",error);return {data:{session:null}}});
- const profilePromise=timeout(pub.from("profiles").select("display_name,avatar_url,bio,cover_url,is_verified").eq("id",sellerId).maybeSingle(),"الملف الشخصي");
+ const profilePromise=timeout(pub.from("profiles").select("display_name,avatar_url,bio,cover_url,is_verified,follower_count").eq("id",sellerId).maybeSingle(),"الملف الشخصي");
  const adsPromise=timeout(pub.from("listings").select("id,title,price,is_negotiable,is_free,city,image_urls,created_at,status").eq("seller_id",sellerId).eq("status","active").order("created_at",{ascending:false}).range(0,11),"إعلانات البائع");
  const [sessionResult,profileResult,adsResult]=await Promise.all([sessionPromise,profilePromise,adsPromise]);
  const user=sessionResult.data?.session?.user||null;
