@@ -117,7 +117,7 @@ function sellerAdCard(ad,owner){
  const images=Array.isArray(ad.image_urls)?ad.image_urls.filter(url=>typeof url==="string"&&/^https?:\/\//i.test(url)):[];
  const original=images[0]||"https://www.gravatar.com/avatar/?d=mp";
  const backup=images.find(url=>url!==original)||"";
- return '<article class="product"><a class="product-link" href="listing.html?id='+encodeURIComponent(ad.id)+'"><div class="photo"><img loading="eager" fetchpriority="high" decoding="async" src="'+esc(original)+'" data-original-src="'+esc(original)+'" data-fallback-src="'+esc(backup)+'" alt="'+esc(ad.title)+'"></div><div class="body"><div class="title">'+esc(ad.title)+'</div><div class="price">'+sellerPrice(ad)+(ad.is_negotiable?' <small>· '+(isFr?"Prix négociable":isEn?"Negotiable price":"السعر قابل للتفاوض")+'</small>':"")+'</div><div class="meta">📍 '+esc(sellerCity(ad.city))+'</div></div></a>'+(owner?'<button class="listing-share" type="button" data-listing-id="'+esc(ad.id)+'">↗ '+esc(tr.shareAd)+'</button>':'')+'</article>';
+ return '<article class="product"><a class="product-link" href="listing.html?id='+encodeURIComponent(ad.id)+'"><div class="photo"><img loading="lazy" fetchpriority="auto" decoding="async" src="'+esc(original)+'" data-original-src="'+esc(original)+'" data-fallback-src="'+esc(backup)+'" alt="'+esc(ad.title)+'"></div><div class="body"><div class="title">'+esc(ad.title)+'</div><div class="price">'+sellerPrice(ad)+(ad.is_negotiable?' <small>· '+(isFr?"Prix négociable":isEn?"Negotiable price":"السعر قابل للتفاوض")+'</small>':"")+'</div><div class="meta">📍 '+esc(sellerCity(ad.city))+'</div></div></a>'+(owner?'<button class="listing-share" type="button" data-listing-id="'+esc(ad.id)+'">↗ '+esc(tr.shareAd)+'</button>':'')+'</article>';
 }
 function bindSellerImageFallback(root){
  root.querySelectorAll(".product .photo img[data-original-src]").forEach(img=>{
@@ -175,7 +175,7 @@ async function loadMoreSellerAds(){
 }
 async function init(){
  $("refreshProfile").onclick=()=>{const b=$("refreshProfile");b.disabled=true;b.textContent="…";location.reload();};
- $("backLink").onclick=e=>{e.preventDefault();if(history.length>1){history.back();setTimeout(()=>{if(document.visibilityState==="visible")location.href="./#latest";},700)}else{location.href="./#latest"}};
+ // Keep the back link as a normal navigation so it remains responsive.
  $("shareProfile").textContent=tr.shareProfile;$("shareProfileTop").setAttribute("aria-label",tr.shareProfile);$("profileSettings").textContent=tr.editProfile;$("followersTabLabel").textContent=tr.followersTab;$("backLink").setAttribute("aria-label",tr.backAria);
  const showError=message=>{$("name").textContent=message;$("followers").textContent="";$("ads").innerHTML='<div class="state">'+esc(message)+'</div>';};
  const timeout=(promise,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error("انتهت مهلة الاتصال أثناء تحميل "+label)),15000))]);
@@ -275,7 +275,7 @@ async function init(){
  const draw=()=>{btn.textContent=following?tr.following:tr.follow;btn.classList.toggle("following",following);};draw();
  btn.onclick=async()=>{btn.disabled=true;const result=following?await db.from("seller_follows").delete().eq("follower_id",user.id).eq("seller_id",sellerId):await db.from("seller_follows").insert({follower_id:user.id,seller_id:sellerId});if(result.error){alert(tr.followError);console.error("Follow action:",result.error);}else{following=!following;draw();followerCount=Math.max(0,followerCount+(following?1:-1));$("followers").textContent="👥 "+tr.followers(number(followerCount));}btn.disabled=false;};
 }
-init().catch(error=>{$("name").textContent="تعذر تحميل الملف الشخصي";$("followers").textContent="";$("ads").innerHTML='<div class="state">'+esc(error?.message||"حدث خطأ أثناء تحميل الملف الشخصي. أعد المحاولة.")+'</div>';console.error("Seller page error:",error);}).finally(()=>{const languageScript=document.createElement("script");languageScript.src="language.js?v=10";document.body.appendChild(languageScript);});
+init().catch(error=>{$("name").textContent="تعذر تحميل الملف الشخصي";$("followers").textContent="";$("ads").innerHTML='<div class="state">'+esc(error?.message||"حدث خطأ أثناء تحميل الملف الشخصي. أعد المحاولة.")+'</div>';console.error("Seller page error:",error);});
 </script><script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script>
 
   <script src="pull-to-refresh.js?v=1"></script>
