@@ -802,6 +802,12 @@ async function loginWithGoogle(){try{if(window.soukiNativeGoogleLogin){await win
 async function openProfile(){const {data:{user},error}=await supabaseClient.auth.getUser();if(error||!user){toast("يرجى تسجيل الدخول أولاً");return}location.href="seller.html?id="+encodeURIComponent(user.id)}
 $("login").onclick=loginWithGoogle;
 $("mobileHeaderLogin")?.addEventListener("click",loginWithGoogle);
+document.addEventListener("click",event=>{
+ const target=event.target;
+ if(target.closest("#soukiLoginContinue")){event.preventDefault();loginWithGoogle();return;}
+ if(target.closest("#soukiLoginLater")){event.preventDefault();hideSoukiLoginGate();return;}
+ if(target.id==="soukiLoginGate"){hideSoukiLoginGate();}
+});
 function showSoukiLoginGate(){$("soukiLoginGate")?.classList.add("open")}
 function hideSoukiLoginGate(){$("soukiLoginGate")?.classList.remove("open")}
 $("soukiLoginContinue")?.addEventListener("click",loginWithGoogle);
