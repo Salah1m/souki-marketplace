@@ -354,6 +354,55 @@ body.souki-dark .souki-notification-item span,body.souki-dark .souki-notificatio
  body.souki-dark .mobile-header-menu .souki-lang-picker-mobile .souki-lang-options button{color:#edf7ef!important}
  body.souki-dark .mobile-header-menu .souki-lang-picker-mobile .souki-lang-options button[aria-pressed="true"]{background:#294b38!important;color:#9be0b5!important}
 }
+
+/* Desktop header: clear two-row layout with grouped actions and navigation. */
+@media (min-width:851px){
+ .top>.wrap.nav{
+  height:auto!important;
+  min-height:0;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  column-gap:18px;
+  row-gap:10px;
+  padding-top:12px;
+  padding-bottom:12px;
+ }
+ .top .nav>.brand{order:1;flex:0 0 auto}
+ .top .nav>.souki-notification-wrap{order:2;flex:0 0 auto;margin:0 0 0 2px!important}
+ .top .nav>.actions{
+  order:3;
+  flex:0 1 auto;
+  margin-inline-start:auto!important;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:8px;
+  min-width:0;
+ }
+ .top .nav>.navlinks{
+  order:4;
+  flex:1 0 100%;
+  display:flex!important;
+  justify-content:center;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:9px;
+  margin:0!important;
+  padding-top:9px;
+  border-top:1px solid var(--line);
+ }
+ .top .navlinks a{min-height:36px;padding:8px 13px;font-size:13px}
+ .top .nav>.actions .download-app,
+ .top .nav>.actions .login,
+ .top .nav>.actions .post,
+ .top .nav>.actions .souki-lang-picker{min-height:38px}
+}
+@media (min-width:851px) and (max-width:1000px){
+ .top .nav>.actions{gap:6px}
+ .top .navlinks a{padding-inline:10px;font-size:12px}
+}
 </style></head>
 <body>
 <header class="top"><div class="wrap nav">
