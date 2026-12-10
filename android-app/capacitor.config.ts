@@ -6,7 +6,7 @@ const config: CapacitorConfig = {
   webDir: 'www',
   android: { appendUserAgent: ' SOUKIAndroidApp/2' },
   server: {
-    url: 'https://salah1m.github.io/souki-marketplace/',
+    url: 'https://mysouki.com/',
     cleartext: false
   }
 };
