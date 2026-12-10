@@ -67,6 +67,7 @@ main{width:min(1050px,calc(100% - 24px));margin:14px auto 40px}.profile{backgrou
 <div class="profile-tabs"><span class="active">▣ <b id="adsTabLabel">إعلاناته</b></span><a id="followersTab" href="#">♧ <b id="followersTabLabel">المتابعون</b></a></div>
 <div class="heading"><h2 id="adsHeading">إعلانات هذا البائع</h2></div><section class="grid" id="ads"><div class="state">جارٍ تحميل الإعلانات...</div></section><div id="sellerLoadMoreWrap" style="text-align:center;min-height:1px;padding:8px 0" hidden></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\\/script>')}</script>
 <script>
 const SUPABASE_URL="https://fvaffhfopoxgrofyilqx.supabase.co",KEY="sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX";
 const db=window.supabase.createClient(SUPABASE_URL,KEY),pub=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
