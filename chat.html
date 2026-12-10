@@ -141,6 +141,7 @@ html[data-souki-theme="dark"] .souki-order-product-title{color:#e8f7ec!important
 const db=window.supabase.createClient("https://fvaffhfopoxgrofyilqx.supabase.co","sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX"),$=id=>document.getElementById(id),params=new URLSearchParams(location.search),listingId=params.get("listing"),conversationId=params.get("id");window.soukiAuthClient=db;
 let user=null,conversation=null,otherId=null,channel=null,myBlockId=null,currentListingTitle="";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const withTimeout=(promise,ms,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+" (timeout)")),ms))]);
 function showStatus(s){$("status").textContent=s;$("status").classList.remove("hidden")}
 function reveal(){ $("status").classList.add("hidden");$("messages").classList.remove("hidden");$("compose").classList.remove("hidden");$("tools").classList.remove("hidden")}
 
@@ -150,7 +151,7 @@ async function renderChatIdentity(){
  title.href=conversation?.listing_id?"listing.html?id="+encodeURIComponent(conversation.listing_id):"./";
  title.title="اضغط لعرض الإعلان";title.setAttribute("aria-label","فتح الإعلان المرتبط بالمحادثة");
  if(!otherId)return;
- const {data:p}=await db.from("profiles").select("display_name,avatar_url").eq("id",otherId).maybeSingle();
+ const {data:p}=await withTimeout(db.from("profiles").select("display_name,avatar_url").eq("id",otherId).maybeSingle(),10000,"انتهت مهلة تحميل الملف الشخصي للطرف الآخر");
  name.textContent=p?.display_name||"مستخدم سوقي";
  avatar.style.cursor="pointer";avatar.setAttribute("role","link");avatar.setAttribute("tabindex","0");avatar.setAttribute("aria-label","فتح الملف الشخصي للبائع");
  const openSellerProfile=()=>{location.href="seller.html?id="+encodeURIComponent(otherId)};
@@ -199,26 +200,26 @@ $("sendLocation").onclick=async()=>{
  db.functions.invoke("send-chat-push",{body:{message_id:sent.id}}).catch(err=>console.warn("Location push notification error:",err));
 };
 async function load(){
- const auth=await db.auth.getUser();user=auth.data.user;
+ const auth=await withTimeout(db.auth.getUser(),15000,"انتهت مهلة التحقق من تسجيل الدخول");user=auth.data.user;
  if(!user){showStatus("يجب تسجيل الدخول قبل إرسال الرسائل.");const b=document.createElement("button");b.className="login";b.textContent="تسجيل الدخول باستخدام Google";b.onclick=async()=>{try{if(window.soukiNativeGoogleLogin){await window.soukiNativeGoogleLogin(db);return}const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});if(error)alert(error.message)}catch(error){alert(error.message||error)}};$("status").appendChild(document.createElement("br"));$("status").appendChild(b);return}
  if(listingId){
-  const {data:l,error}=await db.from("listings").select("id,seller_id,title,status,communication_mode,accepts_orders").eq("id",listingId).maybeSingle();
+  const {data:l,error}=await withTimeout(db.from("listings").select("id,seller_id,title,status,communication_mode,accepts_orders").eq("id",listingId).maybeSingle(),15000,"انتهت مهلة تحميل الإعلان");
   if(error||!l||l.status!=="active"){showStatus("الإعلان غير متاح للمراسلة.");return}
   if(l.seller_id===user.id){showStatus("لا يمكنك بدء محادثة مع نفسك.");return}
   if(!["chat","both"].includes(l.communication_mode||"whatsapp")&&!l.accepts_orders){showStatus("هذا الإعلان لا يقبل الرسائل الداخلية.");return}
   otherId=l.seller_id;currentListingTitle=l.title;
-  let found=await db.from("conversations").select("*").eq("listing_id",listingId).eq("buyer_id",user.id).maybeSingle();
+  let found=await withTimeout(db.from("conversations").select("*").eq("listing_id",listingId).eq("buyer_id",user.id).maybeSingle(),15000,"انتهت مهلة البحث عن المحادثة");
   if(found.error){showStatus("تعذر فتح المحادثة: "+found.error.message);return}
   if(found.data)conversation=found.data;
-  else{const made=await db.from("conversations").insert({listing_id:listingId,buyer_id:user.id,seller_id:l.seller_id}).select("*").single();if(made.error){showStatus("تعذر إنشاء المحادثة. قد يكون أحد الطرفين قد حظرك.");return}conversation=made.data}
+  else{const made=await withTimeout(db.from("conversations").insert({listing_id:listingId,buyer_id:user.id,seller_id:l.seller_id}).select("*").single(),15000,"انتهت مهلة إنشاء المحادثة");if(made.error){showStatus("تعذر إنشاء المحادثة. قد يكون أحد الطرفين قد حظرك.");return}conversation=made.data}
  }else if(conversationId){
-  const got=await db.from("conversations").select("*,listings(title)").eq("id",conversationId).maybeSingle();
+  const got=await withTimeout(db.from("conversations").select("*,listings(title)").eq("id",conversationId).maybeSingle(),15000,"انتهت مهلة فتح المحادثة");
   if(got.error||!got.data){showStatus("المحادثة غير موجودة أو لا تملك صلاحية الوصول إليها.");return}
   conversation=got.data;if(user.id!==conversation.buyer_id&&user.id!==conversation.seller_id){showStatus("ليس لديك صلاحية الوصول إلى هذه المحادثة.");return}
   otherId=user.id===conversation.buyer_id?conversation.seller_id:conversation.buyer_id;
  }else{showStatus("رابط المحادثة غير صحيح.");return}
  await renderChatIdentity();
- const blocked=await db.from("user_blocks").select("id").eq("blocker_id",user.id).eq("blocked_id",otherId).maybeSingle();
+ const blocked=await withTimeout(db.from("user_blocks").select("id").eq("blocker_id",user.id).eq("blocked_id",otherId).maybeSingle(),10000,"انتهت مهلة التحقق من الحظر");
  myBlockId=blocked.data?.id||null;
  reveal();await loadMessages();
  if(myBlockId){
