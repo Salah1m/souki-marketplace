@@ -33,7 +33,7 @@ async function fetchActiveListings(url, key) {
   for (let offset = 0; ; offset += pageSize) {
     const endpoint = new URL("/rest/v1/listings", url);
     endpoint.search = new URLSearchParams({
-      select: "id,created_at,title,image_urls",
+      select: "id,seller_id,created_at,title,image_urls",
       status: "eq.active",
       order: "created_at.desc",
       limit: String(pageSize),
@@ -83,6 +83,25 @@ async function main() {
 
     entries.push("  <url>\n    <loc>" + xml(loc) + "</loc>" + lastmod + imageTags +
       "\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>");
+  }
+
+  // Include public seller profiles only when they have at least one active listing.
+  const sellers = new Map();
+  for (const item of listings) {
+    if (!item?.seller_id) continue;
+    const previous = sellers.get(item.seller_id);
+    const currentTime = item.created_at && !Number.isNaN(Date.parse(item.created_at))
+      ? Date.parse(item.created_at) : 0;
+    if (!previous || currentTime > previous.time) {
+      sellers.set(item.seller_id, { time: currentTime, lastmod: currentTime ? new Date(currentTime).toISOString() : "" });
+    }
+  }
+
+  for (const [sellerId, seller] of sellers) {
+    const loc = SITE + "/seller.html?id=" + encodeURIComponent(sellerId);
+    const lastmod = seller.lastmod ? "\\n    <lastmod>" + seller.lastmod + "</lastmod>" : "";
+    entries.push("  <url>\\n    <loc>" + xml(loc) + "</loc>" + lastmod +
+      "\\n    <changefreq>weekly</changefreq>\\n    <priority>0.6</priority>\\n  </url>");
   }
 
   const sitemap = [
