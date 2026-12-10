@@ -107,7 +107,7 @@ function listingThumbnailUrl(originalUrl){
 }
 function sellerAdCard(ad,owner){
  const original=Array.isArray(ad.image_urls)&&ad.image_urls[0]?ad.image_urls[0]:"https://www.gravatar.com/avatar/?d=mp";
- const img=listingThumbnailUrl(original);
+ const img=original;
  return '<article class="product"><a class="product-link" href="listing.html?id='+encodeURIComponent(ad.id)+'"><div class="photo"><img loading="lazy" decoding="async" src="'+esc(img)+'" data-original-src="'+esc(original)+'" alt="'+esc(ad.title)+'"></div><div class="body"><div class="title">'+esc(ad.title)+'</div><div class="price">'+(ad.is_free?"مجاني":Number(ad.price||0).toLocaleString("ar-MA")+" درهم")+(ad.is_negotiable?' <small>· '+(isFr?"Prix négociable":isEn?"Negotiable price":"السعر قابل للتفاوض")+'</small>':"")+'</div><div class="meta">📍 '+esc(ad.city)+'</div></div></a>'+(owner?'<button class="listing-share" type="button" data-listing-id="'+esc(ad.id)+'">↗ '+esc(tr.shareAd)+'</button>':'')+'</article>';
 }
 function bindSellerImageFallback(root){
@@ -197,29 +197,26 @@ async function init(){
  $("followers").setAttribute("aria-label",isFr?"Voir les abonnés":isEn?"View followers":"عرض المتابعين");
  $("cover").classList.toggle("owner-editable",owner);
  let followerCount=0;
+ const loadFollowerCount=()=>pub.from("seller_follows").select("follower_id",{count:"exact",head:true}).eq("seller_id",sellerId);
  $("followers").textContent=tr.loadingFollowers;
  $("followers").removeAttribute("title");
  Promise.race([
-  pub.rpc("get_seller_follower_count_v2",{p_seller_id:sellerId}).then(r=>{if(r.error)throw r.error;return r;}),
-  new Promise((_,reject)=>setTimeout(()=>reject(new Error("followers-timeout")),6000))
- ]).then(result=>{
-  if(result?.error)throw result.error;
-  const count=Number(result?.data);
-  if(!Number.isFinite(count)||count<0)throw new Error("Invalid follower count");
-  followerCount=count;
-  $("followers").textContent="👥 "+tr.followers(number(count));
+  loadFollowerCount(),
+  new Promise((_,reject)=>setTimeout(()=>reject(new Error("followers-timeout")),8000))
+ ]).then(({count,error})=>{
+  if(error)throw error;
+  followerCount=Math.max(0,Number(count)||0);
+  $("followers").textContent="👥 "+tr.followers(number(followerCount));
  }).catch(error=>{
   console.warn("Seller follower count:",error);
   $("followers").textContent=isFr?"↻ Réessayer":isEn?"↻ Retry":"↻ إعادة المحاولة";
   $("followers").onclick=()=>{
    $("followers").onclick=null;
    $("followers").textContent=tr.loadingFollowers;
-   pub.rpc("get_seller_follower_count_v2",{p_seller_id:sellerId}).then(result=>{
-    if(result.error)throw result.error;
-    const count=Number(result.data);
-    if(!Number.isFinite(count)||count<0)throw new Error("Invalid follower count");
-    followerCount=count;
-    $("followers").textContent="👥 "+tr.followers(number(count));
+   loadFollowerCount().then(({count,error})=>{
+    if(error)throw error;
+    followerCount=Math.max(0,Number(count)||0);
+    $("followers").textContent="👥 "+tr.followers(number(followerCount));
    }).catch(err=>{console.warn("Retry follower count:",err);$("followers").textContent=isFr?"↻ Réessayer":isEn?"↻ Retry":"↻ إعادة المحاولة";$("followers").onclick=()=>location.reload()});
   };
  });
