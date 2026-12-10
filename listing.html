@@ -159,8 +159,17 @@ body.souki-dark .souki-order-dialog{background:#19271e;color:#edf4ef;border-colo
 <main class="wrap"><div id="content" class="state">جارٍ تحميل الإعلان...</div></main>
 <div class="image-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="عرض الصورة بالحجم الكامل"><img id="viewerImage" alt="صورة الإعلان بالحجم الكامل"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>')}</script>
 <script>
+// احتياط إضافي: جرّب مسارات UMD المباشرة إذا تعذر تحميل الحزمة من المسار الرئيسي.
+if(!window.supabase?.createClient){document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"><\\/script>')}
+if(!window.supabase?.createClient){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"><\\/script>')}
+</script>
+<script>
+if(!window.supabase?.createClient){
+ const loadingRoot=document.getElementById("content");
+ if(loadingRoot){loadingRoot.textContent="تعذر تشغيل الاتصال بالموقع. تحقق من الإنترنت أو أوقف VPN مؤقتاً ثم أعد المحاولة."}
+ throw new Error("Supabase client library failed to load from all CDN fallbacks");
+}
 const SUPABASE_URL="https://fvaffhfopoxgrofyilqx.supabase.co";
 const SUPABASE_KEY="sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
