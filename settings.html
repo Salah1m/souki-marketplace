@@ -45,7 +45,8 @@ select,input:not([type=checkbox]){width:100%;min-width:0;padding:10px 11px;borde
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const db=window.supabase.createClient("https://fvaffhfopoxgrofyilqx.supabase.co","sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX");
+const SOUKI_AUTH_OPTIONS = window.Capacitor?.isNativePlatform?.() ? { auth: { lock: async (_name, _acquireTimeout, fn) => await fn() } } : {};
+const db=window.supabase.createClient("https://fvaffhfopoxgrofyilqx.supabase.co","sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX",SOUKI_AUTH_OPTIONS);
 window.soukiAuthClient=db;
 const $=id=>document.getElementById(id);let user=null;
 function updateCurrencyLabels(language){
