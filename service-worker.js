@@ -1,4 +1,4 @@
-const CACHE_NAME = "souki-pwa-v6-navigation-fix";
+const CACHE_NAME = "souki-pwa-v7-fresh-assets";
 const APP_SHELL = ["./", "./manifest.webmanifest", "./icons/souki.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
@@ -38,7 +38,7 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
   const url = new URL(request.url);
   // Always request fresh HTML, JavaScript and CSS; use cached copies only if offline.
-  const fresh = request.mode === "navigate" || /\\.(?:html|js|css)$/.test(url.pathname) || url.pathname.endsWith("/");
+  const fresh = request.mode === "navigate" || /\.(?:html|js|css)$/.test(url.pathname) || url.pathname.endsWith("/");
   if (fresh) {
     event.respondWith(fetch(request).then(response => {
       if (response && response.ok) {
