@@ -157,7 +157,9 @@ jobs:
                   public void share(String title, String url) {
                       Uri uri = Uri.parse(url == null ? "" : url);
                       if (!"https".equalsIgnoreCase(uri.getScheme())
-                              || !"salah1m.github.io".equalsIgnoreCase(uri.getHost())) {
+                              || !( "mysouki.com".equalsIgnoreCase(uri.getHost())
+                                  || "www.mysouki.com".equalsIgnoreCase(uri.getHost())
+                                  || "salah1m.github.io".equalsIgnoreCase(uri.getHost()) )) {
                           return;
                       }
 
