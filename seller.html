@@ -223,8 +223,19 @@ async function init(){
  $("coverFile").onchange=async()=>{const file=$("coverFile").files?.[0];if(!file)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){alert(file.size>5*1024*1024?"حجم الصورة كبير. اختر صورة لا يتجاوز حجمها 5 ميغابايت.":"هذه الصيغة غير مدعومة حالياً. اختر صورة JPG أو PNG أو WEBP.");$("coverFile").value="";return}try{const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";const path=sellerId+"/profile/cover-"+Date.now()+"."+ext;const {error:uploadError}=await db.storage.from("listing-images").upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;const {data}=db.storage.from("listing-images").getPublicUrl(path);const {data:savedRows,error:saveError}=await db.from("profiles").update({cover_url:data.publicUrl,updated_at:new Date().toISOString()}).eq("id",sellerId).select("id");if(saveError)throw saveError;if(!savedRows?.length)throw new Error("لم يتم العثور على سجل الملف الشخصي لحفظ صورة الغلاف.");$("coverImage").src=data.publicUrl;$("coverImage").hidden=false;$("cover").classList.add("has-image");}catch(error){alert("تعذر حفظ صورة الغلاف: "+error.message);console.error("Cover upload:",error)}finally{$("coverFile").value=""}};
  if(owner){$("profileSettings").classList.remove("hidden");$("profileSettingsTop").classList.remove("hidden");btn.hidden=true;return;}else{btn.hidden=false;}
  if(!user){btn.textContent=tr.follow;btn.onclick=()=>alert(tr.login);return;}
- const existingResult=await db.from("seller_follows").select("seller_id").eq("follower_id",user.id).eq("seller_id",sellerId).maybeSingle();
- let following=!!existingResult.data;
+ // لا نسمح لفشل فحص حالة المتابعة بتعطيل صفحة الملف الشخصي بالكامل.
+ // بيانات الملف والإعلانات وعدد المتابعين يجب أن تبقى ظاهرة حتى لو تعذر هذا الطلب.
+ let following=false;
+ try{
+  const existingResult=await timeout(
+   db.from("seller_follows").select("seller_id").eq("follower_id",user.id).eq("seller_id",sellerId).maybeSingle(),
+   "حالة متابعة البائع"
+  );
+  if(existingResult.error)throw existingResult.error;
+  following=!!existingResult.data;
+ }catch(error){
+  console.warn("Seller follow status unavailable; profile remains active:",error);
+ }
  const draw=()=>{btn.textContent=following?tr.following:tr.follow;btn.classList.toggle("following",following);};draw();
  btn.onclick=async()=>{btn.disabled=true;const result=following?await db.from("seller_follows").delete().eq("follower_id",user.id).eq("seller_id",sellerId):await db.from("seller_follows").insert({follower_id:user.id,seller_id:sellerId});if(result.error){alert(tr.followError);console.error("Follow action:",result.error);}else{following=!following;draw();const n=await pub.rpc("get_seller_follower_count_v2",{p_seller_id:sellerId});if(!n.error)$("followers").textContent="👥 "+tr.followers(number(n.data));}btn.disabled=false;};
 }
