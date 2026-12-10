@@ -77,7 +77,8 @@ if (isNativeAndroid) {
       pendingFcmToken = token;
       return;
     }
-    const { data: { user }, error } = await client.auth.getUser();
+    const { data: { session }, error } = await client.auth.getSession();
+    const user = session?.user;
     if (error || !user) {
       pendingFcmToken = token;
       return;
@@ -97,7 +98,8 @@ if (isNativeAndroid) {
     if (pushRegistrationStarted) return;
     const client = window.soukiAuthClient;
     if (!client) return;
-    const { data: { user } } = await client.auth.getUser();
+    const { data: { session } } = await client.auth.getSession();
+    const user = session?.user;
     if (!user) return;
     pushRegistrationStarted = true;
     try {
