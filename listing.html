@@ -510,9 +510,9 @@ async function load(){
   root.textContent="تعذر تحميل الإعلان حالياً. تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.";
  }
 }
-load();
+load().finally(()=>{const languageScript=document.createElement("script");languageScript.src="language.js?v=10";document.body.appendChild(languageScript);});
 </script>
-<script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script><script src="language.js?v=9"></script>
+<script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script>
   <script src="pull-to-refresh.js?v=1"></script>
 <div class="souki-login-gate" id="soukiLoginGate" role="dialog" aria-modal="true" aria-labelledby="soukiLoginTitle"><div class="souki-login-card"><div class="mark">🔐</div><h2 id="soukiLoginTitle">سجّل الدخول أولاً</h2><p>للاستفادة من هذه الخدمة والتواصل مع البائع، يرجى تسجيل الدخول إلى سوقي أولاً.</p><button type="button" id="soukiLoginContinue">تسجيل الدخول باستخدام Google</button><button type="button" class="later" id="soukiLoginLater">ليس الآن</button></div></div></body>
 </html>
