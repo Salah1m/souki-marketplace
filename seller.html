@@ -152,11 +152,16 @@ async function init(){
  const showError=message=>{$("name").textContent=message;$("followers").textContent="";$("ads").innerHTML='<div class="state">'+esc(message)+'</div>';};
  const timeout=(promise,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error("انتهت مهلة الاتصال أثناء تحميل "+label)),15000))]);
  if(!sellerId){showError("رابط الملف الشخصي غير صحيح.");return;}
- const [sessionResult,profileResult,adsResult]=await timeout(Promise.all([
+ // لا نجعل تحميل الملف الشخصي متوقفاً على استعادة جلسة تسجيل الدخول.
+ // في بعض متصفحات الهاتف قد تتأخر getSession؛ لذلك نمنحها مهلة قصيرة
+ // ونحمّل بيانات البائع والإعلانات بشكل مستقل عن حالة تسجيل الدخول.
+ const sessionPromise=Promise.race([
   db.auth.getSession(),
-  pub.from("profiles").select("display_name,avatar_url,bio,cover_url,is_verified").eq("id",sellerId).maybeSingle(),
-  pub.from("listings").select("id,title,price,is_negotiable,is_free,city,image_urls,created_at,status").eq("seller_id",sellerId).eq("status","active").order("created_at",{ascending:false}).range(0,11)
- ]),"بيانات البائع");
+  new Promise(resolve=>setTimeout(()=>resolve({data:{session:null}}),1800))
+ ]).catch(error=>{console.warn("Seller session check:",error);return {data:{session:null}}});
+ const profilePromise=timeout(pub.from("profiles").select("display_name,avatar_url,bio,cover_url,is_verified").eq("id",sellerId).maybeSingle(),"الملف الشخصي");
+ const adsPromise=timeout(pub.from("listings").select("id,title,price,is_negotiable,is_free,city,image_urls,created_at,status").eq("seller_id",sellerId).eq("status","active").order("created_at",{ascending:false}).range(0,11),"إعلانات البائع");
+ const [sessionResult,profileResult,adsResult]=await Promise.all([sessionPromise,profilePromise,adsPromise]);
  const user=sessionResult.data?.session?.user||null;
  let totalAds=(adsResult.data||[]).length;
  sellerAdsOffset=(adsResult.data||[]).length;
