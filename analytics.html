@@ -93,6 +93,29 @@ $("refresh").addEventListener("click",loadStats);start().catch(e=>{$("notice").c
 /* Page-local language handling; dashboard queries remain unchanged. */
 (()=>{let lang="ar";try{lang=localStorage.getItem("souki-language")||"ar"}catch(_){}if(!["fr","en"].includes(lang))return;document.documentElement.lang=lang;document.documentElement.dir="ltr";
 const d=lang==="fr"?{"سوقي · SOUKI":"SOUKI · Marketplace","← لوحة الإدارة":"← Administration","📊 إحصائيات الموقع":"📊 Statistiques du site","تحديث الإحصائيات ↻":"Actualiser les statistiques ↻","نظرة عامة على الزيارات والمستخدمين والإعلانات في سوقي.":"Vue d’ensemble des visites, utilisateurs et annonces sur SOUKI.","جارٍ التحقق من صلاحيات المدير...":"Vérification des autorisations…","جارٍ التحديث...":"Actualisation…","إجمالي الإعلانات":"Total des annonces","الإعلانات المتاحة ← اضغط لعرضها":"Annonces actives ← Voir","الإعلانات المباعة ← اضغط لعرضها":"Annonces vendues ← Voir","الإعلانات المخفية ← اضغط لعرضها":"Annonces masquées ← Voir","يجب تسجيل الدخول أولاً بحساب المدير.":"Connectez-vous avec le compte administrateur.","ليس لديك صلاحية مشاهدة الإحصائيات.":"Vous n’êtes pas autorisé à consulter les statistiques.","جارٍ التحقق من صلاحيات المدير":"Vérification des autorisations administrateur","لا توجد زيارات مسجلة بعد.":"Aucune visite enregistrée.","لا توجد بيانات مدن بعد. ستظهر المدن بعد تسجيل زيارات جديدة من المتصفحات.":"Aucune donnée de ville pour le moment. Elles apparaîtront après de nouvelles visites.","زيارة":"visites","زائر":"visiteurs"}:{"سوقي · SOUKI":"SOUKI · Marketplace","← لوحة الإدارة":"← Admin dashboard","📊 إحصائيات الموقع":"📊 Site statistics","تحديث الإحصائيات ↻":"Refresh statistics ↻","نظرة عامة على الزيارات والمستخدمين والإعلانات في سوقي.":"Overview of visits, users and listings on SOUKI.","جارٍ التحقق من صلاحيات المدير...":"Checking administrator permissions…","جارٍ التحديث...":"Refreshing…","إجمالي الإعلانات":"Total listings","الإعلانات المتاحة ← اضغط لعرضها":"Active listings ← View","الإعلانات المباعة ← اضغط لعرضها":"Sold listings ← View","الإعلانات المخفية ← اضغط لعرضها":"Hidden listings ← View","يجب تسجيل الدخول أولاً بحساب المدير.":"Sign in with the administrator account first.","ليس لديك صلاحية مشاهدة الإحصائيات.":"You are not authorized to view statistics.","جارٍ التحقق من صلاحيات المدير":"Checking administrator permissions","لا توجد زيارات مسجلة بعد.":"No visits recorded yet.","لا توجد بيانات مدن بعد. ستظهر المدن بعد تسجيل زيارات جديدة من المتصفحات.":"No city data yet. It will appear after new browser visits.","زيارة":"visits","زائر":"visitors"};
+Object.assign(d,lang==="fr"?{
+"إجمالي الزيارات المسجلة":"Total des visites enregistrées",
+"الزوار الفريدون":"Visiteurs uniques",
+"نشطون آخر 5 دقائق":"Actifs au cours des 5 dernières minutes",
+"زيارات اليوم":"Visites aujourd’hui",
+"الحسابات المسجلة ← اضغط لعرضها وإدارتها":"Comptes inscrits ← Voir et gérer",
+"📈 الزيارات خلال آخر 7 أيام":"📈 Visites des 7 derniers jours",
+"📄 أكثر الصفحات زيارة":"📄 Pages les plus visitées",
+"📍 الزوار حسب المدن":"📍 Visiteurs par ville",
+"الأرقام تعرض الزوار الفريدين والزيارات المسجلة لكل مدينة.":"Les chiffres indiquent les visiteurs uniques et les visites enregistrées par ville.",
+"ملاحظة: بدأ تسجيل الزيارات بعد تفعيل نظام الإحصائيات.":"Remarque : le suivi des visites a commencé après l’activation des statistiques."
+}:{
+"إجمالي الزيارات المسجلة":"Total recorded visits",
+"الزوار الفريدون":"Unique visitors",
+"نشطون آخر 5 دقائق":"Active in the last 5 minutes",
+"زيارات اليوم":"Today's visits",
+"الحسابات المسجلة ← اضغط لعرضها وإدارتها":"Registered accounts ← View and manage",
+"📈 الزيارات خلال آخر 7 أيام":"📈 Visits over the last 7 days",
+"📄 أكثر الصفحات زيارة":"📄 Most visited pages",
+"📍 الزوار حسب المدن":"📍 Visitors by city",
+"الأرقام تعرض الزوار الفريدين والزيارات المسجلة لكل مدينة.":"Figures show unique visitors and recorded visits for each city.",
+"ملاحظة: بدأ تسجيل الزيارات بعد تفعيل نظام الإحصائيات.":"Note: Visit tracking began after the analytics system was enabled."
+});
 const walk=root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const t=n.nodeValue.trim();if(d[t])n.nodeValue=n.nodeValue.replace(t,d[t]);}};walk(document.body);
 const obs=new MutationObserver(rs=>rs.forEach(r=>{if(r.type==="characterData"){const t=r.target.nodeValue.trim();if(d[t])r.target.nodeValue=r.target.nodeValue.replace(t,d[t]);}else r.addedNodes.forEach(n=>{if(n.nodeType===1||n.nodeType===3)walk(n)});}));obs.observe(document.body,{subtree:true,childList:true,characterData:true});
 })();
