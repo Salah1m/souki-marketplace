@@ -117,7 +117,7 @@ function applyTheme(theme){const dark=theme==="dark";document.body.classList.tog
 $("theme").addEventListener("change",()=>applyTheme($("theme").value));
 $("language").addEventListener("change",()=>{const v=$("language").value;document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr";localStorage.setItem("souki-language",v);updateCurrencyLabels(v)});
 async function init(){
- const {data:{user:u},error}=await db.auth.getUser();
+ const {data:{session},error}=await db.auth.getSession();const u=session?.user;
  if(error||!u){$("loading").textContent="يرجى تسجيل الدخول أولاً لفتح إعدادات حسابك.";return}
  user=u;
  const {data,error:loadError}=await db.from("user_preferences").select("language,currency,country,city,theme,notifications_enabled").eq("user_id",u.id).maybeSingle();
