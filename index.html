@@ -892,7 +892,7 @@ document.querySelectorAll('.navlinks a[href="messages.html"],.navlinks a[href="f
 });
 $("mobileHome").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
 $("mobileCategories").onclick=()=>$("categories").scrollIntoView({behavior:"smooth"});
-$("mobilePost").onclick=async()=>{if(await requireSoukiLogin())location.href="add-listing.html"};
+$("mobilePost").onclick=()=>{location.href="add-listing.html"};
 $("mobileMessages").onclick=async()=>{if(await requireSoukiLogin())location.href="messages.html"};
 let unreadBadgeChannel=null,unreadRefreshTimer=null;
 async function refreshUnreadMessagesBadge(){
