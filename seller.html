@@ -199,31 +199,10 @@ async function init(){
  if(owner){$("followers").href="followers.html?id="+encodeURIComponent(sellerId);$("followersTab").href="followers.html?id="+encodeURIComponent(sellerId)}else{$("followers").removeAttribute("href");$("followersTab").removeAttribute("href");$("followers").setAttribute("aria-disabled","true");$("followersTab").setAttribute("aria-disabled","true")}
  $("followers").setAttribute("aria-label",isFr?"Voir les abonnés":isEn?"View followers":"عرض المتابعين");
  $("cover").classList.toggle("owner-editable",owner);
- async function loadSellerFollowerCount(){
-  const target=$("followers");
-  target.textContent=tr.loadingFollowers;
-  target.removeAttribute("title");
-  try{
-   const result=await Promise.race([
-    pub.rpc("get_seller_follower_count_v2",{p_seller_id:sellerId}),
-    new Promise((_,reject)=>setTimeout(()=>reject(new Error("followers-timeout")),6000))
-   ]);
-   if(result?.error)throw result.error;
-   if(result?.data===null||result?.data===undefined)throw new Error("Empty follower count response");
-   const count=Number(result.data);
-   if(!Number.isFinite(count)||count<0)throw new Error("Invalid follower count response");
-   target.textContent="👥 "+tr.followers(number(count));
-   target.onclick=null;
-   target.removeAttribute("role");
-   target.removeAttribute("title");
-  }catch(error){
-   console.warn("Seller followers count:",error);
-   target.textContent=isFr?"↻ Réessayer":isEn?"↻ Retry":"↻ إعادة المحاولة";
-   target.title=isFr?"Appuyez pour réessayer":isEn?"Tap to retry":"اضغط لإعادة تحميل عدد المتابعين";
-   target.onclick=()=>{target.onclick=null;loadSellerFollowerCount()};
-  }
- }
- loadSellerFollowerCount();
+ let followerCount=Math.max(0,Number(profile?.follower_count)||0);
+ $("followers").textContent="👥 "+tr.followers(number(followerCount));
+ $("followers").removeAttribute("title");
+
  pub.from("listings").select("id",{count:"exact",head:true}).eq("seller_id",sellerId).eq("status","active").then(({count,error})=>{if(error){console.warn("Seller ads count:",error);return}totalAds=Number(count)||0;$("adsCount").textContent="🛍️ "+tr.ads(number(totalAds));sellerAdsHasMore=sellerAdsOffset<totalAds;updateSellerLoadMoreButton();}).catch(error=>console.warn("Seller ads count:",error));
  $("city").textContent=tr.member;
  $("adsCount").textContent="🛍️ "+tr.ads(number(0));
@@ -261,7 +240,7 @@ async function init(){
   console.warn("Seller follow status unavailable; profile remains active:",error);
  }
  const draw=()=>{btn.textContent=following?tr.following:tr.follow;btn.classList.toggle("following",following);};draw();
- btn.onclick=async()=>{btn.disabled=true;const result=following?await db.from("seller_follows").delete().eq("follower_id",user.id).eq("seller_id",sellerId):await db.from("seller_follows").insert({follower_id:user.id,seller_id:sellerId});if(result.error){alert(tr.followError);console.error("Follow action:",result.error);}else{following=!following;draw();const n=await pub.rpc("get_seller_follower_count_v2",{p_seller_id:sellerId});if(!n.error)$("followers").textContent="👥 "+tr.followers(number(n.data));}btn.disabled=false;};
+ btn.onclick=async()=>{btn.disabled=true;const result=following?await db.from("seller_follows").delete().eq("follower_id",user.id).eq("seller_id",sellerId):await db.from("seller_follows").insert({follower_id:user.id,seller_id:sellerId});if(result.error){alert(tr.followError);console.error("Follow action:",result.error);}else{following=!following;draw();followerCount=Math.max(0,followerCount+(following?1:-1));$("followers").textContent="👥 "+tr.followers(number(followerCount));}btn.disabled=false;};
 }
 init().catch(error=>{$("name").textContent="تعذر تحميل الملف الشخصي";$("followers").textContent="";$("ads").innerHTML='<div class="state">'+esc(error?.message||"حدث خطأ أثناء تحميل الملف الشخصي. أعد المحاولة.")+'</div>';console.error("Seller page error:",error);}).finally(()=>{const languageScript=document.createElement("script");languageScript.src="language.js?v=10";document.body.appendChild(languageScript);});
 </script><script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script>
