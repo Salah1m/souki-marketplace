@@ -175,18 +175,13 @@ async function init(){
  ]).catch(error=>{console.warn("Seller session check:",error);return {data:{session:null}}});
  const profilePromise=timeout(pub.from("profiles").select("display_name,avatar_url,bio,cover_url,is_verified").eq("id",sellerId).maybeSingle(),"الملف الشخصي");
  const adsPromise=timeout(pub.from("listings").select("id,title,price,is_negotiable,is_free,city,image_urls,created_at,status").eq("seller_id",sellerId).eq("status","active").order("created_at",{ascending:false}).range(0,11),"إعلانات البائع");
- const [sessionResult,profileResult,adsResult]=await Promise.all([sessionPromise,profilePromise,adsPromise]);
+ const [sessionResult,profileResult]=await Promise.all([sessionPromise,profilePromise]);
  const user=sessionResult.data?.session?.user||null;
- const ads=adsResult.data||[];
- let totalAds=ads.length;
- sellerAdsOffset=ads.length;
- sellerAdsHasMore=ads.length===SELLER_ADS_PAGE_SIZE;
  if(profileResult.error)console.error("Seller profile:",profileResult.error);
  if(profileResult.error||!profileResult.data){
   showError(isFr?"Impossible de charger ce profil. Actualisez la page.":isEn?"Could not load this profile. Please refresh.":"تعذر تحميل الملف الشخصي. حاول تحديث الصفحة.");
   return;
  }
- if(adsResult.error)console.error("Seller ads:",adsResult.error);
  const profile=profileResult.data;
  $("name").innerHTML='<span class="seller-display-name">'+esc(profile?.display_name||tr.seller)+'</span>'+(profile?.is_verified?'<span class="verified-wrap" aria-label="'+esc(tr.verifiedLabel)+'"><span class="verified-badge" aria-hidden="true">✓</span></span>':"");
  const sellerHandle="@"+String((profile?.display_name||"souki").trim().toLowerCase().replace(/\s+/g,""));
@@ -229,6 +224,12 @@ async function init(){
   };
  });
 
+ const adsResult=await adsPromise.catch(error=>({data:[],error}));
+ const ads=adsResult.data||[];
+ let totalAds=ads.length;
+ sellerAdsOffset=ads.length;
+ sellerAdsHasMore=ads.length===SELLER_ADS_PAGE_SIZE;
+ if(adsResult.error)console.error("Seller ads:",adsResult.error);
  pub.from("listings").select("id",{count:"exact",head:true}).eq("seller_id",sellerId).eq("status","active").then(({count,error})=>{if(error){console.warn("Seller ads count:",error);return}totalAds=Number(count)||0;$("adsCount").textContent="🛍️ "+tr.ads(number(totalAds));sellerAdsHasMore=sellerAdsOffset<totalAds;updateSellerLoadMoreButton();}).catch(error=>console.warn("Seller ads count:",error));
  $("city").textContent=tr.member;
  $("adsCount").textContent="🛍️ "+tr.ads(number(0));
