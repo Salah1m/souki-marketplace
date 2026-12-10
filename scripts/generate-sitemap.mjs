@@ -99,9 +99,9 @@ async function main() {
 
   for (const [sellerId, seller] of sellers) {
     const loc = SITE + "/seller.html?id=" + encodeURIComponent(sellerId);
-    const lastmod = seller.lastmod ? "\\n    <lastmod>" + seller.lastmod + "</lastmod>" : "";
-    entries.push("  <url>\\n    <loc>" + xml(loc) + "</loc>" + lastmod +
-      "\\n    <changefreq>weekly</changefreq>\\n    <priority>0.6</priority>\\n  </url>");
+    const lastmod = seller.lastmod ? "\n    <lastmod>" + seller.lastmod + "</lastmod>" : "";
+    entries.push("  <url>\n    <loc>" + xml(loc) + "</loc>" + lastmod +
+      "\n    <changefreq>weekly</changefreq>\n    <priority>0.6</priority>\n  </url>");
   }
 
   const sitemap = [
