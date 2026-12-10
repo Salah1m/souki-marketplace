@@ -168,10 +168,11 @@ const SUPABASE_KEY="sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
 let ads=[],profiles={},adminListingChannel=null,adminListingAlertsEnabled=true;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function withAdminTimeout(promise,ms,label){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" (انتهت مهلة الانتظار)")),ms)})]).finally(()=>clearTimeout(timer))}
 async function start(){
- const {data:{session},error}=await db.auth.getSession();const user=session?.user;
+ const {data:{session},error}=await withAdminTimeout(db.auth.getSession(),10000,"تعذر قراءة جلسة الدخول");const user=session?.user;
  if(error||!user){$("notice").textContent="يجب تسجيل الدخول أولاً بحساب المدير.";return}
- const {data:admin,error:adminError}=await db.from("admins").select("user_id").eq("user_id",user.id).maybeSingle();
+ const {data:admin,error:adminError}=await withAdminTimeout(db.from("admins").select("user_id").eq("user_id",user.id).maybeSingle(),10000,"تعذر التحقق من صلاحيات الإدارة");
  if(adminError||!admin){$("notice").textContent="ليس لديك صلاحية الدخول إلى لوحة الإدارة.";return}
  $("adminEmail").textContent=user.email||"";$("notice").classList.add("hidden");$("dashboard").classList.remove("hidden");
  await Promise.all([loadAds(),loadReports(),loadAdminListingAlerts()]);
