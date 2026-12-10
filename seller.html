@@ -202,7 +202,7 @@ async function init(){
  $("followers").setAttribute("aria-label",isFr?"Voir les abonnés":isEn?"View followers":"عرض المتابعين");
  $("cover").classList.toggle("owner-editable",owner);
  let followerCount=0;
- const loadFollowerCount=()=>pub.from("seller_follows").select("follower_id",{count:"exact",head:true}).eq("seller_id",sellerId);
+ const loadFollowerCount=()=>pub.rpc("get_seller_follower_count_v2",{p_seller_id:sellerId}).then(({data,error})=>{if(error)throw error;return {count:Number(data)||0,error:null};});
  $("followers").textContent=tr.loadingFollowers;
  $("followers").removeAttribute("title");
  Promise.race([
