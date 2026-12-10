@@ -175,12 +175,13 @@ main{max-width:660px;margin:16px auto 34px}
 <script>
 const SUPABASE_URL="https://fvaffhfopoxgrofyilqx.supabase.co";
 const SUPABASE_KEY="sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
+const SOUKI_AUTH_OPTIONS = window.Capacitor?.isNativePlatform?.() ? { auth: { lock: async (_name, _acquireTimeout, fn) => await fn() } } : {};
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,SOUKI_AUTH_OPTIONS),$=id=>document.getElementById(id);window.soukiAuthClient=db;
 const fallback="https://www.gravatar.com/avatar/?d=mp";
 let currentUser=null,toastTimer=null,currentAvatarUrl=null,myAdsOffset=0,myAdsLoaded=0;const MY_ADS_PAGE_SIZE=10;
 function showToast(message){const el=$("successToast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3200)}
 function withAccountTimeout(promise,ms=12000){return Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error("انتهت مهلة الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة.")),ms))])}
-async function init(){const {data:{session},error}=await db.auth.getSession();const user=session?.user;if(error||!user){$("notice").classList.remove("hidden");return}currentUser=user;const meta=user.user_metadata||{};$("account").classList.remove("hidden");$("myAdsSection").classList.remove("hidden");$("email").textContent=user.email||"";$("displayName").value=meta.full_name||meta.name||"";$("profileDisplayName").textContent=$("displayName").value||"مرحباً بك";$("displayName").addEventListener("input",()=>{$("profileDisplayName").textContent=$("displayName").value.trim()||"مرحباً بك"});currentAvatarUrl=meta.avatar_url||meta.picture||fallback;$("avatar").src=currentAvatarUrl;
+async function init(){const {data:{session},error}=await withAccountTimeout(db.auth.getSession(),10000);const user=session?.user;if(error||!user){$("notice").classList.remove("hidden");return}currentUser=user;const meta=user.user_metadata||{};$("account").classList.remove("hidden");$("myAdsSection").classList.remove("hidden");$("email").textContent=user.email||"";$("displayName").value=meta.full_name||meta.name||"";$("profileDisplayName").textContent=$("displayName").value||"مرحباً بك";$("displayName").addEventListener("input",()=>{$("profileDisplayName").textContent=$("displayName").value.trim()||"مرحباً بك"});currentAvatarUrl=meta.avatar_url||meta.picture||fallback;$("avatar").src=currentAvatarUrl;
 const [adminResult,profileResult,followersResult]=await Promise.all([
  withAccountTimeout(db.from("admins").select("user_id").eq("user_id",user.id).maybeSingle()).catch(error=>({data:null,error})),
  withAccountTimeout(db.from("profiles").select("display_name,avatar_url").eq("id",user.id).maybeSingle()).catch(error=>({data:null,error})),
