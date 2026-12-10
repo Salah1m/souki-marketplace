@@ -49,7 +49,7 @@ const fmt=n=>Number(n||0).toLocaleString("ar-MA");
 async function start(){
  const {data:{user},error}=await db.auth.getUser();
  if(error||!user){$("notice").textContent="يجب تسجيل الدخول أولاً بحساب المدير.";return}
- const {data:admin,error:adminError}=await db.from("admins").select("user_id").eq("user_id",user.id).maybeSingle();
+ const {data:admin,error:adminError}=await withTimeout(db.from("admins").select("user_id").eq("user_id",user.id).maybeSingle(),15000,"انتهت مهلة التحقق من صلاحيات المدير");
  if(adminError||!admin){$("notice").textContent="ليس لديك صلاحية مشاهدة الإحصائيات.";return}
  $("notice").classList.add("hidden");$("dashboard").classList.remove("hidden");await loadStats();
 }
@@ -85,7 +85,15 @@ async function loadStats(){
  }catch(e){$("notice").classList.remove("hidden");$("notice").textContent="تعذر تحميل الإحصائيات: "+e.message}
  finally{$("refresh").disabled=false;$("refresh").textContent="تحديث الإحصائيات ↻"}
 }
-$("refresh").addEventListener("click",loadStats);start().catch(e=>{$("notice").textContent="حدث خطأ: "+e.message});
-</script><script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script><script src="language.js?v=3"></script>
+$("refresh").addEventListener("click",loadStats);start().catch(e=>{$("notice").classList.remove("hidden");$("notice").textContent="تعذر فتح الإحصائيات: "+e.message;console.error(e)});
+</script><script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script>
   <script src="pull-to-refresh.js?v=1"></script>
+<script>
+/* Page-local language handling; dashboard queries remain unchanged. */
+(()=>{let lang="ar";try{lang=localStorage.getItem("souki-language")||"ar"}catch(_){}if(!["fr","en"].includes(lang))return;document.documentElement.lang=lang;document.documentElement.dir="ltr";
+const d=lang==="fr"?{"سوقي · SOUKI":"SOUKI · Marketplace","← لوحة الإدارة":"← Administration","📊 إحصائيات الموقع":"📊 Statistiques du site","تحديث الإحصائيات ↻":"Actualiser les statistiques ↻","نظرة عامة على الزيارات والمستخدمين والإعلانات في سوقي.":"Vue d’ensemble des visites, utilisateurs et annonces sur SOUKI.","جارٍ التحقق من صلاحيات المدير...":"Vérification des autorisations…","جارٍ التحديث...":"Actualisation…","إجمالي الإعلانات":"Total des annonces","الإعلانات المتاحة ← اضغط لعرضها":"Annonces actives ← Voir","الإعلانات المباعة ← اضغط لعرضها":"Annonces vendues ← Voir","الإعلانات المخفية ← اضغط لعرضها":"Annonces masquées ← Voir","يجب تسجيل الدخول أولاً بحساب المدير.":"Connectez-vous avec le compte administrateur.","ليس لديك صلاحية مشاهدة الإحصائيات.":"Vous n’êtes pas autorisé à consulter les statistiques.","جارٍ التحقق من صلاحيات المدير":"Vérification des autorisations administrateur","لا توجد زيارات مسجلة بعد.":"Aucune visite enregistrée.","لا توجد بيانات مدن بعد. ستظهر المدن بعد تسجيل زيارات جديدة من المتصفحات.":"Aucune donnée de ville pour le moment. Elles apparaîtront après de nouvelles visites.","زيارة":"visites","زائر":"visiteurs"}:{"سوقي · SOUKI":"SOUKI · Marketplace","← لوحة الإدارة":"← Admin dashboard","📊 إحصائيات الموقع":"📊 Site statistics","تحديث الإحصائيات ↻":"Refresh statistics ↻","نظرة عامة على الزيارات والمستخدمين والإعلانات في سوقي.":"Overview of visits, users and listings on SOUKI.","جارٍ التحقق من صلاحيات المدير...":"Checking administrator permissions…","جارٍ التحديث...":"Refreshing…","إجمالي الإعلانات":"Total listings","الإعلانات المتاحة ← اضغط لعرضها":"Active listings ← View","الإعلانات المباعة ← اضغط لعرضها":"Sold listings ← View","الإعلانات المخفية ← اضغط لعرضها":"Hidden listings ← View","يجب تسجيل الدخول أولاً بحساب المدير.":"Sign in with the administrator account first.","ليس لديك صلاحية مشاهدة الإحصائيات.":"You are not authorized to view statistics.","جارٍ التحقق من صلاحيات المدير":"Checking administrator permissions","لا توجد زيارات مسجلة بعد.":"No visits recorded yet.","لا توجد بيانات مدن بعد. ستظهر المدن بعد تسجيل زيارات جديدة من المتصفحات.":"No city data yet. It will appear after new browser visits.","زيارة":"visits","زائر":"visitors"};
+const walk=root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const t=n.nodeValue.trim();if(d[t])n.nodeValue=n.nodeValue.replace(t,d[t]);}};walk(document.body);
+const obs=new MutationObserver(rs=>rs.forEach(r=>{if(r.type==="characterData"){const t=r.target.nodeValue.trim();if(d[t])r.target.nodeValue=r.target.nodeValue.replace(t,d[t]);}else r.addedNodes.forEach(n=>{if(n.nodeType===1||n.nodeType===3)walk(n)});}));obs.observe(document.body,{subtree:true,childList:true,characterData:true});
+})();
+</script>
 </body></html>
