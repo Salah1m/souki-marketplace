@@ -1,4 +1,4 @@
-const CACHE_NAME = "souki-pwa-v7-fresh-assets";
+const CACHE_NAME = "souki-pwa-v3-language";
 const APP_SHELL = ["./", "./manifest.webmanifest", "./icons/souki.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
@@ -36,8 +36,9 @@ self.addEventListener("notificationclick", event => {
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
+  // Always request fresh HTML, JavaScript and CSS. Older cached pages/scripts
+  // caused language changes to disappear on navigation.
   const url = new URL(request.url);
-  // Always request fresh HTML, JavaScript and CSS; use cached copies only if offline.
   const fresh = request.mode === "navigate" || /\.(?:html|js|css)$/.test(url.pathname) || url.pathname.endsWith("/");
   if (fresh) {
     event.respondWith(fetch(request).then(response => {
