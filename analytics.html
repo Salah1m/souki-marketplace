@@ -85,7 +85,7 @@ async function loadStats(){
   $("topCities").innerHTML=cityRows.length?cityRows.map(x=>'<div class="page"><span><b>'+String(x.city).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+'</b> <span class="muted">'+String(x.country).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+'</span><br><span class="muted">'+fmt(x.visits)+' زيارة</span></span><b>'+fmt(x.visitors.size)+' زائر</b></div>').join(""):'<div class="muted">لا توجد بيانات مدن بعد. ستظهر المدن بعد تسجيل زيارات جديدة من المتصفحات.</div>';
   $("updated").textContent="آخر تحديث: "+new Date().toLocaleString("ar-MA");
  }catch(e){$("notice").classList.remove("hidden");$("notice").textContent=(lang==="fr"?"Impossible de charger les statistiques : ":lang==="en"?"Could not load statistics: ":"تعذر تحميل الإحصائيات: ")+e.message}
- finally{$("refresh").disabled=false;$("refresh").textContent="تحديث الإحصائيات ↻"}
+ finally{$("refresh").disabled=false;$("refresh").textContent=lang==="fr"?"Actualiser les statistiques ↻":lang==="en"?"Refresh statistics ↻":"تحديث الإحصائيات ↻"}
 }
 $("refresh").addEventListener("click",loadStats);start().catch(e=>{$("notice").classList.remove("hidden");$("notice").textContent=(lang==="fr"?"Impossible d’ouvrir les statistiques : ":lang==="en"?"Could not open statistics: ":"تعذر فتح الإحصائيات: ")+e.message;console.error(e)});
 </script><script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script>
