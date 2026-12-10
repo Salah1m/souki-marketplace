@@ -413,7 +413,7 @@ async function load(){
  const followButton=document.getElementById("followSeller");
  const followerCount=document.getElementById("followerCount");
  if(followButton&&followerCount&&data.seller_id){
-  const countFollowers=async()=>{const result=await publicDb.from("seller_follows").select("seller_id",{count:"exact",head:true}).eq("seller_id",data.seller_id);if(result.error){console.warn("تعذر تحميل عدد المتابعين",result.error);followerCount.textContent="";return}followerCount.textContent="👥 "+followerLabel(result.count);};
+  const countFollowers=async()=>{const {data:count,error}=await publicDb.rpc("get_seller_follower_count_v2",{p_seller_id:data.seller_id});if(error){console.warn("تعذر تحميل عدد المتابعين",error);followerCount.textContent="";return}followerCount.textContent="👥 "+followerLabel(Number(count)||0);};
   if(user?.id!==data.seller_id){
    followButton.hidden=false;
    if(!user){followButton.textContent=followLabel(false);followButton.onclick=()=>alert(pageLang==="fr"?"Veuillez vous connecter pour suivre ce vendeur.":pageLang==="en"?"Please sign in to follow this seller.":"يرجى تسجيل الدخول أولاً لمتابعة البائع.");}
