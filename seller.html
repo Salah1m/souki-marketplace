@@ -183,8 +183,30 @@ async function init(){
  if(owner){$("followers").href="followers.html?id="+encodeURIComponent(sellerId);$("followersTab").href="followers.html?id="+encodeURIComponent(sellerId)}else{$("followers").removeAttribute("href");$("followersTab").removeAttribute("href");$("followers").setAttribute("aria-disabled","true");$("followersTab").setAttribute("aria-disabled","true")}
  $("followers").setAttribute("aria-label",isFr?"Voir les abonnés":isEn?"View followers":"عرض المتابعين");
  $("cover").classList.toggle("owner-editable",owner);
- $("followers").textContent=tr.loadingFollowers;
- Promise.race([pub.rpc("get_seller_follower_count",{p_seller_id:sellerId}),new Promise((_,reject)=>setTimeout(()=>reject(new Error("followers-timeout")),8000))]).then(({data,error})=>{if(error)throw error;$("followers").textContent="👥 "+tr.followers(number(data));}).catch(error=>{console.warn("Seller followers count:",error);$("followers").textContent=isFr?"Abonnés indisponibles":isEn?"Followers unavailable":"تعذر تحميل عدد المتابعين";});
+ async function loadSellerFollowerCount(){
+  const target=$("followers");
+  target.textContent=tr.loadingFollowers;
+  target.removeAttribute("title");
+  try{
+   const result=await Promise.race([
+    pub.rpc("get_seller_follower_count",{p_seller_id:sellerId}),
+    new Promise((_,reject)=>setTimeout(()=>reject(new Error("followers-timeout")),6000))
+   ]);
+   if(result?.error)throw result.error;
+   if(result?.data===null||result?.data===undefined)throw new Error("Empty follower count response");
+   target.textContent="👥 "+tr.followers(number(result.data));
+   target.onclick=null;
+   target.removeAttribute("role");
+   target.removeAttribute("title");
+  }catch(error){
+   console.warn("Seller followers count:",error);
+   target.textContent=isFr?"↻ Réessayer":isEn?"↻ Retry":"↻ إعادة المحاولة";
+   target.setAttribute("role","button");
+   target.title=isFr?"Appuyez pour réessayer":isEn?"Tap to retry":"اضغط لإعادة تحميل عدد المتابعين";
+   target.onclick=()=>{target.onclick=null;loadSellerFollowerCount()};
+  }
+ }
+ loadSellerFollowerCount();
  pub.from("listings").select("id",{count:"exact",head:true}).eq("seller_id",sellerId).eq("status","active").then(({count,error})=>{if(error){console.warn("Seller ads count:",error);return}totalAds=Number(count)||0;$("adsCount").textContent="🛍️ "+tr.ads(number(totalAds));sellerAdsHasMore=sellerAdsOffset<totalAds;updateSellerLoadMoreButton();}).catch(error=>console.warn("Seller ads count:",error));
  $("city").textContent=ads.length?"📍 "+(ads[0].city||""):tr.member;
  $("adsCount").textContent="🛍️ "+tr.ads(number(ads.length));
