@@ -3,6 +3,15 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#087443">
 <meta name="description" content="الملف الشخصي للبائع وإعلاناته على سوقي SOUKI.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://mysouki.com/seller.html">
+<meta property="og:type" content="profile">
+<meta property="og:site_name" content="SOUKI | سوقي">
+<meta property="og:title" content="ملف البائع | SOUKI سوقي">
+<meta property="og:description" content="اكتشف الملف الشخصي وإعلانات البائع على سوقي SOUKI.">
+<meta property="og:url" content="https://mysouki.com/seller.html">
+<meta property="og:image" content="https://mysouki.com/icons/souki.svg">
+<script id="souki-seller-canonical-bootstrap">(()=>{try{const p=new URLSearchParams(location.search).get("id");if(!p)return;const u=new URL("/seller.html",location.origin);u.searchParams.set("id",p);const c=document.querySelector('link[rel="canonical"]');if(c)c.href=u.href;const o=document.querySelector('meta[property="og:url"]');if(o)o.content=u.href;}catch(e){}})();</script>
 <title>ملف البائع | SOUKI سوقي</title>
 
 <style>
@@ -197,6 +206,14 @@ async function init(){
   return;
  }
  const profile=profileResult.data;
+ const profileName=String(profile?.display_name||tr.seller).trim();
+ const profileBio=String(profile?.bio||"").replace(/\s+/g," ").trim();
+ const profileDescription=(profileBio||((isFr?"Découvrez les annonces de ":isEn?"Browse listings from ":"اكتشف إعلانات البائع ")+profileName+" sur SOUKI سوقي.")).slice(0,300);
+ document.title=profileName+" | "+(isFr?"Profil vendeur":isEn?"Seller profile":"ملف البائع")+" | SOUKI سوقي";
+ document.querySelector('meta[name="description"]').content=profileDescription;
+ document.querySelector('meta[property="og:title"]').content=document.title;
+ document.querySelector('meta[property="og:description"]').content=profileDescription;
+ if(profile?.avatar_url)document.querySelector('meta[property="og:image"]').content=profile.avatar_url;
  $("name").innerHTML='<span class="seller-display-name">'+esc(profile?.display_name||tr.seller)+'</span>'+(profile?.is_verified?'<span class="verified-wrap" aria-label="'+esc(tr.verifiedLabel)+'"><span class="verified-badge" aria-hidden="true">✓</span></span>':"");
  const sellerHandle="@"+String((profile?.display_name||"souki").trim().toLowerCase().replace(/\s+/g,""));
  $("handle").innerHTML=esc(sellerHandle)+(profile?.is_verified?'<span class="verified-pill" aria-label="'+esc(tr.verifiedLabel)+'"><svg class="verified-shield" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20 5.5v5.8c0 5.1-3.4 8.7-8 10.2-4.6-1.5-8-5.1-8-10.2V5.5l8-3Z"/><path d="m8.3 11.8 2.4 2.4 5-5"/></svg><span>'+esc(tr.verifiedLabel)+'</span></span>':"");
