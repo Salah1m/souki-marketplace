@@ -296,7 +296,32 @@ body.souki-dark .souki-notification-item span,body.souki-dark .souki-notificatio
  body.souki-dark .mobile-header-menu a,body.souki-dark .mobile-header-menu button,body.souki-dark .mobile-header-menu select{color:#edf4ef}
 }
 </style>
-<link rel="stylesheet" href="theme.css?v=4"><script src="theme.js?v=1"></script></head>
+<link rel="stylesheet" href="theme.css?v=4"><script src="theme.js?v=1"></script><style id="mobile-header-menu-compact-v2">
+@media(max-width:600px){
+ html body .mobile-header-menu{
+  width:min(205px,calc(100vw - 30px))!important;
+  max-height:52vh!important;
+  padding:5px!important;
+  gap:0!important;
+  border-radius:12px!important;
+ }
+ html body .mobile-header-menu a,
+ html body .mobile-header-menu button,
+ html body .mobile-header-menu select{
+  min-height:29px!important;
+  padding:5px 8px!important;
+  font-size:11px!important;
+  line-height:1.25!important;
+  border-radius:7px!important;
+ }
+ html body .mobile-header-menu .mobile-menu-download{
+  min-height:32px!important;
+  margin:2px 0!important;
+ }
+ html body .mobile-header-menu select{min-height:32px!important}
+}
+</style>
+</head>
 <body>
 <header class="top"><div class="wrap nav">
 <a class="brand" href="settings.html" aria-label="SOUKI"><span class="brandmark" id="brandmark">س</span><span>SOUKI</span></a>
