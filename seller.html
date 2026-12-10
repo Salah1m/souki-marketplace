@@ -179,7 +179,7 @@ async function init(){
  $("followers").setAttribute("aria-label",isFr?"Voir les abonnés":isEn?"View followers":"عرض المتابعين");
  $("cover").classList.toggle("owner-editable",owner);
  $("followers").textContent=tr.loadingFollowers;
- pub.rpc("get_seller_follower_count",{p_seller_id:sellerId}).then(({data,error})=>{if(error){console.warn("Seller followers:",error);$("followers").textContent="";return}$("followers").textContent="👥 "+tr.followers(number(data));}).catch(error=>console.warn("Seller followers:",error));
+ Promise.race([pub.rpc("get_seller_follower_count",{p_seller_id:sellerId}),new Promise((_,reject)=>setTimeout(()=>reject(new Error("followers-timeout")),8000))]).then(({data,error})=>{if(error)throw error;$("followers").textContent="👥 "+tr.followers(number(data));}).catch(error=>{console.warn("Seller followers:",error);$("followers").textContent=isFr?"Abonnés indisponibles":isEn?"Followers unavailable":"تعذر تحميل عدد المتابعين";});
  pub.from("listings").select("id",{count:"exact",head:true}).eq("seller_id",sellerId).eq("status","active").then(({count,error})=>{if(error){console.warn("Seller ads count:",error);return}totalAds=Number(count)||0;$("adsCount").textContent="🛍️ "+tr.ads(number(totalAds));sellerAdsHasMore=sellerAdsOffset<totalAds;updateSellerLoadMoreButton();}).catch(error=>console.warn("Seller ads count:",error));
  $("city").textContent=ads.length?"📍 "+(ads[0].city||""):tr.member;
  $("adsCount").textContent="🛍️ "+tr.ads(number(ads.length));
