@@ -218,6 +218,89 @@ async function loadMyAds(loadMore=false){
 $("loadMoreAds").onclick=()=>loadMyAds(true).catch(err=>console.warn("Load more ads:",err));
 $("signOut").onclick=async()=>{const {error}=await db.auth.signOut();if(error){alert("تعذر تسجيل الخروج: "+error.message);return}location.href="./"};
 init().catch(err=>{const box=$("myAdsList");if(box)box.innerHTML="<div class=\"empty-ads\">حدث خطأ أثناء تحميل إعلاناتك. أعد تحميل الصفحة.</div>";console.error(err)});
-</script><script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script><script src="language.js?v=4"></script>
+</script><script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script><script>
+/* Account page localization: isolated from the global language observers. */
+(()=>{
+ const lang=(()=>{try{return localStorage.getItem("souki-language")||"ar"}catch(e){return"ar"}})();
+ if(!["fr","en"].includes(lang))return;
+ document.documentElement.lang=lang;
+ document.documentElement.dir="ltr";
+ const common={
+ "سوقي · SOUKI":lang==="fr"?"SOUKI · Marketplace":"SOUKI Marketplace",
+ "← العودة إلى السوق":lang==="fr"?"← Retour au marché":"← Back to marketplace",
+ "حسابي الشخصي":lang==="fr"?"Mon compte":"My Account",
+ "إدارة ملفك الشخصي ونشاطك في سوقي":lang==="fr"?"Gérez votre profil et votre activité sur SOUKI":"Manage your profile and activity on SOUKI",
+ "يرجى تسجيل الدخول إلى حسابك أولاً من الصفحة الرئيسية.":lang==="fr"?"Veuillez d’abord vous connecter depuis la page d’accueil.":"Please sign in first from the home page.",
+ "عضو في سوقي":lang==="fr"?"Membre de SOUKI":"SOUKI member",
+ "مرحباً بك":lang==="fr"?"Bienvenue":"Welcome",
+ "اضغط على قلم الصورة لتغييرها، أو قلم الاسم لتعديله":lang==="fr"?"Utilisez le crayon pour modifier votre photo ou votre nom":"Use the pencil to change your photo or edit your name",
+ "اكتب اسمك":lang==="fr"?"Saisissez votre nom":"Enter your name",
+ "الاسم الظاهر في سوقي":lang==="fr"?"Nom affiché sur SOUKI":"Name displayed on SOUKI",
+ "حفظ":lang==="fr"?"Enregistrer":"Save",
+ "حفظ التغييرات":lang==="fr"?"Enregistrer les modifications":"Save changes",
+ "إلغاء":lang==="fr"?"Annuler":"Cancel",
+ "الأشخاص الذين يتابعونك":lang==="fr"?"Personnes qui vous suivent":"People following you",
+ "متابعون":lang==="fr"?"Abonnés":"Followers",
+ "خدمات حسابك":lang==="fr"?"Services de votre compte":"Account services",
+ "إعدادات حسابي":lang==="fr"?"Paramètres du compte":"Account settings",
+ "اللغة والخصوصية والإشعارات":lang==="fr"?"Langue, confidentialité et notifications":"Language, privacy and notifications",
+ "البائعون الذين أتابعهم":lang==="fr"?"Vendeurs suivis":"Sellers I follow",
+ "إدارة قائمة المتابعة":lang==="fr"?"Gérer votre liste d’abonnements":"Manage your following list",
+ "الرسائل":lang==="fr"?"Messages":"Messages",
+ "تواصل مع المشترين والبائعين":lang==="fr"?"Communiquer avec les acheteurs et les vendeurs":"Chat with buyers and sellers",
+ "لوحة إدارة SOUKI":lang==="fr"?"Administration SOUKI":"SOUKI Admin",
+ "إدارة المنصة ومراقبتها":lang==="fr"?"Gérer et surveiller la plateforme":"Manage and monitor the platform",
+ "تسجيل الخروج":lang==="fr"?"Se déconnecter":"Sign out",
+ "إعلاناتي":lang==="fr"?"Mes annonces":"My Ads",
+ "جميع الإعلانات التي نشرتها، بما فيها الإعلانات غير المتوفرة.":lang==="fr"?"Toutes les annonces que vous avez publiées, y compris celles qui ne sont plus disponibles.":"All ads you have posted, including unavailable listings.",
+ "جارٍ تحميل إعلاناتك...":lang==="fr"?"Chargement de vos annonces…":"Loading your ads…",
+ "تعذر تحميل إعلاناتك. أعد المحاولة.":lang==="fr"?"Impossible de charger vos annonces. Réessayez.":"Could not load your ads. Please try again.",
+ "لم تنشر أي إعلان بعد. عندما تضيف إعلاناً سيظهر هنا.":lang==="fr"?"Vous n’avez pas encore publié d’annonce. Vos annonces apparaîtront ici.":"You haven’t posted any ads yet. Your ads will appear here.",
+ "عرض المزيد من الإعلانات":lang==="fr"?"Voir plus d’annonces":"Load more ads",
+ "جارٍ التحميل...":lang==="fr"?"Chargement…":"Loading…",
+ "غير متوفر":lang==="fr"?"Indisponible":"Unavailable",
+ "متاح للشراء":lang==="fr"?"Disponible":"Available",
+ "المبيعات:":lang==="fr"?"Ventes :":"Sales:",
+ "فتح الإعلان وتعديله ←":lang==="fr"?"← Ouvrir et modifier l’annonce":"← Open and edit ad",
+ "درهم":lang==="fr"?"MAD":"MAD",
+ "اضغط على قلم الصورة لتغييرها، أو قلم الاسم لتعديله":lang==="fr"?"Utilisez le crayon pour modifier votre photo ou votre nom":"Use the pencil to change your photo or edit your name",
+ "تم حفظ بيانات حسابك بنجاح":lang==="fr"?"Les informations de votre compte ont été enregistrées.":"Your account details were saved successfully",
+ "تعذر حفظ التعديلات: ":lang==="fr"?"Impossible d’enregistrer les modifications : ":"Could not save changes: ",
+ "اختر صورة لا يتجاوز حجمها 5 ميغابايت":lang==="fr"?"Choisissez une image de 5 Mo maximum":"Choose an image no larger than 5 MB",
+ "اكتب الاسم أولاً":lang==="fr"?"Saisissez d’abord votre nom":"Enter your name first",
+ "حدث خطأ أثناء تحميل إعلاناتك. أعد تحميل الصفحة.":lang==="fr"?"Une erreur est survenue lors du chargement de vos annonces. Rechargez la page.":"An error occurred while loading your ads. Reload the page."
+ };
+ const attrs={
+ "تغيير الصورة الشخصية":lang==="fr"?"Changer la photo de profil":"Change profile photo",
+ "تغيير الاسم":lang==="fr"?"Modifier le nom":"Edit name",
+ "اختيار صورة شخصية":lang==="fr"?"Choisir une photo de profil":"Choose profile photo"
+ };
+ function translate(root){
+  if(root.nodeType===Node.TEXT_NODE){
+   const raw=root.nodeValue,trim=raw.trim(),translated=common[trim];
+   if(translated&&trim!==translated)root.nodeValue=raw.replace(trim,translated);
+   return;
+  }
+  if(root.nodeType!==Node.ELEMENT_NODE&&root!==document)return;
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  let node;while((node=walker.nextNode()))translate(node);
+  if(root.querySelectorAll)root.querySelectorAll("[placeholder],[aria-label],[title]").forEach(el=>{
+   for(const attr of ["placeholder","aria-label","title"]){
+    const value=el.getAttribute(attr);
+    if(value&&attrs[value]&&value!==attrs[value])el.setAttribute(attr,attrs[value]);
+   }
+  });
+ }
+ translate(document.body);
+ const observer=new MutationObserver(records=>{
+  records.forEach(record=>{
+   if(record.type==="characterData")translate(record.target);
+   else record.addedNodes.forEach(node=>translate(node));
+  });
+ });
+ observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+ document.title=lang==="fr"?"Mon compte | SOUKI":"My Account | SOUKI";
+})();
+</script>
   <script src="pull-to-refresh.js?v=1"></script>
 </body></html>
