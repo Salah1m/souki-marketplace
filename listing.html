@@ -510,7 +510,7 @@ async function load(){
   root.textContent="تعذر تحميل الإعلان حالياً. تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.";
  }
 }
-load().finally(()=>{const languageScript=document.createElement("script");languageScript.src="language.js?v=10";document.body.appendChild(languageScript);});
+load();
 </script>
 <script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script>
   <script src="pull-to-refresh.js?v=1"></script>
