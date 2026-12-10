@@ -205,6 +205,12 @@ function getListingVisitorId(){
 }
 const followLabel=following=>following?(pageLang==="fr"?"✓ Suivi":pageLang==="en"?"✓ Following":"✓ تتابعه"):(pageLang==="fr"?"Suivre":pageLang==="en"?"Follow":"+ متابعة");
 const followerLabel=count=>{const n=Number(count||0);return pageLang==="fr"?n+" "+(n===1?"abonné":"abonnés"):pageLang==="en"?n+" "+(n===1?"follower":"followers"):n.toLocaleString("ar-MA")+" متابع";};
+document.addEventListener("click",event=>{
+ const target=event.target;
+ if(target.closest("#soukiLoginContinue")){event.preventDefault();startSoukiLogin();return;}
+ if(target.closest("#soukiLoginLater")){event.preventDefault();hideSoukiLoginGate();return;}
+ if(target.id==="soukiLoginGate"){hideSoukiLoginGate();}
+});
 function showSoukiLoginGate(){document.getElementById("soukiLoginGate")?.classList.add("open")}
 function hideSoukiLoginGate(){document.getElementById("soukiLoginGate")?.classList.remove("open")}
 async function startSoukiLogin(){try{if(window.soukiNativeGoogleLogin){await window.soukiNativeGoogleLogin(db);return}const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});if(error)alert("تعذر تسجيل الدخول: "+error.message)}catch(error){alert("تعذر تسجيل الدخول: "+(error.message||error))}}
