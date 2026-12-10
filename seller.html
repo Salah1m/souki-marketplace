@@ -114,18 +114,24 @@ function listingThumbnailUrl(originalUrl){
  }catch(e){return originalUrl}
 }
 function sellerAdCard(ad,owner){
- const original=Array.isArray(ad.image_urls)&&ad.image_urls[0]?ad.image_urls[0]:"https://www.gravatar.com/avatar/?d=mp";
- const img=original;
- return '<article class="product"><a class="product-link" href="listing.html?id='+encodeURIComponent(ad.id)+'"><div class="photo"><img loading="lazy" decoding="async" src="'+esc(img)+'" data-original-src="'+esc(original)+'" alt="'+esc(ad.title)+'"></div><div class="body"><div class="title">'+esc(ad.title)+'</div><div class="price">'+sellerPrice(ad)+(ad.is_negotiable?' <small>· '+(isFr?"Prix négociable":isEn?"Negotiable price":"السعر قابل للتفاوض")+'</small>':"")+'</div><div class="meta">📍 '+esc(sellerCity(ad.city))+'</div></div></a>'+(owner?'<button class="listing-share" type="button" data-listing-id="'+esc(ad.id)+'">↗ '+esc(tr.shareAd)+'</button>':'')+'</article>';
+ const images=Array.isArray(ad.image_urls)?ad.image_urls.filter(url=>typeof url==="string"&&/^https?:\/\//i.test(url)):[];
+ const original=images[0]||"https://www.gravatar.com/avatar/?d=mp";
+ const backup=images.find(url=>url!==original)||"";
+ return '<article class="product"><a class="product-link" href="listing.html?id='+encodeURIComponent(ad.id)+'"><div class="photo"><img loading="eager" fetchpriority="high" decoding="async" src="'+esc(original)+'" data-original-src="'+esc(original)+'" data-fallback-src="'+esc(backup)+'" alt="'+esc(ad.title)+'"></div><div class="body"><div class="title">'+esc(ad.title)+'</div><div class="price">'+sellerPrice(ad)+(ad.is_negotiable?' <small>· '+(isFr?"Prix négociable":isEn?"Negotiable price":"السعر قابل للتفاوض")+'</small>':"")+'</div><div class="meta">📍 '+esc(sellerCity(ad.city))+'</div></div></a>'+(owner?'<button class="listing-share" type="button" data-listing-id="'+esc(ad.id)+'">↗ '+esc(tr.shareAd)+'</button>':'')+'</article>';
 }
 function bindSellerImageFallback(root){
  root.querySelectorAll(".product .photo img[data-original-src]").forEach(img=>{
   img.onerror=()=>{
-   const original=img.dataset.originalSrc;
-   if(original && img.src!==original){
-    img.onerror=null;
-    img.src=original;
+   const backup=img.dataset.fallbackSrc;
+   if(backup&&!img.dataset.fallbackTried){
+    img.dataset.fallbackTried="1";
+    img.src=backup;
+    return;
    }
+   img.onerror=null;
+   img.removeAttribute("src");
+   img.alt=isFr?"Image indisponible":isEn?"Image unavailable":"الصورة غير متاحة";
+   img.closest(".photo")?.classList.add("image-unavailable");
   };
  });
 }
@@ -205,15 +211,11 @@ async function init(){
  $("followers").setAttribute("aria-label",isFr?"Voir les abonnés":isEn?"View followers":"عرض المتابعين");
  $("cover").classList.toggle("owner-editable",owner);
  let followerCount=0;
- const loadFollowerCount=()=>pub.rpc("get_seller_follower_count_v2",{p_seller_id:sellerId}).then(({data,error})=>{if(error)throw error;return {count:Number(data)||0,error:null};});
+ const loadFollowerCount=()=>timeout(pub.rpc("get_seller_follower_count_v2",{p_seller_id:sellerId}),"عدد المتابعين").then(({data,error})=>{if(error)throw error;const value=Array.isArray(data)?data[0]:data;return {count:Math.max(0,Number(value)||0)};});
  $("followers").textContent=tr.loadingFollowers;
  $("followers").removeAttribute("title");
- Promise.race([
-  loadFollowerCount(),
-  new Promise((_,reject)=>setTimeout(()=>reject(new Error("followers-timeout")),8000))
- ]).then(({count,error})=>{
-  if(error)throw error;
-  followerCount=Math.max(0,Number(count)||0);
+ loadFollowerCount().then(({count})=>{
+  followerCount=count;
   $("followers").textContent="👥 "+tr.followers(number(followerCount));
  }).catch(error=>{
   console.warn("Seller follower count:",error);
@@ -221,9 +223,8 @@ async function init(){
   $("followers").onclick=()=>{
    $("followers").onclick=null;
    $("followers").textContent=tr.loadingFollowers;
-   loadFollowerCount().then(({count,error})=>{
-    if(error)throw error;
-    followerCount=Math.max(0,Number(count)||0);
+   loadFollowerCount().then(({count})=>{
+    followerCount=count;
     $("followers").textContent="👥 "+tr.followers(number(followerCount));
    }).catch(err=>{console.warn("Retry follower count:",err);$("followers").textContent=isFr?"↻ Réessayer":isEn?"↻ Retry":"↻ إعادة المحاولة";$("followers").onclick=()=>location.reload()});
   };
