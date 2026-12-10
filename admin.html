@@ -165,7 +165,8 @@ html[data-souki-theme="dark"] .item,html[data-souki-theme="dark"] .report-item{b
 <script>
 const SUPABASE_URL="https://fvaffhfopoxgrofyilqx.supabase.co";
 const SUPABASE_KEY="sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
+const SOUKI_AUTH_OPTIONS = window.Capacitor?.isNativePlatform?.() ? { auth: { lock: async (_name, _acquireTimeout, fn) => await fn() } } : {};
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,SOUKI_AUTH_OPTIONS),$=id=>document.getElementById(id);
 let ads=[],profiles={},adminListingChannel=null,adminListingAlertsEnabled=true;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function withAdminTimeout(promise,ms,label){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" (انتهت مهلة الانتظار)")),ms)})]).finally(()=>clearTimeout(timer))}
