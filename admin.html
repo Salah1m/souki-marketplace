@@ -169,7 +169,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.
 let ads=[],profiles={},adminListingChannel=null,adminListingAlertsEnabled=true;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function start(){
- const {data:{user},error}=await db.auth.getUser();
+ const {data:{session},error}=await db.auth.getSession();const user=session?.user;
  if(error||!user){$("notice").textContent="يجب تسجيل الدخول أولاً بحساب المدير.";return}
  const {data:admin,error:adminError}=await db.from("admins").select("user_id").eq("user_id",user.id).maybeSingle();
  if(adminError||!admin){$("notice").textContent="ليس لديك صلاحية الدخول إلى لوحة الإدارة.";return}
