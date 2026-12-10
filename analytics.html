@@ -75,7 +75,7 @@ async function loadStats(){
   $("hiddenAds").textContent=fmt((adsRes.data||[]).filter(x=>x.status==="hidden").length);
   const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);const next=new Date(d);next.setDate(next.getDate()+1);days.push({date:d,count:rows.filter(x=>{const t=new Date(x.visited_at);return t>=d&&t<next}).length})}
   const max=Math.max(1,...days.map(x=>x.count));
-  $("weekly").innerHTML=days.map(x=>'<div class="barrow"><span>'+x.date.toLocaleDateString("ar-MA",{weekday:"short",day:"numeric"})+'</span><div class="track"><div class="fill" style="width:'+Math.round(x.count/max*100)+'%"></div></div><b>'+fmt(x.count)+'</b></div>').join("");
+  $("weekly").innerHTML=days.map(x=>'<div class="barrow"><span>'+x.date.toLocaleDateString(lang==="fr"?"fr-FR":"en-US",{weekday:"short",day:"numeric"})+'</span><div class="track"><div class="fill" style="width:'+Math.round(x.count/max*100)+'%"></div></div><b>'+fmt(x.count)+'</b></div>').join("");
   const counts={};rows.forEach(x=>counts[x.page_path]=(counts[x.page_path]||0)+1);
   const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,8);
   $("topPages").innerHTML=top.length?top.map(x=>'<div class="page"><span>'+String(x[0]).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+'</span><b>'+fmt(x[1])+'</b></div>').join(""):'<div class="muted">لا توجد زيارات مسجلة بعد.</div>';
@@ -115,6 +115,17 @@ Object.assign(d,lang==="fr"?{
 "📍 الزوار حسب المدن":"📍 Visitors by city",
 "الأرقام تعرض الزوار الفريدين والزيارات المسجلة لكل مدينة.":"Figures show unique visitors and recorded visits for each city.",
 "ملاحظة: بدأ تسجيل الزيارات بعد تفعيل نظام الإحصائيات.":"Note: Visit tracking began after the analytics system was enabled."
+});
+Object.assign(d,lang==="fr"?{
+"الزيارات ومراقبة نشاط الزوار":"Visites et activité des visiteurs",
+"الحسابات المسجلة ← اضغط لعرضها وإدارتها":"Comptes inscrits ← Voir et gérer",
+"الأرقام تعرض الزوار الفريدين والزيارات المسجلة لكل مدينة.":"Les chiffres indiquent les visiteurs uniques et les visites enregistrées pour chaque ville.",
+"ملاحظة: بدأ تسجيل الزيارات بعد تفعيل هذه الميزة؛ لذلك لا تشمل الأرقام الزيارات القديمة. الزائر الفريد يُحسب بواسطة معرّف محفوظ في متصفحه، وقد يتغير إذا حذف بيانات المتصفح أو استخدم جهازاً آخر. لا يتم عرض البريد الإلكتروني أو عناوين IP هنا. تُقدّر المدينة من عنوان IP عبر خدمة خارجية، وقد تكون غير دقيقة خصوصاً مع VPN أو شبكات الهاتف. يتم حفظ اسم المدينة والدولة فقط، ولا يُحفظ عنوان IP في قاعدة بيانات سوقي.":"Remarque : le suivi a commencé après l’activation de cette fonctionnalité ; les visites antérieures ne sont donc pas incluses. Un visiteur unique est compté à l’aide d’un identifiant enregistré dans son navigateur. La ville est estimée par un service externe et peut être imprécise, notamment avec un VPN ou un réseau mobile. Seuls le nom de la ville et du pays sont enregistrés."
+}:{
+"الزيارات ومراقبة نشاط الزوار":"Visits and visitor activity",
+"الحسابات المسجلة ← اضغط لعرضها وإدارتها":"Registered accounts ← View and manage",
+"الأرقام تعرض الزوار الفريدين والزيارات المسجلة لكل مدينة.":"Figures show unique visitors and recorded visits for each city.",
+"ملاحظة: بدأ تسجيل الزيارات بعد تفعيل هذه الميزة؛ لذلك لا تشمل الأرقام الزيارات القديمة. الزائر الفريد يُحسب بواسطة معرّف محفوظ في متصفحه، وقد يتغير إذا حذف بيانات المتصفح أو استخدم جهازاً آخر. لا يتم عرض البريد الإلكتروني أو عناوين IP هنا. تُقدّر المدينة من عنوان IP عبر خدمة خارجية، وقد تكون غير دقيقة خصوصاً مع VPN أو شبكات الهاتف. يتم حفظ اسم المدينة والدولة فقط، ولا يُحفظ عنوان IP في قاعدة بيانات سوقي.":"Note: Tracking began after this feature was enabled, so earlier visits are not included. Unique visitors are counted using an identifier stored in their browser. City estimates come from an external service and may be inaccurate, especially with VPNs or mobile networks. Only the city and country names are stored."
 });
 const walk=root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const t=n.nodeValue.trim();if(d[t])n.nodeValue=n.nodeValue.replace(t,d[t]);}};walk(document.body);
 const obs=new MutationObserver(rs=>rs.forEach(r=>{if(r.type==="characterData"){const t=r.target.nodeValue.trim();if(d[t])r.target.nodeValue=r.target.nodeValue.replace(t,d[t]);}else r.addedNodes.forEach(n=>{if(n.nodeType===1||n.nodeType===3)walk(n)});}));obs.observe(document.body,{subtree:true,childList:true,characterData:true});
