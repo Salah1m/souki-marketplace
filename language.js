@@ -484,3 +484,6 @@ if(titles[document.title])document.title=titles[document.title];
  apply(document.body);
  new MutationObserver(records=>records.forEach(r=>{if(r.type==="characterData")apply(r.target);else r.addedNodes.forEach(apply)})).observe(document.body,{subtree:true,childList:true,characterData:true});
 })();
+
+/* Translations for listing price options */
+(()=>{const lang=(()=>{try{return localStorage.getItem("souki-language")||"ar"}catch(e){return"ar"}})();if(lang==="ar")return;const d=lang==="fr"?{"السعر قابل للتفاوض":"Prix négociable","مجاني":"Gratuit"}:{"السعر قابل للتفاوض":"Negotiable price","مجاني":"Free"};const apply=root=>{if(root.nodeType===Node.TEXT_NODE){let v=root.nodeValue;for(const [a,b] of Object.entries(d))if(v.trim()===a)v=v.replace(a,b);root.nodeValue=v;return}if(root.nodeType!==Node.ELEMENT_NODE&&root!==document)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))apply(n)};apply(document.body);new MutationObserver(records=>records.forEach(r=>{if(r.type==="characterData")apply(r.target);else r.addedNodes.forEach(apply)})).observe(document.body,{subtree:true,childList:true,characterData:true})})();
