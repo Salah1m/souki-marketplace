@@ -280,6 +280,21 @@ body.souki-dark .souki-notification-item span,body.souki-dark .souki-notificatio
  .actions{gap:8px}
 }
 
+/* Mobile header: keep primary navigation in the bottom bar and group secondary actions */
+.mobile-menu-toggle,.mobile-header-menu{display:none}
+@media(max-width:600px){
+ .nav{position:relative;justify-content:space-between}
+ .nav>.actions{display:none!important}
+ .mobile-menu-toggle{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid #e1e9e3;border-radius:11px;background:#f7faf7;color:#176a43;font-size:21px;font-weight:800}
+ .mobile-header-menu{position:absolute;display:grid;gap:3px;top:calc(100% + 7px);inset-inline-end:8px;width:min(270px,calc(100vw - 20px));max-height:70vh;overflow:auto;padding:9px;background:#fff;border:1px solid #e1e9e3;border-radius:15px;box-shadow:0 12px 30px #10271b25;z-index:60}
+ .mobile-header-menu[hidden]{display:none!important}
+ .mobile-header-menu a,.mobile-header-menu button,.mobile-header-menu select{display:flex;align-items:center;width:100%;min-height:40px;padding:9px 11px;border:0;border-radius:9px;background:transparent;color:#203328;text-decoration:none;text-align:start;font:inherit;font-size:13px;font-weight:700}
+ .mobile-header-menu a:active,.mobile-header-menu button:active{background:#edf5ef}
+ .mobile-header-menu .mobile-menu-download{background:#eaf5ed;color:#087443}
+ .mobile-header-menu select{border:1px solid #e1e9e3;background:#f8fbf8}
+ body.souki-dark .mobile-header-menu{background:#19271e;border-color:#34483a}
+ body.souki-dark .mobile-header-menu a,body.souki-dark .mobile-header-menu button,body.souki-dark .mobile-header-menu select{color:#edf4ef}
+}
 </style>
 <link rel="stylesheet" href="theme.css?v=4"><script src="theme.js?v=1"></script></head>
 <body>
@@ -291,7 +306,8 @@ body.souki-dark .souki-notification-item span,body.souki-dark .souki-notificatio
   <span id="officialNotificationBadge" class="souki-notification-badge" hidden>0</span>
  </a>
 </div>
-<nav class="navlinks" aria-label="التنقل الرئيسي">
+<button class="mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-label="القائمة" aria-expanded="false" aria-controls="mobileHeaderMenu">☰</button>
+ <nav class="navlinks" aria-label="التنقل الرئيسي">
 <a href="#categories" data-i="categories">الأقسام</a>
 <a href="#latest" data-i="latest">أحدث الإعلانات</a>
 <a class="nav-feature-link" href="messages.html"><span>💬</span><span data-i="messages">الرسائل</span><span id="desktopUnreadMessagesBadge" class="desktop-unread-badge" hidden>0</span></a>
@@ -300,7 +316,13 @@ body.souki-dark .souki-notification-item span,body.souki-dark .souki-notificatio
 <a href="#about" data-i="about">عن سوقي</a>
 </nav>
 <div class="actions"><a class="download-app" href="https://github.com/Salah1m/souki-marketplace/releases/download/android-latest/SOUKI.apk" aria-label="تحميل تطبيق SOUKI" download><span data-i="downloadApp">تحميل التطبيق</span></a><select class="lang" id="lang" aria-label="Language"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select><button class="login" id="login" data-i="login">دخول</button><button class="post" id="openPost" data-i="post">＋ أضف إعلاناً</button></div>
-</div></header>
+</div><div class="mobile-header-menu" id="mobileHeaderMenu" hidden>
+ <a href="#categories" data-i="categories">الأقسام</a><a href="#latest" data-i="latest">أحدث الإعلانات</a>
+ <a href="messages.html" data-i="messages">الرسائل</a><a href="favorites.html" data-i="favorites">المفضلة</a><a href="account.html" data-i="account">حسابي</a><a href="#about" data-i="about">عن سوقي</a>
+ <a class="mobile-menu-download" href="https://github.com/Salah1m/souki-marketplace/releases/download/android-latest/SOUKI.apk" data-i="downloadApp">تحميل التطبيق</a>
+ <select id="mobileMenuLang" aria-label="Language"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select>
+ <button id="mobileMenuLogin" type="button" data-i="login">دخول</button><button id="mobileMenuPost" type="button" data-i="post">＋ أضف إعلاناً</button>
+ </div></header>
 <main>
 <section class="hero"><div class="wrap hero-inner"><div><h1 data-i="heroTitle">بيع واشترِ بسهولة في جميع أنحاء المغرب</h1><p data-i="heroSub">اكتشف العروض القريبة منك، أو انشر إعلانك مجاناً خلال دقائق.</p><div class="searchbox"><input id="search" placeholder="ابحث عن هاتف، سيارة، أثاث..." data-ph="search"><button id="searchBtn" data-i="searchBtn">بحث</button></div><div class="stats"><span data-i="free">✓ نشر مجاني</span><span data-i="direct">✓ تواصل مباشر مع البائع</span><span data-i="allMorocco">✓ جميع مدن المغرب</span></div></div><div class="hero-art"><div class="bubble">🛍️</div></div></div></section>
 <section class="section wrap" id="categories"><div class="sectionhead"><div><h2 data-i="browse">تصفح حسب الفئة</h2><p data-i="browseSub">اعثر على ما تبحث عنه بسهولة</p></div></div><div class="categories" id="cats"></div></section>
@@ -695,6 +717,16 @@ async function refreshAccountButton(){
  $("login").hidden=!!session;
  $("login").textContent="تسجيل الدخول أو إنشاء حساب";
  $("login").onclick=loginWithGoogle;
+ // Compact mobile header menu; primary destinations remain in the bottom navigation.
+ const mobileMenu=$("mobileHeaderMenu"),mobileMenuToggle=$("mobileMenuToggle");
+ function closeMobileHeaderMenu(){if(!mobileMenu||!mobileMenuToggle)return;mobileMenu.hidden=true;mobileMenuToggle.setAttribute("aria-expanded","false")}
+ mobileMenuToggle?.addEventListener("click",()=>{const opening=mobileMenu.hidden;mobileMenu.hidden=!opening;mobileMenuToggle.setAttribute("aria-expanded",String(opening))});
+ document.addEventListener("click",e=>{if(mobileMenu&&!mobileMenu.hidden&&!mobileMenu.contains(e.target)&&e.target!==mobileMenuToggle)closeMobileHeaderMenu()});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMobileHeaderMenu()});
+ $("mobileMenuLang")?.addEventListener("change",e=>{$("lang").value=e.target.value;setLang(e.target.value);closeMobileHeaderMenu()});
+ $("mobileMenuLogin")?.addEventListener("click",()=>{closeMobileHeaderMenu();loginWithGoogle()});
+ $("mobileMenuPost")?.addEventListener("click",()=>{closeMobileHeaderMenu();location.href="add-listing.html"});
+ 
  const mark=$("brandmark");
  const accountNav=document.querySelector('.navlinks a[href="account.html"]');
  if(accountNav&&session?.user)accountNav.href="seller.html?id="+encodeURIComponent(session.user.id);
