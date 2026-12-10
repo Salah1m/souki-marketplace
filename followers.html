@@ -11,28 +11,47 @@ main{width:min(700px,calc(100% - 24px));margin:22px auto 40px}h1{font-size:22px;
 @media(max-width:560px){main{margin-top:16px}.person{padding:10px}.avatar{width:46px;height:46px}}
 </style></head>
 <body class="followers-page">
-<header><div class="nav"><a class="back" href="javascript:history.back()">← العودة</a><a class="brand" href="./">SOUKI · سوقي</a></div></header>
-<main><h1>المتابعون</h1><p class="sub" id="subtitle">الأشخاص الذين يتابعون ملفك الشخصي</p><section class="list" id="list"><div class="state">جارٍ تحميل المتابعين...</div></section></main>
+<header><div class="nav"><a class="back" id="backLink" href="./">← العودة</a><a class="brand" href="./">SOUKI · سوقي</a></div></header>
+<main><h1 id="pageTitle">المتابعون</h1><p class="sub" id="subtitle">الأشخاص الذين يتابعون ملفك الشخصي</p><section class="list" id="list"><div class="state">جارٍ تحميل المتابعين...</div></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const db=window.supabase.createClient("https://fvaffhfopoxgrofyilqx.supabase.co","sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX");
 const $=id=>document.getElementById(id),sellerId=new URLSearchParams(location.search).get("id");
 const fallback="https://www.gravatar.com/avatar/?d=mp";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const activeLang=(()=>{try{return localStorage.getItem("souki-language")||"ar"}catch(e){return"ar"}})();
+const isFr=activeLang==="fr",isEn=activeLang==="en";
+document.documentElement.lang=activeLang;document.documentElement.dir=isFr||isEn?"ltr":"rtl";
+const tr={
+ title:isFr?"Abonnés":isEn?"Followers":"المتابعون",
+ subtitle:isFr?"Les personnes qui suivent votre profil":isEn?"People who follow your profile":"الأشخاص الذين يتابعون ملفك الشخصي",
+ loading:isFr?"Chargement des abonnés…":isEn?"Loading followers…":"جارٍ تحميل المتابعين...",
+ back:isFr?"← Retour":isEn?"← Back":"← العودة",
+ private:isFr?"Cette liste est réservée au propriétaire du compte. Connectez-vous pour la consulter.":isEn?"This list is only available to the account owner. Sign in to view it.":"قائمة المتابعين متاحة لصاحب الحساب فقط. سجّل الدخول إلى حسابك لعرضها.",
+ none:isFr?"Aucun abonné pour le moment. Partagez votre profil pour obtenir des abonnés.":isEn?"No followers yet. Share your profile to get followers.":"لا يوجد متابعون حتى الآن. شارك رابط ملفك الشخصي ليتمكن الآخرون من متابعتك.",
+ member:isFr?"Membre de SOUKI":isEn?"SOUKI member":"عضو في سوقي",
+ open:isFr?"Voir le profil ←":isEn?"View profile →":"عرض الملف ←",
+ error:isFr?"Impossible de charger les abonnés":isEn?"Could not load followers":"تعذر تحميل المتابعين"
+};
+$("pageTitle").textContent=tr.title;$("subtitle").textContent=tr.subtitle;$("list").firstElementChild.textContent=tr.loading;$("backLink").textContent=tr.back;
+const wait=(promise,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label)),10000))]);
 async function init(){
- if(!sellerId){$("list").innerHTML='<div class="state">رابط القائمة غير صحيح.</div>';return}
- const {data:{user},error:authError}=await db.auth.getUser();
- if(authError||!user||user.id!==sellerId){$("list").innerHTML='<div class="state">قائمة المتابعين متاحة لصاحب الحساب فقط. سجّل الدخول إلى حسابك لعرضها.</div>';return}
- const {data:rows,error}=await db.from("seller_follows").select("follower_id,created_at").eq("seller_id",sellerId).order("created_at",{ascending:false});
- if(error){console.error("Followers list:",error);$("list").innerHTML='<div class="state">تعذر تحميل المتابعين: '+esc(error.message)+'</div>';return}
- if(!rows?.length){$("list").innerHTML='<div class="state">لا يوجد متابعون حتى الآن. شارك رابط ملفك الشخصي ليتمكن الآخرون من متابعتك.</div>';return}
+ if(!sellerId){$("list").innerHTML='<div class="state">'+esc(isFr?"Lien invalide.":isEn?"Invalid link.":"رابط القائمة غير صحيح.")+'</div>';return}
+ const sessionResult=await wait(db.auth.getSession(),"auth-timeout");
+ const user=sessionResult.data?.session?.user;
+ if(sessionResult.error||!user||user.id!==sellerId){$("list").innerHTML='<div class="state">'+esc(tr.private)+'</div>';return}
+ const result=await wait(db.from("seller_follows").select("follower_id,created_at").eq("seller_id",sellerId).order("created_at",{ascending:false}),"followers-timeout");
+ const rows=result.data||[];
+ if(result.error)throw result.error;
+ if(!rows.length){$("list").innerHTML='<div class="state">'+esc(tr.none)+'</div>';return}
  const ids=rows.map(x=>x.follower_id);
- const {data:profiles,error:profilesError}=await db.from("profiles").select("id,display_name,avatar_url").in("id",ids);
- if(profilesError)console.warn("Follower profiles:",profilesError);
- const map=new Map((profiles||[]).map(p=>[p.id,p]));
- const activeLang=(()=>{try{return localStorage.getItem("souki-language")||"ar"}catch(e){return"ar"}})();const count=rows.length.toLocaleString(activeLang==="fr"?"fr-FR":activeLang==="en"?"en-US":"ar-MA");$("subtitle").textContent=activeLang==="fr"?(count+" personne"+(rows.length>1?"s":"")+" suivent votre profil"):activeLang==="en"?(count+" follower"+(rows.length>1?"s":"")+" follow your profile"):(count+" شخص يتابع ملفك الشخصي");
- $("list").innerHTML=rows.map(row=>{const p=map.get(row.follower_id)||{};return '<a class="person" href="seller.html?id='+encodeURIComponent(row.follower_id)+'"><img class="avatar" loading="lazy" src="'+esc(p.avatar_url||fallback)+'" alt=""><div class="info"><div class="name">'+esc(p.display_name||"عضو في سوقي")+'</div><div class="meta">عضو في SOUKI</div></div><span class="open">عرض الملف ←</span></a>'}).join("");
+ const profileResult=await wait(db.from("profiles").select("id,display_name,avatar_url").in("id",ids),"profiles-timeout");
+ if(profileResult.error)console.warn("Follower profiles:",profileResult.error);
+ const map=new Map((profileResult.data||[]).map(p=>[p.id,p]));
+ const count=rows.length.toLocaleString(isFr?"fr-FR":isEn?"en-US":"ar-MA");
+ $("subtitle").textContent=isFr?(count+" personne"+(rows.length>1?"s":"")+" suivent votre profil"):isEn?(count+" follower"+(rows.length>1?"s":"")+" follow your profile"):(count+" شخص يتابع ملفك الشخصي");
+ $("list").innerHTML=rows.map(row=>{const p=map.get(row.follower_id)||{};return '<a class="person" href="seller.html?id='+encodeURIComponent(row.follower_id)+'"><img class="avatar" loading="lazy" src="'+esc(p.avatar_url||fallback)+'" alt=""><div class="info"><div class="name">'+esc(p.display_name||(isFr?"Membre de SOUKI":isEn?"SOUKI member":"عضو في سوقي"))+'</div><div class="meta">'+esc(tr.member)+'</div></div><span class="open">'+esc(tr.open)+'</span></a>'}).join("");
 }
-init().catch(e=>{$("list").innerHTML='<div class="state">'+esc(e?.message||"حدث خطأ. أعد المحاولة.")+'</div>';console.error("Followers page:",e)});
-</script><script type="module" src="native-auth.js?v=6"></script><script src="language.js?v=8"></script>
+init().catch(e=>{$("list").innerHTML='<div class="state">'+esc((e?.message==="auth-timeout"||e?.message==="followers-timeout"||e?.message==="profiles-timeout")?(isFr?"Le chargement a expiré. Actualisez la page.":isEn?"Loading timed out. Refresh the page.":"انتهت مهلة التحميل. حدّث الصفحة."):(e?.message||tr.error))+'</div>';console.error("Followers page:",e)});
+</script>
 </body></html>
