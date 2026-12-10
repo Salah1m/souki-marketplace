@@ -173,16 +173,18 @@ async function init(){
  ]).catch(error=>{console.warn("Seller session check:",error);return {data:{session:null}}});
  const profilePromise=timeout(pub.from("profiles").select("display_name,avatar_url,bio,cover_url,is_verified").eq("id",sellerId).maybeSingle(),"الملف الشخصي");
  const adsPromise=timeout(pub.from("listings").select("id,title,price,is_negotiable,is_free,city,image_urls,created_at,status").eq("seller_id",sellerId).eq("status","active").order("created_at",{ascending:false}).range(0,11),"إعلانات البائع");
- const [sessionResult,profileResult]=await Promise.all([sessionPromise,profilePromise]);
+ const [sessionResult,profileResult,adsResult]=await Promise.all([sessionPromise,profilePromise,adsPromise]);
  const user=sessionResult.data?.session?.user||null;
- let totalAds=0;
- sellerAdsOffset=0;
- sellerAdsHasMore=false;
+ const ads=adsResult.data||[];
+ let totalAds=ads.length;
+ sellerAdsOffset=ads.length;
+ sellerAdsHasMore=ads.length===SELLER_ADS_PAGE_SIZE;
  if(profileResult.error)console.error("Seller profile:",profileResult.error);
  if(profileResult.error||!profileResult.data){
   showError(isFr?"Impossible de charger ce profil. Actualisez la page.":isEn?"Could not load this profile. Please refresh.":"تعذر تحميل الملف الشخصي. حاول تحديث الصفحة.");
   return;
  }
+ if(adsResult.error)console.error("Seller ads:",adsResult.error);
  const profile=profileResult.data;
  $("name").innerHTML='<span class="seller-display-name">'+esc(profile?.display_name||tr.seller)+'</span>'+(profile?.is_verified?'<span class="verified-wrap" aria-label="'+esc(tr.verifiedLabel)+'"><span class="verified-badge" aria-hidden="true">✓</span></span>':"");
  const sellerHandle="@"+String((profile?.display_name||"souki").trim().toLowerCase().replace(/\s+/g,""));
@@ -202,20 +204,17 @@ async function init(){
   target.textContent=tr.loadingFollowers;
   target.removeAttribute("title");
   try{
-   const {data,error}=await pub.rpc("get_seller_follower_count_v3",{p_seller_id:sellerId});
-   if(error)throw error;
-   const count=Number(data);
+   const result=await pub.rpc("get_seller_follower_count_v2",{p_seller_id:sellerId});
+   if(result.error)throw result.error;
+   const count=Number(result.data);
    if(!Number.isFinite(count)||count<0)throw new Error("Invalid follower count response");
-   const label=isFr?" abonnés":isEn?" followers":" متابع";
-   target.textContent="👥 "+count.toLocaleString(isFr?"fr-FR":isEn?"en-US":"ar-MA")+label;
-   target.removeAttribute("role");
+   target.textContent="👥 "+tr.followers(number(count));
    target.removeAttribute("title");
    target.onclick=null;
   }catch(error){
    console.error("Seller followers count failed:",error);
-   target.textContent=isFr?"0 abonnés":isEn?"0 followers":"0 متابع";
-   target.title=isFr?"Impossible de charger les abonnés":isEn?"Could not load followers":"تعذر تحميل عدد المتابعين";
-   target.setAttribute("role","button");
+   target.textContent=isFr?"↻ Réessayer":isEn?"↻ Retry":"↻ إعادة المحاولة";
+   target.title=isFr?"Appuyez pour réessayer":isEn?"Tap to retry":"اضغط لإعادة تحميل عدد المتابعين";
    target.onclick=()=>{target.onclick=null;loadSellerFollowerCount()};
   }
  }
@@ -224,21 +223,17 @@ async function init(){
  $("city").textContent=tr.member;
  $("adsCount").textContent="🛍️ "+tr.ads(number(0));
  $("ads").innerHTML='<div class="state">'+esc(tr.loadingAds)+'</div>';
- // تحميل الإعلانات في الخلفية: لا يؤخر ظهور بيانات الملف الشخصي أو أزراره.
- adsPromise.then(adsResult=>{
-  if(adsResult.error)throw adsResult.error;
-  const ads=adsResult.data||[];
-  sellerAdsOffset=ads.length;
-  sellerAdsHasMore=ads.length===SELLER_ADS_PAGE_SIZE;
-  if(ads.length&&ads[0].city)$("city").textContent="📍 "+ads[0].city;
+ // عرض الإعلانات بنفس تسلسل التحميل السابق الذي كان يعمل: بعد اكتمال طلب الصفحة مباشرة.
+ $("city").textContent=ads.length&&ads[0].city?"📍 "+ads[0].city:tr.member;
+ $("adsCount").textContent="🛍️ "+tr.ads(number(totalAds));
+ if(adsResult.error){
+  console.error("Seller ads:",adsResult.error);
+  $("ads").innerHTML='<div class="state">'+esc(tr.adsError)+'</div>';
+ }else{
   renderSellerAds(ads,owner);
-  $("adsCount").textContent="🛍️ "+tr.ads(number(totalAds||ads.length));
   updateSellerLoadMoreButton();
   setupSellerInfiniteScroll();
- }).catch(error=>{
-  console.error("Seller ads:",error);
-  $("ads").innerHTML='<div class="state">'+esc(tr.adsError)+'</div>';
- });
+ }
  const btn=$("follow");
  const shareProfile=async()=>{const url=location.href.split("#")[0];try{const shareTitle=isFr?"Partager le profil":isEn?"Share profile":"مشاركة الملف الشخصي";if(window.SoukiNativeShare&&typeof window.SoukiNativeShare.share==="function"){window.SoukiNativeShare.share(shareTitle,url);return}if(navigator.share){await navigator.share({title:shareTitle,text:isFr?"Découvrez ce profil sur SOUKI":isEn?"View this seller on SOUKI":"شاهد هذا الملف الشخصي على سوقي",url})}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);["shareProfile","shareProfileTop"].forEach(id=>{const el=$(id);if(el)el.textContent="✓"});setTimeout(()=>{const a=$("shareProfile");if(a)a.textContent=tr.shareProfile;const b=$("shareProfileTop");if(b)b.textContent="↗"},2200)}else{prompt(isFr?"Copiez le lien du profil":isEn?"Copy profile link":"انسخ رابط الملف الشخصي",url)}}catch(e){if(e.name!=="AbortError")console.warn("Profile share:",e)}};
  $("shareProfile").onclick=shareProfile;$("shareProfileTop").onclick=shareProfile;
@@ -261,7 +256,7 @@ async function init(){
   console.warn("Seller follow status unavailable; profile remains active:",error);
  }
  const draw=()=>{btn.textContent=following?tr.following:tr.follow;btn.classList.toggle("following",following);};draw();
- btn.onclick=async()=>{btn.disabled=true;const result=following?await db.from("seller_follows").delete().eq("follower_id",user.id).eq("seller_id",sellerId):await db.from("seller_follows").insert({follower_id:user.id,seller_id:sellerId});if(result.error){alert(tr.followError);console.error("Follow action:",result.error);}else{following=!following;draw();const n=await pub.rpc("get_seller_follower_count_v3",{p_seller_id:sellerId});if(!n.error)$("followers").textContent="👥 "+tr.followers(number(n.data));}btn.disabled=false;};
+ btn.onclick=async()=>{btn.disabled=true;const result=following?await db.from("seller_follows").delete().eq("follower_id",user.id).eq("seller_id",sellerId):await db.from("seller_follows").insert({follower_id:user.id,seller_id:sellerId});if(result.error){alert(tr.followError);console.error("Follow action:",result.error);}else{following=!following;draw();const n=await pub.rpc("[object Object]",{p_seller_id:sellerId});if(!n.error)$("followers").textContent="👥 "+tr.followers(number(n.data));}btn.disabled=false;};
 }
 init().catch(error=>{$("name").textContent="تعذر تحميل الملف الشخصي";$("followers").textContent="";$("ads").innerHTML='<div class="state">'+esc(error?.message||"حدث خطأ أثناء تحميل الملف الشخصي. أعد المحاولة.")+'</div>';console.error("Seller page error:",error);}).finally(()=>{const languageScript=document.createElement("script");languageScript.src="language.js?v=10";document.body.appendChild(languageScript);});
 </script><script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script>
