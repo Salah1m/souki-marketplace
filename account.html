@@ -179,11 +179,12 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.
 const fallback="https://www.gravatar.com/avatar/?d=mp";
 let currentUser=null,toastTimer=null,currentAvatarUrl=null,myAdsOffset=0,myAdsLoaded=0;const MY_ADS_PAGE_SIZE=10;
 function showToast(message){const el=$("successToast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3200)}
+function withAccountTimeout(promise,ms=12000){return Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error("انتهت مهلة الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة.")),ms))])}
 async function init(){const {data:{session},error}=await db.auth.getSession();const user=session?.user;if(error||!user){$("notice").classList.remove("hidden");return}currentUser=user;const meta=user.user_metadata||{};$("account").classList.remove("hidden");$("myAdsSection").classList.remove("hidden");$("email").textContent=user.email||"";$("displayName").value=meta.full_name||meta.name||"";$("profileDisplayName").textContent=$("displayName").value||"مرحباً بك";$("displayName").addEventListener("input",()=>{$("profileDisplayName").textContent=$("displayName").value.trim()||"مرحباً بك"});currentAvatarUrl=meta.avatar_url||meta.picture||fallback;$("avatar").src=currentAvatarUrl;
 const [adminResult,profileResult,followersResult]=await Promise.all([
- db.from("admins").select("user_id").eq("user_id",user.id).maybeSingle(),
- db.from("profiles").select("display_name,avatar_url").eq("id",user.id).maybeSingle(),
- db.rpc("get_seller_follower_count_v2",{p_seller_id:user.id})
+ withAccountTimeout(db.from("admins").select("user_id").eq("user_id",user.id).maybeSingle()).catch(error=>({data:null,error})),
+ withAccountTimeout(db.from("profiles").select("display_name,avatar_url").eq("id",user.id).maybeSingle()).catch(error=>({data:null,error})),
+ withAccountTimeout(db.rpc("get_seller_follower_count_v2",{p_seller_id:user.id})).catch(error=>({data:null,error}))
 ]);
 if(adminResult.data)$("adminEntry").classList.remove("hidden");
 if(profileResult.error){console.warn("Account profile:",profileResult.error)}else{const profile=profileResult.data;$("displayName").value=profile?.display_name||meta.full_name||meta.name||"";$("profileDisplayName").textContent=$("displayName").value||"مرحباً بك";currentAvatarUrl=profile?.avatar_url||meta.avatar_url||meta.picture||fallback;$("avatar").src=currentAvatarUrl}
@@ -202,18 +203,26 @@ async function loadMyAds(loadMore=false){
  if(!currentUser||!box)return;
  if(!loadMore){myAdsOffset=0;myAdsLoaded=0;box.innerHTML='<div class="empty-ads">جارٍ تحميل إعلاناتك...</div>';more.classList.add("hidden")}
  more.disabled=true;more.textContent="جارٍ التحميل...";
- const {data:ads,error}=await db.from("listings").select("id,title,price,city,image_urls,status,sales_count,created_at").eq("seller_id",currentUser.id).order("created_at",{ascending:false}).range(myAdsOffset,myAdsOffset+MY_ADS_PAGE_SIZE-1);
- if(error){if(!myAdsLoaded)box.innerHTML='<div class="empty-ads">تعذر تحميل إعلاناتك: '+String(error.message).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+'</div>';more.classList.add("hidden");return;}
- if(!ads||!ads.length){if(!myAdsLoaded)box.innerHTML='<div class="empty-ads">لم تنشر أي إعلان بعد. عندما تضيف إعلاناً سيظهر هنا.</div>';more.classList.add("hidden");count.textContent="("+myAdsLoaded+")";return;}
- const html=ads.map(ad=>{
-  const photo=Array.isArray(ad.image_urls)&&ad.image_urls.length?ad.image_urls[0]:"https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=300";
-  const hidden=ad.status==="hidden";
-  const status=hidden?"غير متوفر":"متاح للشراء";
-  return '<article class="ad-card"><img class="ad-photo" src="'+String(photo).replace(/"/g,"&quot;")+'" alt="" loading="lazy" decoding="async"><div class="ad-info"><div class="ad-title">'+String(ad.title||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+'</div><div class="ad-meta">'+Number(ad.price||0).toLocaleString("ar-MA")+' درهم · '+String(ad.city||"")+' · المبيعات: '+Number(ad.sales_count||0)+'</div><span class="ad-status '+(hidden?"hidden-status":"")+'">'+status+'</span><br><a class="ad-link" href="listing.html?id='+encodeURIComponent(ad.id)+'">فتح الإعلان وتعديله ←</a></div></article>';
- }).join("");
- if(!loadMore)box.innerHTML=html;else box.insertAdjacentHTML("beforeend",html);
- myAdsLoaded+=ads.length;myAdsOffset+=ads.length;count.textContent="("+myAdsLoaded+"+)";
- more.classList.toggle("hidden",ads.length<MY_ADS_PAGE_SIZE);more.disabled=false;more.textContent="عرض المزيد من الإعلانات";
+ try{
+  const {data:ads,error}=await withAccountTimeout(db.from("listings").select("id,title,price,city,image_urls,status,sales_count,created_at").eq("seller_id",currentUser.id).order("created_at",{ascending:false}).range(myAdsOffset,myAdsOffset+MY_ADS_PAGE_SIZE-1));
+  if(error)throw error;
+  if(!ads||!ads.length){if(!myAdsLoaded)box.innerHTML='<div class="empty-ads">لم تنشر أي إعلان بعد. عندما تضيف إعلاناً سيظهر هنا.</div>';more.classList.add("hidden");count.textContent="("+myAdsLoaded+")";return;}
+  const html=ads.map(ad=>{
+   const photo=Array.isArray(ad.image_urls)&&ad.image_urls.length?ad.image_urls[0]:"https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=300";
+   const hidden=ad.status==="hidden";
+   const status=hidden?"غير متوفر":"متاح للشراء";
+   return '<article class="ad-card"><img class="ad-photo" src="'+String(photo).replace(/"/g,"&quot;")+'" alt="" loading="lazy" decoding="async"><div class="ad-info"><div class="ad-title">'+String(ad.title||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+'</div><div class="ad-meta">'+Number(ad.price||0).toLocaleString("ar-MA")+' درهم · '+String(ad.city||"")+' · المبيعات: '+Number(ad.sales_count||0)+'</div><span class="ad-status '+(hidden?"hidden-status":"")+'">'+status+'</span><br><a class="ad-link" href="listing.html?id='+encodeURIComponent(ad.id)+'">فتح الإعلان وتعديله ←</a></div></article>';
+  }).join("");
+  if(!loadMore)box.innerHTML=html;else box.insertAdjacentHTML("beforeend",html);
+  myAdsLoaded+=ads.length;myAdsOffset+=ads.length;count.textContent="("+myAdsLoaded+"+)";
+  more.classList.toggle("hidden",ads.length<MY_ADS_PAGE_SIZE);
+ }catch(err){
+  console.warn("Account ads:",err);
+  if(!myAdsLoaded)box.innerHTML='<div class="empty-ads">تعذر تحميل إعلاناتك. تحقق من الاتصال ثم أعد المحاولة.</div>';
+  else showToast("تعذر تحميل المزيد من الإعلانات. حاول مرة أخرى.");
+ }finally{
+  more.disabled=false;more.textContent="عرض المزيد من الإعلانات";
+ }
 }
 $("loadMoreAds").onclick=()=>loadMyAds(true).catch(err=>console.warn("Load more ads:",err));
 $("signOut").onclick=async()=>{const {error}=await db.auth.signOut();if(error){alert("تعذر تسجيل الخروج: "+error.message);return}location.href="./"};
