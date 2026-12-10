@@ -158,7 +158,19 @@ body.souki-dark .souki-order-dialog{background:#19271e;color:#edf4ef;border-colo
 <header><div class="wrap nav"><a class="brand" href="./">سوقي · SOUKI</a><a class="back" href="./#latest" onclick="if(document.referrer){try{if(new URL(document.referrer).origin===location.origin){event.preventDefault();history.back()}}catch(e){}}">← العودة إلى الإعلانات</a></div></header>
 <main class="wrap"><div id="content" class="state">جارٍ تحميل الإعلان...</div></main>
 <div class="image-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="عرض الصورة بالحجم الكامل"><img id="viewerImage" alt="صورة الإعلان بالحجم الكامل"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+if(!window.supabase?.createClient){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>')}
+</script>
+<script>
+if(!window.supabase?.createClient){
+ const message="تعذر تشغيل الاتصال بسوقي. تحقق من الإنترنت أو أوقف VPN مؤقتاً ثم أعد تحميل الصفحة.";
+ const target=document.getElementById("content");
+ if(target)target.textContent=message;
+ 
+ throw new Error("Supabase client library failed to load");
+}
+</script>
 <script>
 const SUPABASE_URL="https://fvaffhfopoxgrofyilqx.supabase.co";
 const SUPABASE_KEY="sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX";
