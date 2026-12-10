@@ -153,7 +153,7 @@ body.souki-dark .souki-order-dialog{background:#19271e;color:#edf4ef;border-colo
 }
 </style>
 <script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
-<link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script></head>
+<link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script><style id="souki-login-gate-css">.souki-login-gate{position:fixed;inset:0;z-index:99999;background:rgba(7,22,14,.72);display:none;align-items:center;justify-content:center;padding:22px}.souki-login-gate.open{display:flex}.souki-login-card{width:min(390px,100%);background:#fff;color:#183326;border-radius:22px;padding:28px 22px;text-align:center;box-shadow:0 18px 60px #0005}.souki-login-card .mark{width:62px;height:62px;margin:0 auto 14px;border-radius:18px;background:#e8f5ed;color:#087443;display:grid;place-items:center;font-size:30px}.souki-login-card h2{margin:0 0 10px;font-size:22px}.souki-login-card p{margin:0 0 22px;color:#66756b;line-height:1.8}.souki-login-card button{width:100%;border:0;border-radius:12px;padding:14px;background:#087443;color:#fff;font:inherit;font-weight:800}.souki-login-card .later{margin-top:10px;background:#eef3ef;color:#355443}</style></head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="./">سوقي · SOUKI</a><a class="back" href="./#latest" onclick="if(document.referrer){try{if(new URL(document.referrer).origin===location.origin){event.preventDefault();history.back()}}catch(e){}}">← العودة إلى الإعلانات</a></div></header>
 <main class="wrap"><div id="content" class="state">جارٍ تحميل الإعلان...</div></main>
@@ -205,6 +205,12 @@ function getListingVisitorId(){
 }
 const followLabel=following=>following?(pageLang==="fr"?"✓ Suivi":pageLang==="en"?"✓ Following":"✓ تتابعه"):(pageLang==="fr"?"Suivre":pageLang==="en"?"Follow":"+ متابعة");
 const followerLabel=count=>{const n=Number(count||0);return pageLang==="fr"?n+" "+(n===1?"abonné":"abonnés"):pageLang==="en"?n+" "+(n===1?"follower":"followers"):n.toLocaleString("ar-MA")+" متابع";};
+function showSoukiLoginGate(){document.getElementById("soukiLoginGate")?.classList.add("open")}
+function hideSoukiLoginGate(){document.getElementById("soukiLoginGate")?.classList.remove("open")}
+async function startSoukiLogin(){try{if(window.soukiNativeGoogleLogin){await window.soukiNativeGoogleLogin(db);return}const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});if(error)alert("تعذر تسجيل الدخول: "+error.message)}catch(error){alert("تعذر تسجيل الدخول: "+(error.message||error))}}
+document.getElementById("soukiLoginContinue")?.addEventListener("click",startSoukiLogin);
+document.getElementById("soukiLoginLater")?.addEventListener("click",hideSoukiLoginGate);
+document.getElementById("soukiLoginGate")?.addEventListener("click",event=>{if(event.target.id==="soukiLoginGate")hideSoukiLoginGate()});
 async function load(){
  try{
  if(!id){root.textContent="رابط الإعلان غير صحيح.";return;}
@@ -417,9 +423,12 @@ async function load(){
  const availabilityBtn=document.getElementById("availabilityToggle");
  if(availabilityBtn)availabilityBtn.addEventListener("click",async()=>{const nextStatus=data.status==="hidden"?"active":"hidden";if(!confirm(nextStatus==="hidden"?"هل تريد جعل هذا المنتج غير متوفر وإخفاءه من الإعلانات؟":"هل تريد إعادة إتاحة المنتج للناس؟"))return;availabilityBtn.disabled=true;const {error:statusError}=await db.from("listings").update({status:nextStatus}).eq("id",data.id).eq("seller_id",user.id);if(statusError){alert("تعذر تحديث حالة المنتج: "+statusError.message);availabilityBtn.disabled=false;return;}alert(nextStatus==="hidden"?"أصبح المنتج غير متوفر ولن يظهر في الإعلانات.":"تمت إعادة إتاحة المنتج.");await load();});
 
- const whatsappContact=document.getElementById("whatsappContact");
+ const chatContact=document.getElementById("chatContact");
+  if(chatContact)chatContact.addEventListener("click",event=>{if(!user){event.preventDefault();showSoukiLoginGate();}});
+  const whatsappContact=document.getElementById("whatsappContact");
  if(whatsappContact)whatsappContact.addEventListener("click",async event=>{
-  if(!user||user.id===data.seller_id||data.status!=="active")return;
+  if(!user){event.preventDefault();showSoukiLoginGate();return;}
+  if(user.id===data.seller_id||data.status!=="active"){event.preventDefault();return;}
   event.preventDefault();
   whatsappContact.style.pointerEvents="none";
   const pending=(saleRows||[]).some(s=>s.buyer_id===user.id&&s.status==="pending");
@@ -432,7 +441,7 @@ async function load(){
   window.location.href="https://wa.me/"+encodeURIComponent(data.whatsapp)+"?text="+encodeURIComponent(message);
  });
  const requestSaleBtn=document.getElementById("requestSale");
- if(requestSaleBtn)requestSaleBtn.addEventListener("click",async()=>{if(!user){alert("يرجى تسجيل الدخول أولاً لطلب الشراء.");return;}requestSaleBtn.disabled=true;const {error:requestError}=await db.from("listing_sales").insert({listing_id:data.id,buyer_id:user.id,seller_id:data.seller_id});if(requestError){alert(requestError.code==="23505"?"لديك طلب شراء قيد الانتظار بالفعل.":"تعذر إرسال الطلب: "+requestError.message);requestSaleBtn.disabled=false;return;}alert("تم إرسال طلب الشراء إلى البائع.");await load();});
+ if(requestSaleBtn)requestSaleBtn.addEventListener("click",async()=>{if(!user){showSoukiLoginGate();return;}requestSaleBtn.disabled=true;const {error:requestError}=await db.from("listing_sales").insert({listing_id:data.id,buyer_id:user.id,seller_id:data.seller_id});if(requestError){alert(requestError.code==="23505"?"لديك طلب شراء قيد الانتظار بالفعل.":"تعذر إرسال الطلب: "+requestError.message);requestSaleBtn.disabled=false;return;}alert("تم إرسال طلب الشراء إلى البائع.");await load();});
  root.querySelectorAll("[data-sale-confirm],[data-sale-reject]").forEach(button=>button.addEventListener("click",async()=>{const saleId=button.dataset.saleConfirm||button.dataset.saleReject;const next=button.dataset.saleConfirm?"confirmed":"rejected";if(!confirm(next==="confirmed"?"هل تؤكد إتمام عملية البيع؟":"هل تريد رفض طلب الشراء؟"))return;button.disabled=true;const {error:saleError}=await db.from("listing_sales").update({status:next}).eq("id",saleId).eq("seller_id",user.id);if(saleError){alert("تعذر تحديث الطلب: "+saleError.message);button.disabled=false;return;}alert(next==="confirmed"?"تم تأكيد البيع واحتساب عملية بيع جديدة.":"تم رفض الطلب.");await load();}));
 
  const editBtn=document.getElementById("editAd");
@@ -485,5 +494,5 @@ load();
 </script>
 <script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script><script src="language.js?v=9"></script>
   <script src="pull-to-refresh.js?v=1"></script>
-</body>
+<div class="souki-login-gate" id="soukiLoginGate" role="dialog" aria-modal="true" aria-labelledby="soukiLoginTitle"><div class="souki-login-card"><div class="mark">🔐</div><h2 id="soukiLoginTitle">سجّل الدخول أولاً</h2><p>للاستفادة من هذه الخدمة والتواصل مع البائع، يرجى تسجيل الدخول إلى سوقي أولاً.</p><button type="button" id="soukiLoginContinue">تسجيل الدخول باستخدام Google</button><button type="button" class="later" id="soukiLoginLater">ليس الآن</button></div></div></body>
 </html>
