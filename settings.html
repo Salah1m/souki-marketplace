@@ -117,13 +117,13 @@ function applyTheme(theme){const dark=theme==="dark";document.body.classList.tog
 $("theme").addEventListener("change",()=>applyTheme($("theme").value));
 $("language").addEventListener("change",()=>{const v=$("language").value;document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr";localStorage.setItem("souki-language",v);updateCurrencyLabels(v)});
 async function init(){
- const {data:{session},error}=await db.auth.getSession();const u=session?.user;
+ const {data:{session},error}=await withTimeout(db.auth.getSession(),10000,"تعذر قراءة جلسة الدخول");const u=session?.user;
  if(error||!u){$("loading").textContent="يرجى تسجيل الدخول أولاً لفتح إعدادات حسابك.";return}
  user=u;
- const {data,error:loadError}=await db.from("user_preferences").select("language,currency,country,city,theme,notifications_enabled").eq("user_id",u.id).maybeSingle();
+ const {data,error:loadError}=await withTimeout(db.from("user_preferences").select("language,currency,country,city,theme,notifications_enabled").eq("user_id",u.id).maybeSingle(),10000,"تعذر تحميل تفضيلات الحساب");
  if(loadError){$("loading").textContent="تعذر تحميل الإعدادات: "+loadError.message;return}
  const p=data||{};
- const {data:profile,error:profileError}=await db.from("profiles").select("bio").eq("id",u.id).maybeSingle();if(profileError)console.warn("Profile bio load:",profileError);$("profileBio").value=profile?.bio||"";$("bioCount").textContent=$("profileBio").value.length+" / 240";
+ const {data:profile,error:profileError}=await withTimeout(db.from("profiles").select("bio").eq("id",u.id).maybeSingle(),10000,"تعذر تحميل الملف الشخصي");if(profileError)console.warn("Profile bio load:",profileError);$("profileBio").value=profile?.bio||"";$("bioCount").textContent=$("profileBio").value.length+" / 240";
  $("language").value=localStorage.getItem("souki-language")||p.language||"ar";$("currency").value=localStorage.getItem("souki-currency")||p.currency||"MAD";updateCurrencyLabels($("language").value);$("country").value=p.country||"MA";$("city").value=p.city||"";$("theme").value=localStorage.getItem("souki-theme")||p.theme||"light";$("notifications").checked=p.notifications_enabled!==false;
  $("loading").hidden=true;$("settings").hidden=false;applyTheme($("theme").value);showPushState();document.documentElement.lang=$("language").value;document.documentElement.dir=$("language").value==="ar"?"rtl":"ltr";localStorage.setItem("souki-language",$("language").value);localStorage.setItem("souki-currency",$("currency").value);
 }
