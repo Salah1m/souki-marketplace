@@ -21,7 +21,6 @@ select,input:not([type=checkbox]){width:100%;min-width:0;padding:10px 11px;borde
 <h1>⚙️ الإعدادات</h1><p class="intro">خصص تجربة SOUKI بالطريقة التي تناسبك. هذه الاختيارات محفوظة في حسابك وحدك ولا تغيّر إعدادات المستخدمين الآخرين.</p>
 <div id="loading" class="group">جارٍ تحميل إعدادات حسابك...</div>
 <div id="settings" hidden>
-<section class="group"><h2>👤 السيرة الذاتية للملف الشخصي</h2><div><label for="profileBio">نبذة قصيرة عنك أو عن متجرك</label><small style="display:block;color:var(--muted);margin:4px 0 9px">ستظهر هذه النبذة للزوار في ملفك الشخصي. الحد الأقصى 240 حرفاً.</small><textarea id="profileBio" maxlength="240" rows="3" placeholder="اكتب نبذة قصيرة عنك أو عن متجرك..." style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;resize:vertical;background:var(--card);color:var(--ink)"></textarea><div id="bioCount" class="status">0 / 240</div></div></section>
 <section class="group"><h2>🌐 تفضيلات العرض</h2>
 <div class="field"><div><label for="language">اللغة</label><small>لغة واجهة الموقع التي تفضلها</small></div><select id="language"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select></div>
 <div class="field"><div><label for="currency">العملة المفضلة</label><small>اختيار العملة التي تفضلها</small></div><select id="currency"><option value="MAD">MAD - الدرهم المغربي</option><option value="EUR">EUR - اليورو</option><option value="USD">USD - الدولار الأمريكي</option></select></div>
@@ -124,18 +123,16 @@ async function init(){
  const {data,error:loadError}=await withTimeout(db.from("user_preferences").select("language,currency,country,city,theme,notifications_enabled").eq("user_id",u.id).maybeSingle(),10000,"تعذر تحميل تفضيلات الحساب");
  if(loadError){$("loading").textContent="تعذر تحميل الإعدادات: "+loadError.message;return}
  const p=data||{};
- const {data:profile,error:profileError}=await withTimeout(db.from("profiles").select("bio").eq("id",u.id).maybeSingle(),10000,"تعذر تحميل الملف الشخصي");if(profileError)console.warn("Profile bio load:",profileError);$("profileBio").value=profile?.bio||"";$("bioCount").textContent=$("profileBio").value.length+" / 240";
  $("language").value=localStorage.getItem("souki-language")||p.language||"ar";$("currency").value=localStorage.getItem("souki-currency")||p.currency||"MAD";updateCurrencyLabels($("language").value);$("country").value=p.country||"MA";$("city").value=p.city||"";$("theme").value=localStorage.getItem("souki-theme")||p.theme||"light";$("notifications").checked=p.notifications_enabled!==false;
  $("loading").hidden=true;$("settings").hidden=false;applyTheme($("theme").value);showPushState();document.documentElement.lang=$("language").value;document.documentElement.dir=$("language").value==="ar"?"rtl":"ltr";localStorage.setItem("souki-language",$("language").value);localStorage.setItem("souki-currency",$("currency").value);
 }
-$("profileBio").addEventListener("input",()=>{$("bioCount").textContent=$("profileBio").value.length+" / 240"});
 $("save").onclick=async()=>{
  if(!user)return;
  const btn=$("save");btn.disabled=true;btn.textContent="جارٍ الحفظ...";
  const values={user_id:user.id,language:$("language").value,currency:$("currency").value,country:$("country").value,city:$("city").value.trim(),theme:$("theme").value,notifications_enabled:$("notifications").checked,updated_at:new Date().toISOString()};
  const {error}=await db.from("user_preferences").upsert(values,{onConflict:"user_id"});
  if(error){$("status").textContent="تعذر حفظ الإعدادات: "+error.message}
- else{let {data:bioRows,error:bioError}=await db.from("profiles").update({bio:$("profileBio").value.trim(),updated_at:new Date().toISOString()}).eq("id",user.id).select("id");if(!bioError&&!bioRows?.length){const meta=user.user_metadata||{};const {error:insertBioError}=await db.from("profiles").insert({id:user.id,display_name:meta.full_name||meta.name||"مستخدم سوقي",avatar_url:meta.avatar_url||meta.picture||null,bio:$("profileBio").value.trim()});bioError=insertBioError}if(bioError){$("status").textContent="تم حفظ إعدادات العرض، لكن تعذر حفظ السيرة الذاتية: "+bioError.message}else{$("status").textContent="✅ تم حفظ إعداداتك وسيرتك الذاتية بنجاح."}applyTheme(values.theme);localStorage.setItem("souki-language",values.language);localStorage.setItem("souki-currency",values.currency)}
+ else{$("status").textContent="✅ تم حفظ إعدادات العرض بنجاح.";applyTheme(values.theme);localStorage.setItem("souki-language",values.language);localStorage.setItem("souki-currency",values.currency)}
  btn.disabled=false;btn.textContent="حفظ إعداداتي";
 };
 init().catch(e=>{$("loading").textContent="حدث خطأ أثناء تحميل الصفحة. أعد المحاولة."});
