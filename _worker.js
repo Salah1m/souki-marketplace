@@ -1,15 +1,22 @@
 /**
  * Cloudflare Pages advanced-mode worker.
  * Supports clean seller URLs: /username -> /seller.html?username=username
- * Existing static files and routes are served unchanged.
+ * All static assets are fetched through a neutral internal hostname to avoid
+ * preview-host redirects during the ASSETS binding lookup.
  */
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Non-navigation requests and methods must pass through unchanged.
+    // Build an internal asset request that keeps the original path and query
+    // but does not reuse the public preview hostname.
+    const fetchAsset = (targetUrl) =>
+      env.ASSETS.fetch(new Request(targetUrl.toString(), request));
+
+    // Non-navigation requests and methods pass through unchanged.
     if (request.method !== "GET" && request.method !== "HEAD") {
-      return env.ASSETS.fetch(request);
+      const assetUrl = new URL(url.pathname + url.search, "https://assets.local");
+      return fetchAsset(assetUrl);
     }
 
     // Resolve a single clean username BEFORE checking static assets.
@@ -19,14 +26,12 @@ export default {
     try {
       segments = url.pathname.split("/").filter(Boolean).map(decodeURIComponent);
     } catch {
-      return env.ASSETS.fetch(request);
+      const assetUrl = new URL(url.pathname + url.search, "https://assets.local");
+      return fetchAsset(assetUrl);
     }
 
     if (segments.length === 1 && /^[a-z0-9_]{3,24}$/i.test(segments[0])) {
       const username = segments[0].toLowerCase();
-      // Fetch the static seller page through a neutral internal hostname.
-      // Using the public preview hostname here can trigger preview-host redirects
-      // during the internal asset lookup and cause ERR_TOO_MANY_REDIRECTS.
       const sellerUrl = new URL("https://assets.local/seller.html");
       sellerUrl.searchParams.set("username", username);
 
@@ -35,10 +40,12 @@ export default {
         if (key !== "username") sellerUrl.searchParams.append(key, value);
       }
 
-      return env.ASSETS.fetch(new Request(sellerUrl.toString(), request));
+      return fetchAsset(sellerUrl);
     }
 
-    // All other paths retain their existing static-site behavior.
-    return env.ASSETS.fetch(request);
+    // All other paths (including listing.html, images, scripts and styles)
+    // retain their original path/query without using the public preview host.
+    const assetUrl = new URL(url.pathname + url.search, "https://assets.local");
+    return fetchAsset(assetUrl);
   },
 };
