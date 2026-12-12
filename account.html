@@ -134,6 +134,23 @@ main{max-width:660px;margin:16px auto 34px}
  .account-actions{gap:8px}
  .action-link{min-height:68px;padding:10px 11px}
 }
+
+/* Profile bio editor */
+.bio-panel{margin:0 0 22px;padding:17px;border:1px solid var(--line);border-radius:18px;background:var(--surface, #fff);display:grid;gap:12px}
+.bio-heading{display:flex;align-items:center;gap:10px}
+.bio-icon{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:13px;background:var(--soft,#edf7f0);font-size:21px}
+.bio-heading>div{display:grid;gap:3px;min-width:0}
+.bio-heading strong{font-size:15px;font-weight:900;color:var(--ink)}
+.bio-heading small{font-size:11px;line-height:1.5;color:var(--muted)}
+#profileBio{display:block;width:100%;min-height:94px;resize:vertical;border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--input-bg,var(--bg,#f7faf7));color:var(--ink);font:inherit;line-height:1.7;outline:none}
+#profileBio:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(8,116,67,.10)}
+.bio-footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#bioCount{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bio-save{min-height:42px;padding:9px 16px;background:var(--green);color:#fff;border-radius:11px;font-size:13px}
+.bio-save:disabled{opacity:.6;cursor:wait}
+.bio-status{min-height:0;font-size:12px;line-height:1.6;color:var(--green)}
+.bio-status:empty{display:none}
+@media(max-width:560px){.bio-panel{padding:14px;border-radius:16px;margin-bottom:18px}.bio-save{min-height:40px}}
 </style><script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
 <link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script></head>
 <body>
@@ -165,7 +182,12 @@ main{max-width:660px;margin:16px auto 34px}
 <div class="section-kicker actions-heading">خدمات حسابك</div>
 <nav class="account-actions" aria-label="خدمات الحساب">
 <a class="action-link" href="settings.html"><span class="action-icon">⚙️</span><span><strong>إعدادات حسابي</strong><small>اللغة والخصوصية والإشعارات</small></span><span class="action-arrow">‹</span></a>
-<a class="action-link" href="following.html"><span class="action-icon">👥</span><span><strong>البائعون الذين أتابعهم</strong><small>إدارة قائمة المتابعة</small></span><span class="action-arrow">‹</span></a>
+<section class="bio-panel" aria-labelledby="bioHeading">
+  <div class="bio-heading"><span class="bio-icon">✍️</span><div><strong id="bioHeading">السيرة الذاتية</strong><small>نبذة قصيرة تظهر للزوار في ملفك الشخصي</small></div></div>
+  <textarea id="profileBio" maxlength="240" rows="3" placeholder="اكتب نبذة قصيرة عنك أو عن متجرك..."></textarea>
+  <div class="bio-footer"><span id="bioCount">0 / 240</span><button type="button" id="saveBio" class="bio-save">حفظ السيرة الذاتية</button></div>
+  <div id="bioStatus" class="bio-status" role="status" aria-live="polite"></div>
+</section>
 <a class="action-link" href="messages.html"><span class="action-icon">💬</span><span><strong>الرسائل</strong><small>تواصل مع المشترين والبائعين</small></span><span class="action-arrow">‹</span></a>
 <a class="action-link admin-entry hidden" id="adminEntry" href="admin.html"><span class="action-icon">🛡️</span><span><strong>لوحة إدارة SOUKI</strong><small>إدارة المنصة ومراقبتها</small></span><span class="action-arrow">‹</span></a>
 </nav>
@@ -184,13 +206,31 @@ function withAccountTimeout(promise,ms=12000){return Promise.race([promise,new P
 async function init(){const {data:{session},error}=await withAccountTimeout(db.auth.getSession(),10000);const user=session?.user;if(error||!user){$("notice").classList.remove("hidden");return}currentUser=user;const meta=user.user_metadata||{};$("account").classList.remove("hidden");$("myAdsSection").classList.remove("hidden");$("email").textContent=user.email||"";$("displayName").value=meta.full_name||meta.name||"";$("profileDisplayName").textContent=$("displayName").value||"مرحباً بك";$("displayName").addEventListener("input",()=>{$("profileDisplayName").textContent=$("displayName").value.trim()||"مرحباً بك"});currentAvatarUrl=meta.avatar_url||meta.picture||fallback;$("avatar").src=currentAvatarUrl;
 const [adminResult,profileResult,followersResult]=await Promise.all([
  withAccountTimeout(db.from("admins").select("user_id").eq("user_id",user.id).maybeSingle()).catch(error=>({data:null,error})),
- withAccountTimeout(db.from("profiles").select("display_name,avatar_url").eq("id",user.id).maybeSingle()).catch(error=>({data:null,error})),
+ withAccountTimeout(db.from("profiles").select("display_name,avatar_url,bio").eq("id",user.id).maybeSingle()).catch(error=>({data:null,error})),
  withAccountTimeout(db.rpc("get_seller_follower_count_v2",{p_seller_id:user.id})).catch(error=>({data:null,error}))
 ]);
 if(adminResult.data)$("adminEntry").classList.remove("hidden");
-if(profileResult.error){console.warn("Account profile:",profileResult.error)}else{const profile=profileResult.data;$("displayName").value=profile?.display_name||meta.full_name||meta.name||"";$("profileDisplayName").textContent=$("displayName").value||"مرحباً بك";currentAvatarUrl=profile?.avatar_url||meta.avatar_url||meta.picture||fallback;$("avatar").src=currentAvatarUrl}
+if(profileResult.error){console.warn("Account profile:",profileResult.error)}else{const profile=profileResult.data;$("displayName").value=profile?.display_name||meta.full_name||meta.name||"";$("profileDisplayName").textContent=$("displayName").value||"مرحباً بك";currentAvatarUrl=profile?.avatar_url||meta.avatar_url||meta.picture||fallback;$("avatar").src=currentAvatarUrl;$("profileBio").value=profile?.bio||"";$("bioCount").textContent=$("profileBio").value.length+" / 240"}
 if(followersResult.error){console.warn("Account followers count:",followersResult.error);$("myFollowersCount").textContent="—"}else{$("myFollowersCount").textContent=Number(followersResult.data||0).toLocaleString("ar-MA")}
-loadMyAds().catch(err=>{console.warn("Account ads:",err);$("myAdsList").innerHTML='<div class="empty-ads">تعذر تحميل إعلاناتك. أعد المحاولة.</div>'})}
+loadMyAds().catch(err=>{console.warn("Account ads:",err);$("myAdsList").innerHTML='<div class="empty-ads">تعذر تحميل إعلاناتك. أعد المحاولة.</div>'})
+$("profileBio").addEventListener("input",()=> $("bioCount").textContent=$("profileBio").value.length+" / 240");
+$("saveBio").onclick=async()=>{
+ if(!currentUser)return;
+ const btn=$("saveBio"),status=$("bioStatus"),bio=$("profileBio").value.trim();
+ btn.disabled=true;btn.textContent="جارٍ الحفظ...";status.textContent="";
+ try{
+  const {data:rows,error}=await withAccountTimeout(db.from("profiles").update({bio,updated_at:new Date().toISOString()}).eq("id",currentUser.id).select("id"));
+  if(error)throw error;
+  if(!rows?.length){
+   const meta=currentUser.user_metadata||{};
+   const displayName=$("profileDisplayName").textContent;
+   const {error:insertError}=await withAccountTimeout(db.from("profiles").insert({id:currentUser.id,display_name:displayName==="مرحباً بك"?(meta.full_name||meta.name||"مستخدم سوقي"):displayName,avatar_url:currentAvatarUrl===fallback?null:currentAvatarUrl,bio}));
+   if(insertError)throw insertError;
+  }
+  status.textContent="تم حفظ السيرة الذاتية بنجاح.";showToast("تم حفظ السيرة الذاتية بنجاح");
+ }catch(err){status.textContent="تعذر حفظ السيرة الذاتية: "+(err?.message||"خطأ غير معروف")}
+ finally{btn.disabled=false;btn.textContent="حفظ السيرة الذاتية"}
+};}
 $("choosePhoto").onclick=()=>$("photo").click();
 $("editNameButton").onclick=()=>{$("profileForm").classList.add("editing");$("displayName").value=$("profileDisplayName").textContent==="مرحباً بك"?"":$("profileDisplayName").textContent;$("displayName").focus()};
 $("cancelNameEdit").onclick=()=>{$("profileForm").classList.remove("editing");$("displayName").value=$("profileDisplayName").textContent==="مرحباً بك"?"":$("profileDisplayName").textContent;$("photo").value="";$("avatar").src=currentAvatarUrl||fallback};
@@ -249,13 +289,17 @@ init().catch(err=>{const box=$("myAdsList");if(box)box.innerHTML="<div class=\"e
  "حفظ":lang==="fr"?"Enregistrer":"Save",
  "حفظ التغييرات":lang==="fr"?"Enregistrer les modifications":"Save changes",
  "إلغاء":lang==="fr"?"Annuler":"Cancel",
+ "السيرة الذاتية":lang==="fr"?"Biographie":"Profile bio",
+ "نبذة قصيرة تظهر للزوار في ملفك الشخصي":lang==="fr"?"Une courte présentation visible sur votre profil":"A short introduction shown on your profile",
+ "حفظ السيرة الذاتية":lang==="fr"?"Enregistrer la bio":"Save profile bio",
+ "جارٍ الحفظ...":lang==="fr"?"Enregistrement…":"Saving…",
+ "تم حفظ السيرة الذاتية بنجاح.":lang==="fr"?"La bio a été enregistrée.":"Profile bio saved successfully.",
+ "تعذر حفظ السيرة الذاتية: ":lang==="fr"?"Impossible d’enregistrer la bio : ":"Could not save profile bio: ",
  "الأشخاص الذين يتابعونك":lang==="fr"?"Personnes qui vous suivent":"People following you",
  "متابعون":lang==="fr"?"Abonnés":"Followers",
  "خدمات حسابك":lang==="fr"?"Services de votre compte":"Account services",
  "إعدادات حسابي":lang==="fr"?"Paramètres du compte":"Account settings",
  "اللغة والخصوصية والإشعارات":lang==="fr"?"Langue, confidentialité et notifications":"Language, privacy and notifications",
- "البائعون الذين أتابعهم":lang==="fr"?"Vendeurs suivis":"Sellers I follow",
- "إدارة قائمة المتابعة":lang==="fr"?"Gérer votre liste d’abonnements":"Manage your following list",
  "الرسائل":lang==="fr"?"Messages":"Messages",
  "تواصل مع المشترين والبائعين":lang==="fr"?"Communiquer avec les acheteurs et les vendeurs":"Chat with buyers and sellers",
  "لوحة إدارة SOUKI":lang==="fr"?"Administration SOUKI":"SOUKI Admin",
@@ -283,7 +327,8 @@ init().catch(err=>{const box=$("myAdsList");if(box)box.innerHTML="<div class=\"e
  const attrs={
  "تغيير الصورة الشخصية":lang==="fr"?"Changer la photo de profil":"Change profile photo",
  "تغيير الاسم":lang==="fr"?"Modifier le nom":"Edit name",
- "اختيار صورة شخصية":lang==="fr"?"Choisir une photo de profil":"Choose profile photo"
+ "اختيار صورة شخصية":lang==="fr"?"Choisir une photo de profil":"Choose profile photo",
+ "اكتب نبذة قصيرة عنك أو عن متجرك...":lang==="fr"?"Écrivez quelques mots sur vous ou votre boutique…":"Write a short bio about you or your store…"
  };
  function translate(root){
   if(root.nodeType===Node.TEXT_NODE){
