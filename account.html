@@ -171,22 +171,36 @@ main{max-width:660px;margin:16px auto 34px}
 </nav>
 <button class="logout" id="signOut" type="button">تسجيل الخروج</button>
 </div></section><section class="card my-ads hidden" id="myAdsSection"><h2>📦 إعلاناتي <span id="myAdsCount"></span></h2><p class="ads-hint">جميع الإعلانات التي نشرتها، بما فيها الإعلانات غير المتوفرة.</p><div id="myAdsList" class="ads-list"><div class="empty-ads">جارٍ تحميل إعلاناتك...</div></div><button id="loadMoreAds" type="button" class="save hidden" style="width:100%;margin-top:14px">عرض المزيد من الإعلانات</button></section></main><div id="successToast" class="toast" role="status" aria-live="polite"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Supabase is loaded asynchronously below so a slow CDN cannot block the account page. -->
 <script>
 (async function(){
   async function ensureSupabaseClient(){
     if(window.supabase && typeof window.supabase.createClient==="function") return;
-    await new Promise((resolve,reject)=>{
-      const fallbackScript=document.createElement("script");
-      fallbackScript.src="https://unpkg.com/@supabase/supabase-js@2";
-      fallbackScript.async=true;
-      fallbackScript.onload=()=>{
-        if(window.supabase && typeof window.supabase.createClient==="function") resolve();
-        else reject(new Error("تعذر تهيئة مكتبة الاتصال بالحساب."));
-      };
-      fallbackScript.onerror=()=>reject(new Error("تعذر تحميل مكتبة الاتصال. تحقق من الإنترنت ثم أعد المحاولة."));
-      document.head.appendChild(fallbackScript);
-    });
+    const sources=[
+      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
+      "https://unpkg.com/@supabase/supabase-js@2"
+    ];
+    let lastError=null;
+    for(const src of sources){
+      try{
+        await new Promise((resolve,reject)=>{
+          const script=document.createElement("script");
+          let settled=false;
+          const finish=(fn,value)=>{if(settled)return;settled=true;clearTimeout(timer);fn(value)};
+          const timer=setTimeout(()=>finish(reject,new Error("انتهت مهلة تحميل مكتبة الحساب.")),7000);
+          script.src=src;
+          script.async=true;
+          script.onload=()=>{
+            if(window.supabase && typeof window.supabase.createClient==="function") finish(resolve);
+            else finish(reject,new Error("لم يتم تهيئة مكتبة الحساب."));
+          };
+          script.onerror=()=>finish(reject,new Error("تعذر تحميل مكتبة الحساب من هذا المصدر."));
+          document.head.appendChild(script);
+        });
+        return;
+      }catch(error){lastError=error;}
+    }
+    throw new Error("تعذر تحميل مكتبة الحساب. تحقق من الاتصال بالإنترنت ثم أعد فتح الصفحة. "+(lastError?.message||""));
   }
   await ensureSupabaseClient();
 const SUPABASE_URL="https://fvaffhfopoxgrofyilqx.supabase.co";
