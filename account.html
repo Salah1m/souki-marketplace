@@ -130,6 +130,7 @@ main{max-width:660px;margin:16px auto 34px}
  .profile-hero .avatar,.profile-hero .avatar-wrap{width:78px;height:78px;flex-basis:78px}
  .profile-hero .identity{gap:12px}
  .profile-display-name{font-size:17px}
+ .followers-summary{padding:12px}
  .account-actions{gap:8px}
  .action-link{min-height:68px;padding:10px 11px}
 }
@@ -156,12 +157,11 @@ main{max-width:660px;margin:16px auto 34px}
     </div>
   </div>
 </section>
-<section class="bio-panel" aria-labelledby="bioHeading">
-  <div class="bio-heading"><span class="bio-icon">✍️</span><div><strong id="bioHeading">السيرة الذاتية</strong><small>نبذة قصيرة تظهر للزوار في ملفك الشخصي</small></div></div>
-  <textarea id="profileBio" maxlength="240" rows="3" placeholder="اكتب نبذة قصيرة عنك أو عن متجرك..."></textarea>
-  <div class="bio-footer"><span id="bioCount">0 / 240</span><button type="button" id="saveBio" class="bio-save">حفظ السيرة الذاتية</button></div>
-  <div id="bioStatus" class="bio-status" role="status" aria-live="polite"></div>
-</section>
+<div class="followers-summary" aria-live="polite">
+  <span class="followers-icon">👥</span>
+  <div class="followers-copy"><strong id="myFollowersCount">—</strong><span>الأشخاص الذين يتابعونك</span></div>
+  <span class="followers-label">متابعون</span>
+</div>
 <div class="section-kicker actions-heading">خدمات حسابك</div>
 <nav class="account-actions" aria-label="خدمات الحساب">
 <a class="action-link" href="settings.html"><span class="action-icon">⚙️</span><span><strong>إعدادات حسابي</strong><small>اللغة والخصوصية والإشعارات</small></span><span class="action-arrow">‹</span></a>
@@ -171,38 +171,8 @@ main{max-width:660px;margin:16px auto 34px}
 </nav>
 <button class="logout" id="signOut" type="button">تسجيل الخروج</button>
 </div></section><section class="card my-ads hidden" id="myAdsSection"><h2>📦 إعلاناتي <span id="myAdsCount"></span></h2><p class="ads-hint">جميع الإعلانات التي نشرتها، بما فيها الإعلانات غير المتوفرة.</p><div id="myAdsList" class="ads-list"><div class="empty-ads">جارٍ تحميل إعلاناتك...</div></div><button id="loadMoreAds" type="button" class="save hidden" style="width:100%;margin-top:14px">عرض المزيد من الإعلانات</button></section></main><div id="successToast" class="toast" role="status" aria-live="polite"></div>
-<!-- Supabase is loaded asynchronously below so a slow CDN cannot block the account page. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-(async function(){
-  async function ensureSupabaseClient(){
-    if(window.supabase && typeof window.supabase.createClient==="function") return;
-    const sources=[
-      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
-      "https://unpkg.com/@supabase/supabase-js@2"
-    ];
-    let lastError=null;
-    for(const src of sources){
-      try{
-        await new Promise((resolve,reject)=>{
-          const script=document.createElement("script");
-          let settled=false;
-          const finish=(fn,value)=>{if(settled)return;settled=true;clearTimeout(timer);fn(value)};
-          const timer=setTimeout(()=>finish(reject,new Error("انتهت مهلة تحميل مكتبة الحساب.")),7000);
-          script.src=src;
-          script.async=true;
-          script.onload=()=>{
-            if(window.supabase && typeof window.supabase.createClient==="function") finish(resolve);
-            else finish(reject,new Error("لم يتم تهيئة مكتبة الحساب."));
-          };
-          script.onerror=()=>finish(reject,new Error("تعذر تحميل مكتبة الحساب من هذا المصدر."));
-          document.head.appendChild(script);
-        });
-        return;
-      }catch(error){lastError=error;}
-    }
-    throw new Error("تعذر تحميل مكتبة الحساب. تحقق من الاتصال بالإنترنت ثم أعد فتح الصفحة. "+(lastError?.message||""));
-  }
-  await ensureSupabaseClient();
 const SUPABASE_URL="https://fvaffhfopoxgrofyilqx.supabase.co";
 const SUPABASE_KEY="sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX";
 const SOUKI_AUTH_OPTIONS = window.Capacitor?.isNativePlatform?.() ? { auth: { lock: async (_name, _acquireTimeout, fn) => await fn() } } : {};
@@ -212,31 +182,15 @@ let currentUser=null,toastTimer=null,currentAvatarUrl=null,myAdsOffset=0,myAdsLo
 function showToast(message){const el=$("successToast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3200)}
 function withAccountTimeout(promise,ms=12000){return Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error("انتهت مهلة الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة.")),ms))])}
 async function init(){const {data:{session},error}=await withAccountTimeout(db.auth.getSession(),10000);const user=session?.user;if(error||!user){$("notice").classList.remove("hidden");return}currentUser=user;const meta=user.user_metadata||{};$("account").classList.remove("hidden");$("myAdsSection").classList.remove("hidden");$("email").textContent=user.email||"";$("displayName").value=meta.full_name||meta.name||"";$("profileDisplayName").textContent=$("displayName").value||"مرحباً بك";$("displayName").addEventListener("input",()=>{$("profileDisplayName").textContent=$("displayName").value.trim()||"مرحباً بك"});currentAvatarUrl=meta.avatar_url||meta.picture||fallback;$("avatar").src=currentAvatarUrl;
-const [adminResult,profileResult]=await Promise.all([
+const [adminResult,profileResult,followersResult]=await Promise.all([
  withAccountTimeout(db.from("admins").select("user_id").eq("user_id",user.id).maybeSingle()).catch(error=>({data:null,error})),
- withAccountTimeout(db.from("profiles").select("display_name,avatar_url,bio").eq("id",user.id).maybeSingle()).catch(error=>({data:null,error}))
+ withAccountTimeout(db.from("profiles").select("display_name,avatar_url").eq("id",user.id).maybeSingle()).catch(error=>({data:null,error})),
+ withAccountTimeout(db.rpc("get_seller_follower_count_v2",{p_seller_id:user.id})).catch(error=>({data:null,error}))
 ]);
 if(adminResult.data)$("adminEntry").classList.remove("hidden");
-if(profileResult.error){console.warn("Account profile:",profileResult.error)}else{const profile=profileResult.data;$("displayName").value=profile?.display_name||meta.full_name||meta.name||"";$("profileDisplayName").textContent=$("displayName").value||"مرحباً بك";currentAvatarUrl=profile?.avatar_url||meta.avatar_url||meta.picture||fallback;$("avatar").src=currentAvatarUrl;$("profileBio").value=profile?.bio||"";$("bioCount").textContent=$("profileBio").value.length+" / 240"}
-loadMyAds().catch(err=>{console.warn("Account ads:",err);$("myAdsList").innerHTML='<div class="empty-ads">تعذر تحميل إعلاناتك. أعد المحاولة.</div>'})
-$("profileBio").addEventListener("input",()=>$("bioCount").textContent=$("profileBio").value.length+" / 240");
-$("saveBio").onclick=async()=>{
- if(!currentUser)return;
- const btn=$("saveBio"),status=$("bioStatus"),bio=$("profileBio").value.trim();
- btn.disabled=true;btn.textContent="جارٍ الحفظ...";status.textContent="";
- try{
-  const {data:rows,error}=await withAccountTimeout(db.from("profiles").update({bio,updated_at:new Date().toISOString()}).eq("id",currentUser.id).select("id"));
-  if(error)throw error;
-  if(!rows?.length){
-   const meta=currentUser.user_metadata||{};
-   const displayName=$("profileDisplayName").textContent;
-   const {error:insertError}=await withAccountTimeout(db.from("profiles").insert({id:currentUser.id,display_name:displayName==="مرحباً بك"?(meta.full_name||meta.name||"مستخدم سوقي"):displayName,avatar_url:currentAvatarUrl===fallback?null:currentAvatarUrl,bio}));
-   if(insertError)throw insertError;
-  }
-  status.textContent="تم حفظ السيرة الذاتية بنجاح.";showToast("تم حفظ السيرة الذاتية بنجاح");
- }catch(err){status.textContent="تعذر حفظ السيرة الذاتية: "+(err?.message||"خطأ غير معروف")}
- finally{btn.disabled=false;btn.textContent="حفظ السيرة الذاتية"}
-};
+if(profileResult.error){console.warn("Account profile:",profileResult.error)}else{const profile=profileResult.data;$("displayName").value=profile?.display_name||meta.full_name||meta.name||"";$("profileDisplayName").textContent=$("displayName").value||"مرحباً بك";currentAvatarUrl=profile?.avatar_url||meta.avatar_url||meta.picture||fallback;$("avatar").src=currentAvatarUrl}
+if(followersResult.error){console.warn("Account followers count:",followersResult.error);$("myFollowersCount").textContent="—"}else{$("myFollowersCount").textContent=Number(followersResult.data||0).toLocaleString("ar-MA")}
+loadMyAds().catch(err=>{console.warn("Account ads:",err);$("myAdsList").innerHTML='<div class="empty-ads">تعذر تحميل إعلاناتك. أعد المحاولة.</div>'})}
 $("choosePhoto").onclick=()=>$("photo").click();
 $("editNameButton").onclick=()=>{$("profileForm").classList.add("editing");$("displayName").value=$("profileDisplayName").textContent==="مرحباً بك"?"":$("profileDisplayName").textContent;$("displayName").focus()};
 $("cancelNameEdit").onclick=()=>{$("profileForm").classList.remove("editing");$("displayName").value=$("profileDisplayName").textContent==="مرحباً بك"?"":$("profileDisplayName").textContent;$("photo").value="";$("avatar").src=currentAvatarUrl||fallback};
@@ -273,12 +227,7 @@ async function loadMyAds(loadMore=false){
 }
 $("loadMoreAds").onclick=()=>loadMyAds(true).catch(err=>console.warn("Load more ads:",err));
 $("signOut").onclick=async()=>{const {error}=await db.auth.signOut();if(error){alert("تعذر تسجيل الخروج: "+error.message);return}location.href="./"};
-init().catch(err=>{const notice=$("notice");if(notice){notice.textContent="تعذر تحميل بيانات الحساب: "+(err?.message||"خطأ غير معروف")+". أعد فتح الصفحة بعد التحقق من الاتصال.";notice.classList.remove("hidden")}const box=$("myAdsList");if(box)box.innerHTML="<div class=\"empty-ads\">حدث خطأ أثناء تحميل إعلاناتك. أعد تحميل الصفحة.</div>";console.error("Account initialization failed:",err)});
-})().catch(error=>{
-  const notice=document.getElementById("notice");
-  if(notice){notice.textContent="تعذر تشغيل صفحة الحساب: "+(error?.message||"خطأ غير معروف");notice.classList.remove("hidden");}
-  console.error("Account page startup failed:",error);
-});
+init().catch(err=>{const box=$("myAdsList");if(box)box.innerHTML="<div class=\"empty-ads\">حدث خطأ أثناء تحميل إعلاناتك. أعد تحميل الصفحة.</div>";console.error(err)});
 </script><script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script><script>
 /* Account page localization: isolated from the global language observers. */
 (()=>{
@@ -300,11 +249,8 @@ init().catch(err=>{const notice=$("notice");if(notice){notice.textContent="تع�
  "حفظ":lang==="fr"?"Enregistrer":"Save",
  "حفظ التغييرات":lang==="fr"?"Enregistrer les modifications":"Save changes",
  "إلغاء":lang==="fr"?"Annuler":"Cancel",
- "السيرة الذاتية":lang==="fr"?"Biographie":"Profile bio",
- "نبذة قصيرة تظهر للزوار في ملفك الشخصي":lang==="fr"?"Une courte présentation visible sur votre profil":"A short introduction shown on your profile",
- "حفظ السيرة الذاتية":lang==="fr"?"Enregistrer la bio":"Save profile bio",
- "جارٍ الحفظ...":lang==="fr"?"Enregistrement…":"Saving…",
- "تم حفظ السيرة الذاتية بنجاح.":lang==="fr"?"La bio a été enregistrée.":"Profile bio saved successfully.",
+ "الأشخاص الذين يتابعونك":lang==="fr"?"Personnes qui vous suivent":"People following you",
+ "متابعون":lang==="fr"?"Abonnés":"Followers",
  "خدمات حسابك":lang==="fr"?"Services de votre compte":"Account services",
  "إعدادات حسابي":lang==="fr"?"Paramètres du compte":"Account settings",
  "اللغة والخصوصية والإشعارات":lang==="fr"?"Langue, confidentialité et notifications":"Language, privacy and notifications",
@@ -337,8 +283,7 @@ init().catch(err=>{const notice=$("notice");if(notice){notice.textContent="تع�
  const attrs={
  "تغيير الصورة الشخصية":lang==="fr"?"Changer la photo de profil":"Change profile photo",
  "تغيير الاسم":lang==="fr"?"Modifier le nom":"Edit name",
- "اختيار صورة شخصية":lang==="fr"?"Choisir une photo de profil":"Choose profile photo",
- "اكتب نبذة قصيرة عنك أو عن متجرك...":lang==="fr"?"Écrivez quelques mots sur vous ou votre boutique…":"Write a short bio about you or your store…"
+ "اختيار صورة شخصية":lang==="fr"?"Choisir une photo de profil":"Choose profile photo"
  };
  function translate(root){
   if(root.nodeType===Node.TEXT_NODE){
