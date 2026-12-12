@@ -391,7 +391,7 @@ async function saveProfileUsername(){
 }
 function showUsernameLink(username){
  const link=$("usernameLink"),copy=$("copyUsernameLink");if(!link||!copy)return;
- const url=new URL("seller.html?username="+encodeURIComponent(username),location.href).href;
+ const url=new URL("/"+encodeURIComponent(username),location.origin).href;
  link.href=url;link.textContent=url;link.hidden=false;copy.hidden=false;
 }
 $("profileUsername").addEventListener("input",()=>{$("profileUsername").value=$("profileUsername").value.toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,24)});
