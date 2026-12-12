@@ -985,6 +985,19 @@ if(/Android|iPhone|iPad/i.test(navigator.userAgent)&&!window.matchMedia("(displa
 $("products").addEventListener("click",event=>{const link=event.target.closest("a.ad-image-link");if(!link)return;const card=link.closest("[data-ad-id]");const adId=card?.dataset.adId;if(!adId)return;const item=ads.find(x=>String(x.id)===adId);if(item)rememberAd(item.id,item.cat,item.title);try{sessionStorage.setItem("souki-home-scroll-y",String(window.scrollY));sessionStorage.setItem("souki-home-scroll-pending","1")}catch(e){}},true);
 $("products").addEventListener("click",event=>{const card=event.target.closest("[data-ad-id]");if(!card||event.target.closest("a,button"))return;const item=ads.find(x=>String(x.id)===card.dataset.adId);if(item)rememberAd(item.id,item.cat,item.title)},true);
 
+// Force the affected listing image to open its own details page, bypassing any card-level click handler.
+document.addEventListener("click",event=>{
+ const imageLink=event.target.closest("a.ad-image-link");
+ if(!imageLink)return;
+ const card=imageLink.closest("[data-ad-id],[data-recommend-id]");
+ if(!card)return;
+ const adId=card.dataset.adId||card.dataset.recommendId;
+ if(adId!=="4cc70f5c-3ec2-460b-8446-6f053f31736a")return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ location.assign("/listing.html?id="+encodeURIComponent(adId));
+},true);
+
 init();
 </script><script type="module" src="native-auth.js?v=6"></script><script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script>  <script src="pull-to-refresh.js?v=1"></script>
 <div class="souki-login-gate" id="soukiLoginGate" role="dialog" aria-modal="true" aria-labelledby="soukiLoginTitle"><div class="souki-login-card"><div class="mark">🔐</div><h2 id="soukiLoginTitle">سجّل الدخول أولاً</h2><p>يرجى تسجيل الدخول أولاً للمتابعة واستخدام هذه الميزة.</p><button type="button" id="soukiLoginContinue">تسجيل الدخول باستخدام Google</button><button type="button" class="later" id="soukiLoginLater">ليس الآن</button></div></div></body></html>
