@@ -159,6 +159,7 @@ jobs:
                       if (!"https".equalsIgnoreCase(uri.getScheme())
                               || !( "mysouki.com".equalsIgnoreCase(uri.getHost())
                                   || "www.mysouki.com".equalsIgnoreCase(uri.getHost())
+                                  || "beta.mysouki.com".equalsIgnoreCase(uri.getHost())
                                   || "salah1m.github.io".equalsIgnoreCase(uri.getHost()) )) {
                           return;
                       }
