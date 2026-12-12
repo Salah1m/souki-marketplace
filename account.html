@@ -175,7 +175,8 @@ main{max-width:660px;margin:16px auto 34px}
 <script>
 const SUPABASE_URL="https://fvaffhfopoxgrofyilqx.supabase.co";
 const SUPABASE_KEY="sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);window.soukiAuthClient=db;
+const SOUKI_AUTH_OPTIONS = window.Capacitor?.isNativePlatform?.() ? { auth: { lock: async (_name, _acquireTimeout, fn) => await fn() } } : {};
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,SOUKI_AUTH_OPTIONS),$=id=>document.getElementById(id);window.soukiAuthClient=db;
 const fallback="https://www.gravatar.com/avatar/?d=mp";
 let currentUser=null,toastTimer=null,currentAvatarUrl=null,myAdsOffset=0,myAdsLoaded=0;const MY_ADS_PAGE_SIZE=10;
 function showToast(message){const el=$("successToast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3200)}
