@@ -130,11 +130,16 @@ function sellerAdCard(ad,owner){
  const images=Array.isArray(ad.image_urls)?ad.image_urls.filter(url=>typeof url==="string"&&/^https?:\/\//i.test(url)):[];
  const original=images[0]||"https://www.gravatar.com/avatar/?d=mp";
  const backup=images.find(url=>url!==original)||"";
- return '<article class="product"><a class="product-link" href="listing.html?id='+encodeURIComponent(ad.id)+'"><div class="photo"><img loading="lazy" fetchpriority="auto" decoding="async" src="'+esc(original)+'" data-original-src="'+esc(original)+'" data-fallback-src="'+esc(backup)+'" alt="'+esc(ad.title)+'"></div><div class="body"><div class="title">'+esc(ad.title)+'</div><div class="price">'+sellerPrice(ad)+(ad.is_negotiable?' <small>· '+(isFr?"Prix négociable":isEn?"Negotiable price":"السعر قابل للتفاوض")+'</small>':"")+'</div><div class="meta">📍 '+esc(sellerCity(ad.city))+'</div></div></a>'+(owner?'<button class="listing-share" type="button" data-listing-id="'+esc(ad.id)+'">↗ '+esc(tr.shareAd)+'</button>':'')+'</article>';
+ return '<article class="product"><a class="product-link" href="listing.html?id='+encodeURIComponent(ad.id)+'"><div class="photo"><img loading="lazy" fetchpriority="auto" decoding="async" src="'+esc(listingThumbnailUrl(original))+'" data-original-src="'+esc(original)+'" data-fallback-src="'+esc(backup)+'" alt="'+esc(ad.title)+'"></div><div class="body"><div class="title">'+esc(ad.title)+'</div><div class="price">'+sellerPrice(ad)+(ad.is_negotiable?' <small>· '+(isFr?"Prix négociable":isEn?"Negotiable price":"السعر قابل للتفاوض")+'</small>':"")+'</div><div class="meta">📍 '+esc(sellerCity(ad.city))+'</div></div></a>'+(owner?'<button class="listing-share" type="button" data-listing-id="'+esc(ad.id)+'">↗ '+esc(tr.shareAd)+'</button>':'')+'</article>';
 }
 function bindSellerImageFallback(root){
  root.querySelectorAll(".product .photo img[data-original-src]").forEach(img=>{
   img.onerror=()=>{
+   if(!img.dataset.originalTried){
+    img.dataset.originalTried="1";
+    img.src=img.dataset.originalSrc;
+    return;
+   }
    const backup=img.dataset.fallbackSrc;
    if(backup&&!img.dataset.fallbackTried){
     img.dataset.fallbackTried="1";
