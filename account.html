@@ -146,7 +146,7 @@ main{max-width:660px;margin:16px auto 34px}
 .bio-save:disabled{opacity:.6;cursor:wait}
  .username-inline{margin-top:14px;padding-top:13px;border-top:1px solid rgba(50,100,70,.18);display:grid;gap:8px}
  .username-inline label{font-size:13px;font-weight:900;color:#183c2a}
- .username-inline input{width:100%;border:1px solid #cbded0;border-radius:11px;padding:11px 12px;background:#fff;color:var(--ink);font:inherit;direction:ltr;text-align:left}
+ .username-input-wrap{position:relative;width:100%}.username-inline input{width:100%;border:1px solid #cbded0;border-radius:11px;padding:11px 42px 11px 12px;background:#fff;color:var(--ink);font:inherit;direction:ltr;text-align:left;outline:none}.username-inline input.username-valid{border-color:#16a36a;box-shadow:0 0 0 2px rgba(22,163,106,.10)}.username-inline input.username-invalid{border-color:#dc4545;box-shadow:0 0 0 2px rgba(220,69,69,.09)}.username-check-icon{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:19px;font-weight:900;line-height:1}.username-check-icon.valid{color:#16a36a}.username-check-icon.invalid{color:#dc4545}.username-check-icon.checking{color:#87958c;font-size:13px}
  .username-help,.username-status{font-size:11px;line-height:1.5;color:#607568}
  .username-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
  .username-tools button{min-height:35px;padding:7px 12px;font-size:12px}
@@ -323,7 +323,7 @@ html[data-souki-theme="dark"] #bioStatus{
   </div>
   <div class="username-inline" id="usernameEditor">
     <div class="editor-summary"><div class="summary-heading"><strong>Username</strong><span class="summary-value username-preview" id="usernamePreview"></span></div><button type="button" class="icon-edit" id="editUsername" aria-label="تعديل اسم المستخدم" title="تعديل">✎</button></div>
-    <div class="editor-fields" id="usernameFields" hidden><input id="profileUsername" type="text" maxlength="24" minlength="3" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="مثال: ahmed_store" aria-label="اسم المستخدم"><span class="username-help" id="usernameHelp">من 3 إلى 24 حرفاً: أحرف إنجليزية صغيرة وأرقام وشرطة سفلية. يجب أن يكون فريداً.</span><div class="username-tools"><button type="button" class="editor-cancel" id="cancelUsername">إلغاء</button><button type="button" class="bio-save" id="saveUsername">حفظ</button></div></div>
+    <div class="editor-fields" id="usernameFields" hidden><div class="username-input-wrap"><input id="profileUsername" type="text" maxlength="24" minlength="3" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="مثال: ahmed_store" aria-label="اسم المستخدم" aria-describedby="usernameHelp usernameStatus"><span id="usernameCheckIcon" class="username-check-icon" aria-hidden="true"></span></div><span class="username-help" id="usernameHelp">من 3 إلى 24 حرفاً: أحرف إنجليزية صغيرة وأرقام وشرطة سفلية. يجب أن يكون فريداً.</span><div class="username-tools"><button type="button" class="editor-cancel" id="cancelUsername">إلغاء</button><button type="button" class="bio-save" id="saveUsername">حفظ</button></div></div>
     <div class="username-link-row"><a class="username-link" id="usernameLink" href="#" hidden></a><button type="button" class="copy-link-mini" id="copyUsernameLink" hidden>نسخ الرابط</button></div><span class="username-status" id="usernameStatus" role="status" aria-live="polite"></span>
   </div>
 </section>
@@ -412,16 +412,44 @@ async function loadMyAds(loadMore=false){
 }
 $("loadMoreAds").onclick=()=>loadMyAds(true).catch(err=>console.warn("Load more ads:",err));
 $("signOut").onclick=async()=>{const {error}=await db.auth.signOut();if(error){alert("تعذر تسجيل الخروج: "+error.message);return}location.href="./"};
-function renderUsernameSummary(){const value=$("profileUsername").value.trim();$("usernamePreview").textContent=value?"@"+value:"لم تحدد اسم مستخدم بعد";$("usernameFields").hidden=true;$("editUsername").hidden=false}
-$("editUsername").onclick=()=>{$("usernameFields").hidden=false;$("editUsername").hidden=true;$("profileUsername").focus()};
-$("cancelUsername").onclick=()=>{$("profileUsername").value=$("usernamePreview").textContent.startsWith("@")?$("usernamePreview").textContent.slice(1):"";$("usernameFields").hidden=true;$("editUsername").hidden=false;$("usernameStatus").textContent=""};
+function renderUsernameSummary(){const value=$("profileUsername").value.trim();$("usernamePreview").textContent=value?"@"+value:"لم تحدد اسم مستخدم بعد";$("usernameFields").hidden=true;$("editUsername").hidden=false;resetUsernameCheck()}
+let usernameCheckTimer=null,usernameCheckSequence=0,usernameAvailability="idle";
+function setUsernameCheck(state,message=""){
+ const input=$("profileUsername"),icon=$("usernameCheckIcon"),status=$("usernameStatus");
+ usernameAvailability=state;input.classList.toggle("username-valid",state==="available");input.classList.toggle("username-invalid",state==="taken"||state==="invalid"||state==="error");
+ icon.className="username-check-icon"+(state==="available"?" valid":state==="taken"||state==="invalid"||state==="error"?" invalid":state==="checking"?" checking":"");
+ icon.textContent=state==="available"?"✓":state==="taken"||state==="invalid"||state==="error"?"✕":state==="checking"?"…":"";
+ status.textContent=message;
+}
+function resetUsernameCheck(){if(usernameCheckTimer)clearTimeout(usernameCheckTimer);usernameCheckSequence++;setUsernameCheck("idle")}
+async function checkUsernameAvailability(){
+ const input=$("profileUsername"),username=input.value.trim().toLowerCase(),sequence=++usernameCheckSequence;
+ if(!/^[a-z0-9_]{3,24}$/.test(username)){setUsernameCheck(username.length?"invalid":"idle",username.length?(lang==="fr"?"Utilisez 3 à 24 caractères : a-z, 0-9 et soulignement uniquement.":lang==="en"?"Use 3–24 characters: a-z, 0-9 and underscore only.":"استخدم 3 إلى 24 حرفاً: a-z و0-9 والشرطة السفلية فقط."):"");return false}
+ setUsernameCheck("checking",lang==="fr"?"Vérification de la disponibilité…":lang==="en"?"Checking availability…":"جارٍ التحقق من توفر الاسم…");
+ try{
+  const {data,error}=await withAccountTimeout(db.from("profiles").select("id").eq("username",username).maybeSingle());
+  if(sequence!==usernameCheckSequence)return false;
+  if(error)throw error;
+  if(data&&data.id!==currentUser?.id){setUsernameCheck("taken",lang==="fr"?"Ce nom d’utilisateur n’est pas disponible.":lang==="en"?"This username is unavailable.":"اسم المستخدم غير متوفر، اختر اسماً آخر.");return false}
+  setUsernameCheck("available",lang==="fr"?"Nom d’utilisateur disponible.":lang==="en"?"Username is available.":"اسم المستخدم متاح ✓");return true;
+ }catch(error){
+  if(sequence!==usernameCheckSequence)return false;
+  console.warn("Username availability:",error);
+  setUsernameCheck("error",lang==="fr"?"Impossible de vérifier maintenant. Réessayez.":lang==="en"?"Could not check right now. Try again.":"تعذر التحقق الآن. حاول مرة أخرى.");return false;
+ }
+}
+$("editUsername").onclick=()=>{$("usernameFields").hidden=false;$("editUsername").hidden=true;resetUsernameCheck();$("profileUsername").focus()};
+$("cancelUsername").onclick=()=>{$("profileUsername").value=$("usernamePreview").textContent.startsWith("@")?$("usernamePreview").textContent.slice(1):"";$("usernameFields").hidden=true;$("editUsername").hidden=false;resetUsernameCheck()};
 async function saveProfileUsername(){
  if(!currentUser){$("usernameStatus").textContent="يرجى تسجيل الدخول أولاً.";return}
  const input=$("profileUsername"),btn=$("saveUsername"),status=$("usernameStatus");
- const username=input.value.trim().toLowerCase();input.value=username;status.textContent="";
- if(!/^[a-z0-9_]{3,24}$/.test(username)){status.textContent="استخدم 3 إلى 24 حرفاً: a-z و0-9 والشرطة السفلية فقط.";return}
- btn.disabled=true;btn.textContent="جارٍ الحفظ...";
+ const username=input.value.trim().toLowerCase();input.value=username;
+ if(!/^[a-z0-9_]{3,24}$/.test(username)){setUsernameCheck("invalid",lang==="fr"?"Utilisez 3 à 24 caractères : a-z, 0-9 et soulignement uniquement.":lang==="en"?"Use 3–24 characters: a-z, 0-9 and underscore only.":"استخدم 3 إلى 24 حرفاً: a-z و0-9 والشرطة السفلية فقط.");return}
+ btn.disabled=true;btn.textContent=lang==="fr"?"Vérification…":lang==="en"?"Checking…":"جارٍ التحقق...";
  try{
+  const available=await checkUsernameAvailability();
+  if(!available)return;
+  btn.textContent=lang==="fr"?"Enregistrement…":lang==="en"?"Saving…":"جارٍ الحفظ...";
   const {data:rows,error}=await withAccountTimeout(db.from("profiles").update({username,updated_at:new Date().toISOString()}).eq("id",currentUser.id).select("id"));
   if(error)throw error;
   if(!rows?.length){
@@ -429,19 +457,24 @@ async function saveProfileUsername(){
    const {error:insertError}=await withAccountTimeout(db.from("profiles").insert({id:currentUser.id,display_name:displayName,avatar_url:currentAvatarUrl===fallback?null:currentAvatarUrl,username}));
    if(insertError)throw insertError;
   }
-  renderUsernameSummary();showUsernameLink(username);status.textContent="تم حفظ اسم المستخدم بنجاح.";showToast("تم حفظ اسم المستخدم بنجاح.");
+  renderUsernameSummary();showUsernameLink(username);status.textContent=lang==="fr"?"Nom d’utilisateur enregistré.":lang==="en"?"Username saved successfully.":"تم حفظ اسم المستخدم بنجاح.";showToast("تم حفظ اسم المستخدم بنجاح.");
  }catch(error){
-  if(error?.code==="23505")status.textContent="اسم المستخدم مستخدم بالفعل. اختر اسماً آخر.";
-  else if(error?.code==="23514")status.textContent="اسم المستخدم غير مقبول أو محجوز.";
-  else status.textContent="تعذر حفظ اسم المستخدم: "+(error?.message||"خطأ غير معروف");
- }finally{btn.disabled=false;btn.textContent="حفظ"}
+  if(error?.code==="23505"){setUsernameCheck("taken",lang==="fr"?"Ce nom d’utilisateur n’est pas disponible.":lang==="en"?"This username is unavailable.":"اسم المستخدم غير متوفر، اختر اسماً آخر.");}
+  else if(error?.code==="23514")setUsernameCheck("invalid",lang==="fr"?"Ce nom d’utilisateur est invalide ou réservé.":lang==="en"?"That username is invalid or reserved.":"اسم المستخدم غير مقبول أو محجوز.");
+  else setUsernameCheck("error","تعذر حفظ اسم المستخدم: "+(error?.message||"خطأ غير معروف"));
+ }finally{btn.disabled=false;btn.textContent=lang==="fr"?"Enregistrer":lang==="en"?"Save":"حفظ"}
 }
 function showUsernameLink(username){
  const link=$("usernameLink"),copy=$("copyUsernameLink");if(!link||!copy)return;
  const url=new URL("/"+encodeURIComponent(username),"https://beta.mysouki.com").href;
  link.href=url;link.textContent=url;link.hidden=false;copy.hidden=false;
 }
-$("profileUsername").addEventListener("input",()=>{$("profileUsername").value=$("profileUsername").value.toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,24)});
+$("profileUsername").addEventListener("input",()=>{
+ const input=$("profileUsername");input.value=input.value.toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,24);
+ if(usernameCheckTimer)clearTimeout(usernameCheckTimer);
+ const value=input.value;usernameCheckSequence++;setUsernameCheck(value.length?"checking":"idle",value.length?(lang==="fr"?"Vérification…":lang==="en"?"Checking…":"جارٍ التحقق…"):"");
+ usernameCheckTimer=setTimeout(()=>checkUsernameAvailability(),450);
+});
 $("saveUsername").addEventListener("click",saveProfileUsername);
 $("copyUsernameLink").addEventListener("click",async()=>{
  const link=$("usernameLink");if(link.hidden)return;
