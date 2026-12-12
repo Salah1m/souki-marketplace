@@ -95,7 +95,7 @@ if(!window.supabase?.createClient){
 <script>
 const SUPABASE_URL="https://fvaffhfopoxgrofyilqx.supabase.co",KEY="sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX";
 const db=window.supabase.createClient(SUPABASE_URL,KEY),pub=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
-const $=id=>document.getElementById(id),profileParams=new URLSearchParams(location.search),sellerUsername=(profileParams.get("username")||"").trim().toLowerCase();let sellerId=profileParams.get("id");
+const $=id=>document.getElementById(id),profileParams=new URLSearchParams(location.search),sellerPath=decodeURIComponent(location.pathname.split("/").filter(Boolean).join("/")),sellerUsername=(profileParams.get("username")||(/^[a-z0-9_]{3,24}$/i.test(sellerPath)?sellerPath:"")).trim().toLowerCase();let sellerId=profileParams.get("id");
 const lang=(()=>{try{return localStorage.getItem("souki-language")||"ar"}catch(e){return"ar"}})();
 const isFr=lang==="fr",isEn=lang==="en";
 document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
