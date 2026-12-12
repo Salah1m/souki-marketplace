@@ -21,7 +21,7 @@ export default {
     // Only a single, clean username segment can become a seller route.
     let segment;
     try {
-      segment = decodeURIComponent(url.pathname.replace(/^\\/+|\\/+$/g, ""));
+      segment = decodeURIComponent(url.pathname.split("/").filter(Boolean).join("/"));
     } catch {
       return assetResponse;
     }
