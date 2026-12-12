@@ -173,6 +173,22 @@ main{max-width:660px;margin:16px auto 34px}
 </div></section><section class="card my-ads hidden" id="myAdsSection"><h2>📦 إعلاناتي <span id="myAdsCount"></span></h2><p class="ads-hint">جميع الإعلانات التي نشرتها، بما فيها الإعلانات غير المتوفرة.</p><div id="myAdsList" class="ads-list"><div class="empty-ads">جارٍ تحميل إعلاناتك...</div></div><button id="loadMoreAds" type="button" class="save hidden" style="width:100%;margin-top:14px">عرض المزيد من الإعلانات</button></section></main><div id="successToast" class="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+(async function(){
+  async function ensureSupabaseClient(){
+    if(window.supabase && typeof window.supabase.createClient==="function") return;
+    await new Promise((resolve,reject)=>{
+      const fallbackScript=document.createElement("script");
+      fallbackScript.src="https://unpkg.com/@supabase/supabase-js@2";
+      fallbackScript.async=true;
+      fallbackScript.onload=()=>{
+        if(window.supabase && typeof window.supabase.createClient==="function") resolve();
+        else reject(new Error("تعذر تهيئة مكتبة الاتصال بالحساب."));
+      };
+      fallbackScript.onerror=()=>reject(new Error("تعذر تحميل مكتبة الاتصال. تحقق من الإنترنت ثم أعد المحاولة."));
+      document.head.appendChild(fallbackScript);
+    });
+  }
+  await ensureSupabaseClient();
 const SUPABASE_URL="https://fvaffhfopoxgrofyilqx.supabase.co";
 const SUPABASE_KEY="sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX";
 const SOUKI_AUTH_OPTIONS = window.Capacitor?.isNativePlatform?.() ? { auth: { lock: async (_name, _acquireTimeout, fn) => await fn() } } : {};
@@ -244,6 +260,7 @@ async function loadMyAds(loadMore=false){
 $("loadMoreAds").onclick=()=>loadMyAds(true).catch(err=>console.warn("Load more ads:",err));
 $("signOut").onclick=async()=>{const {error}=await db.auth.signOut();if(error){alert("تعذر تسجيل الخروج: "+error.message);return}location.href="./"};
 init().catch(err=>{const notice=$("notice");if(notice){notice.textContent="تعذر تحميل بيانات الحساب: "+(err?.message||"خطأ غير معروف")+". أعد فتح الصفحة بعد التحقق من الاتصال.";notice.classList.remove("hidden")}const box=$("myAdsList");if(box)box.innerHTML="<div class=\"empty-ads\">حدث خطأ أثناء تحميل إعلاناتك. أعد تحميل الصفحة.</div>";console.error("Account initialization failed:",err)});
+})();
 </script><script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script><script>
 /* Account page localization: isolated from the global language observers. */
 (()=>{
