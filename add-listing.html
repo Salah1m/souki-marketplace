@@ -155,7 +155,38 @@ main{width:min(680px,calc(100% - 24px));margin:24px auto 50px}
  .primary{min-height:50px;padding:12px 14px}
 }
 </style><script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
-<link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script></head>
+<link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script><style id="souki-listing-form-polish">
+/* Final page-scoped refinement: comfortable, compact mobile listing form */
+@media(max-width:560px){
+ main{max-width:620px;margin:12px auto 22px}
+ .intro{padding-inline:16px;margin-bottom:12px}
+ .intro h1{font-size:21px;line-height:1.35}
+ .intro p{font-size:13px;line-height:1.6}
+ .card{padding:14px 14px 18px}
+ #adForm{gap:15px}
+ #adForm .field label{font-size:15px;line-height:1.45;margin-bottom:6px}
+ #adForm .field input:not([type=file]):not([type=checkbox]),
+ #adForm .field select{min-height:56px;padding:12px 14px;font-size:15px;border-radius:13px}
+ #adForm .field textarea{min-height:122px;padding:13px 14px;font-size:15px;line-height:1.6;border-radius:13px}
+ #adForm .field .option-check{font-size:14px!important;margin-top:8px;gap:9px}
+ #adForm .field .option-check input{width:18px!important;height:18px!important;min-height:18px!important}
+ #adForm .hint{font-size:11px;line-height:1.6;margin-top:6px}
+ #adForm .upload-box{aspect-ratio:16/6.8;min-height:0;max-height:250px;padding:12px;border-radius:14px;gap:7px}
+ #adForm .upload-symbol{width:43px;height:43px;font-size:28px}
+ #adForm .upload-box strong{font-size:14px}
+ #adForm .upload-button{font-size:12px;padding:7px 12px}
+ #adForm .upload-box .preview img,
+ #adForm .upload-box.has-images .preview img{width:clamp(48px,13vw,68px);height:clamp(48px,13vw,68px)}
+ #adForm .primary{min-height:54px;padding:13px 16px;font-size:15px;border-radius:13px}
+}
+@media(min-width:561px){
+ #adForm{gap:17px}
+ #adForm .field input:not([type=file]):not([type=checkbox]),
+ #adForm .field select{min-height:58px;padding:13px 15px}
+ #adForm .field textarea{min-height:132px;padding:14px 15px}
+ #adForm .upload-box{max-height:300px;aspect-ratio:16/7.5}
+}
+</style></head>
 <body>
 <header><div class="nav"><a class="brand" href="./">سوقي · SOUKI</a><a class="back" href="./">← العودة إلى السوق</a></div></header>
 <main>
