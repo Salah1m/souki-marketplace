@@ -144,11 +144,112 @@ main{max-width:660px;margin:16px auto 34px}
 #profileBio:focus{border-color:var(--green);box-shadow:0 0 0 2px rgba(8,116,67,.10)}
 .bio-save{min-height:34px;padding:6px 13px;background:var(--green);color:#fff;border-radius:9px;font-size:11px}
 .bio-save:disabled{opacity:.6;cursor:wait}
+ .username-inline{margin-top:14px;padding-top:13px;border-top:1px solid rgba(50,100,70,.18);display:grid;gap:8px}
+ .username-inline label{font-size:13px;font-weight:900;color:#183c2a}
+ .username-inline input{width:100%;border:1px solid #cbded0;border-radius:11px;padding:11px 12px;background:#fff;color:var(--ink);font:inherit;direction:ltr;text-align:left}
+ .username-help,.username-status{font-size:11px;line-height:1.5;color:#607568}
+ .username-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+ .username-tools button{min-height:35px;padding:7px 12px;font-size:12px}
+ .username-link{direction:ltr;text-align:left;overflow-wrap:anywhere;color:var(--green);font-size:12px;font-weight:800;text-decoration:none}
 #bioStatus{font-size:10px;line-height:1.45;color:#087443;min-width:0}
 #bioStatus:empty{display:none}
 @media(max-width:560px){.bio-inline{margin-top:11px;padding-top:10px;gap:6px}#profileBio{height:54px;min-height:54px;font-size:12px}.bio-save{min-height:32px;padding:5px 12px}}
 </style><script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
-<link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script></head>
+<link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script>
+<style id="souki-account-compact-v1">
+/* Compact, refined account editor — presentation only; keep existing behavior intact. */
+main{width:min(620px,calc(100% - 28px));margin:18px auto 34px}
+main>.card{padding:18px;border-radius:20px}
+.account-heading{margin-bottom:15px}
+.account-heading .eyebrow{font-size:9px;padding:4px 9px;letter-spacing:1.4px}
+.account-heading h1{font-size:22px;margin:7px 0 2px}
+.account-heading p{font-size:12px;line-height:1.55}
+.profile-hero{padding:15px;border-radius:17px;margin-bottom:12px}
+.profile-hero .identity{gap:11px}
+.profile-hero .avatar,.profile-hero .avatar-wrap{width:68px;height:68px;flex-basis:68px}
+.profile-hero .avatar{border-width:2px}
+.avatar-edit{width:27px;height:27px;font-size:14px;border-width:2px}
+.profile-tag{font-size:9px;padding:3px 8px;margin-bottom:4px}
+.profile-display-name{font-size:16px;margin-bottom:2px}
+.profile-hero .email{font-size:11px}
+.profile-hero .hint{font-size:10px;line-height:1.4;margin-top:3px}
+.name-edit-button{width:25px;height:25px;min-width:25px;font-size:13px}
+.bio-inline{margin-top:10px;padding-top:10px;gap:6px}
+.bio-inline-top strong,.username-inline label{font-size:12px}
+#bioCount{font-size:9px}
+#profileBio{height:48px;min-height:48px;max-height:64px;padding:7px 9px;border-radius:9px;font-size:11px;line-height:1.45}
+.bio-inline-bottom{min-height:30px}
+#bioStatus{font-size:9px}
+.bio-save{min-height:30px;padding:5px 11px;border-radius:8px;font-size:10px}
+.username-inline{margin-top:10px;padding-top:10px;gap:6px}
+.username-inline label{margin:0}
+.username-inline input{min-height:39px;padding:8px 10px;border-radius:9px;font-size:12px}
+.username-help,.username-status{font-size:9px;line-height:1.45}
+.username-tools{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+.username-tools button{min-height:30px;padding:5px 10px;border-radius:8px;font-size:10px;white-space:nowrap}
+#usernameLink{display:block;padding:7px 9px;border:1px solid rgba(8,116,67,.16);border-radius:8px;background:rgba(8,116,67,.06);font-size:10px;line-height:1.45}
+.section-kicker.actions-heading{margin:15px 0 8px;font-size:12px}
+.account-actions{gap:7px}
+.action-link{min-height:56px;padding:8px 10px;border-radius:12px;gap:8px}
+.action-icon{width:34px;height:34px;flex-basis:34px;border-radius:10px;font-size:16px}
+.action-link strong{font-size:11px}
+.action-link small{font-size:9px}
+.action-arrow{font-size:18px}
+.logout{min-height:40px;margin-top:10px;padding:9px 12px;border-radius:10px;font-size:11px}
+@media(max-width:560px){
+ main{width:calc(100% - 24px);margin:10px auto 22px}
+ main>.card{padding:13px;border-radius:17px}
+ .profile-hero{padding:12px;border-radius:14px}
+ .profile-hero .avatar,.profile-hero .avatar-wrap{width:62px;height:62px;flex-basis:62px}
+ .profile-display-name{font-size:15px}
+ .username-tools{gap:5px}
+ .username-tools button{font-size:9px;padding:5px 8px}
+ .account-actions{grid-template-columns:1fr 1fr}
+ .action-link{min-height:54px;padding:7px 8px;gap:6px}
+ .action-link small{display:none}
+}
+@media(max-width:380px){
+ .account-actions{grid-template-columns:1fr}
+ .username-tools{flex-wrap:wrap}
+}
+</style>
+
+<style id="souki-inline-edit-contrast">
+/* Improve readability of compact profile details on the dark green account card */
+#bioPreview,.username-preview{color:#d6eadf!important;text-shadow:0 1px 1px rgba(0,0,0,.22)}
+.username-preview{color:#b9f0ce!important}
+.icon-edit{color:#baf0cf!important;background:rgba(126,210,160,.13)!important;border-color:rgba(170,235,195,.28)!important}
+.username-link-row .username-link{color:#b9efce!important}
+.copy-link-mini{color:#d2f2df!important;border-color:rgba(170,235,195,.35)!important;background:rgba(126,210,160,.09)!important}
+.username-status,#bioStatus{color:#d8eee0!important}
+.summary-heading strong{color:#f0f6f2}
+</style>
+<style id="souki-inline-edit-v2">
+.bio-inline,.username-inline{margin-top:10px;padding-top:9px;gap:6px}
+.editor-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px}
+.summary-heading{display:flex;align-items:center;gap:9px;min-width:0;flex:1;overflow:hidden}
+.summary-heading strong{font-size:12px;font-weight:850;white-space:nowrap;flex:0 0 auto}
+.summary-value{display:block;flex:1 1 0;width:0;min-width:0;font-size:11px;color:#688174;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:none}
+.icon-edit{flex:0 0 29px}
+#bioPreview{direction:auto;text-align:start}
+.username-preview{direction:ltr;text-align:left;color:#087443;font-weight:750}
+.icon-edit{width:29px;height:29px;min-width:29px;border:1px solid rgba(8,116,67,.2);border-radius:9px;background:rgba(8,116,67,.08);color:#087443;font-size:16px;display:grid;place-items:center;padding:0}
+.editor-fields{display:grid;gap:7px;padding:8px 9px;border:1px solid rgba(8,116,67,.14);border-radius:11px;background:rgba(8,116,67,.035)}
+.editor-fields[hidden],.icon-edit[hidden]{display:none!important}
+#profileBio{height:70px;min-height:70px;max-height:110px}
+.bio-inline-top{justify-content:flex-end}
+.editor-buttons{display:flex;align-items:center;gap:6px}
+.editor-cancel{min-height:29px;padding:5px 10px;border:1px solid rgba(80,100,85,.2);border-radius:8px;background:transparent;color:inherit;font-size:10px}
+.bio-save{min-height:29px;padding:5px 11px;border-radius:8px;font-size:10px}
+.username-tools{justify-content:flex-end}
+.username-tools button{min-height:29px;font-size:10px}
+.username-link-row{display:flex;align-items:center;gap:7px;min-width:0}
+.username-link-row .username-link{flex:1;min-width:0;font-size:9px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.copy-link-mini{font-size:9px;padding:4px 7px;border-radius:7px;border:1px solid rgba(8,116,67,.18);background:transparent;color:#087443;white-space:nowrap}
+.username-status{font-size:9px}
+@media(max-width:560px){.editor-summary{min-height:31px}.icon-edit{width:27px;height:27px;min-width:27px}.summary-heading strong{font-size:11px}.summary-value{font-size:10px}#profileBio{height:68px;min-height:68px}}
+</style>
+</head>
 <body>
 <header><div class="nav"><a class="brand" href="./">سوقي · SOUKI</a><a class="back" href="./">← العودة إلى السوق</a></div></header>
 <main><section class="card">
@@ -169,10 +270,14 @@ main{max-width:660px;margin:16px auto 34px}
       </form>
     </div>
   </div>
-  <div class="bio-inline" aria-labelledby="bioHeading">
-    <div class="bio-inline-top"><strong id="bioHeading">السيرة الذاتية</strong><span id="bioCount">0 / 240</span></div>
-    <textarea id="profileBio" maxlength="240" rows="2" placeholder="اكتب نبذة قصيرة عنك أو عن متجرك..."></textarea>
-    <div class="bio-inline-bottom"><span id="bioStatus" role="status" aria-live="polite"></span><button type="button" id="saveBio" class="bio-save">حفظ</button></div>
+  <div class="bio-inline" id="bioEditor" aria-labelledby="bioHeading">
+    <div class="editor-summary"><div class="summary-heading"><strong id="bioHeading">السيرة الذاتية</strong><span class="summary-value" id="bioPreview"></span></div><button type="button" class="icon-edit" id="editBio" aria-label="تعديل السيرة الذاتية" title="تعديل">✎</button></div>
+    <div class="editor-fields" id="bioFields" hidden><div class="bio-inline-top"><span id="bioCount">0 / 240</span></div><textarea id="profileBio" maxlength="240" rows="2" placeholder="اكتب نبذة قصيرة عنك أو عن متجرك..."></textarea><div class="bio-inline-bottom"><span id="bioStatus" role="status" aria-live="polite"></span><div class="editor-buttons"><button type="button" class="editor-cancel" id="cancelBio">إلغاء</button><button type="button" id="saveBio" class="bio-save">حفظ</button></div></div></div>
+  </div>
+  <div class="username-inline" id="usernameEditor">
+    <div class="editor-summary"><div class="summary-heading"><strong>Username</strong><span class="summary-value username-preview" id="usernamePreview"></span></div><button type="button" class="icon-edit" id="editUsername" aria-label="تعديل اسم المستخدم" title="تعديل">✎</button></div>
+    <div class="editor-fields" id="usernameFields" hidden><input id="profileUsername" type="text" maxlength="24" minlength="3" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="مثال: ahmed_store" aria-label="اسم المستخدم"><span class="username-help" id="usernameHelp">من 3 إلى 24 حرفاً: أحرف إنجليزية صغيرة وأرقام وشرطة سفلية. يجب أن يكون فريداً.</span><div class="username-tools"><button type="button" class="editor-cancel" id="cancelUsername">إلغاء</button><button type="button" class="bio-save" id="saveUsername">حفظ</button></div></div>
+    <div class="username-link-row"><a class="username-link" id="usernameLink" href="#" hidden></a><button type="button" class="copy-link-mini" id="copyUsernameLink" hidden>نسخ الرابط</button></div><span class="username-status" id="usernameStatus" role="status" aria-live="polite"></span>
   </div>
 </section>
 <div class="section-kicker actions-heading">خدمات حسابك</div>
@@ -192,19 +297,22 @@ const SUPABASE_KEY="sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX";
 const SOUKI_AUTH_OPTIONS = window.Capacitor?.isNativePlatform?.() ? { auth: { lock: async (_name, _acquireTimeout, fn) => await fn() } } : {};
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,SOUKI_AUTH_OPTIONS),$=id=>document.getElementById(id);window.soukiAuthClient=db;
 const fallback="https://www.gravatar.com/avatar/?d=mp";
-let currentUser=null,toastTimer=null,currentAvatarUrl=null,myAdsOffset=0,myAdsLoaded=0;const MY_ADS_PAGE_SIZE=10;
+let currentUser=null,toastTimer=null,currentAvatarUrl=null,myAdsOffset=0,myAdsLoaded=0,savedBioValue="";const MY_ADS_PAGE_SIZE=10;
 function showToast(message){const el=$("successToast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3200)}
 function withAccountTimeout(promise,ms=12000){return Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error("انتهت مهلة الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة.")),ms))])}
 async function init(){const {data:{session},error}=await withAccountTimeout(db.auth.getSession(),10000);const user=session?.user;if(error||!user){$("notice").classList.remove("hidden");return}currentUser=user;const meta=user.user_metadata||{};$("account").classList.remove("hidden");$("myAdsSection").classList.remove("hidden");$("email").textContent=user.email||"";$("displayName").value=meta.full_name||meta.name||"";$("profileDisplayName").textContent=$("displayName").value||"مرحباً بك";$("displayName").addEventListener("input",()=>{$("profileDisplayName").textContent=$("displayName").value.trim()||"مرحباً بك"});currentAvatarUrl=meta.avatar_url||meta.picture||fallback;$("avatar").src=currentAvatarUrl;
 const [adminResult,profileResult]=await Promise.all([
  withAccountTimeout(db.from("admins").select("user_id").eq("user_id",user.id).maybeSingle()).catch(error=>({data:null,error})),
- withAccountTimeout(db.from("profiles").select("display_name,avatar_url,bio").eq("id",user.id).maybeSingle()).catch(error=>({data:null,error}))
+ withAccountTimeout(db.from("profiles").select("display_name,avatar_url,bio,username").eq("id",user.id).maybeSingle()).catch(error=>({data:null,error}))
 ]);
 if(adminResult.data)$("adminEntry").classList.remove("hidden");
-if(profileResult.error){console.warn("Account profile:",profileResult.error)}else{const profile=profileResult.data;$("displayName").value=profile?.display_name||meta.full_name||meta.name||"";$("profileDisplayName").textContent=$("displayName").value||"مرحباً بك";currentAvatarUrl=profile?.avatar_url||meta.avatar_url||meta.picture||fallback;$("avatar").src=currentAvatarUrl;$("profileBio").value=profile?.bio||"";$("bioCount").textContent=$("profileBio").value.length+" / 240"}
+if(profileResult.error){console.warn("Account profile:",profileResult.error)}else{const profile=profileResult.data;$("displayName").value=profile?.display_name||meta.full_name||meta.name||"";$("profileDisplayName").textContent=$("displayName").value||"مرحباً بك";currentAvatarUrl=profile?.avatar_url||meta.avatar_url||meta.picture||fallback;$("avatar").src=currentAvatarUrl;$("profileBio").value=profile?.bio||"";savedBioValue=$("profileBio").value;$("bioCount").textContent=$("profileBio").value.length+" / 240";renderBioSummary();$("profileUsername").value=profile?.username||"";renderUsernameSummary();if(profile?.username)showUsernameLink(profile.username)}
 
 loadMyAds().catch(err=>{console.warn("Account ads:",err);$("myAdsList").innerHTML='<div class="empty-ads">تعذر تحميل إعلاناتك. أعد المحاولة.</div>'})
 $("profileBio").addEventListener("input",()=> $("bioCount").textContent=$("profileBio").value.length+" / 240");
+function renderBioSummary(){const value=$("profileBio").value.trim();$("bioPreview").textContent=value||"أضف نبذة قصيرة عنك";$("bioFields").hidden=true;$("editBio").hidden=false}
+$("editBio").onclick=()=>{$("bioFields").hidden=false;$("editBio").hidden=true;$("profileBio").focus()};
+$("cancelBio").onclick=()=>{$("profileBio").value=savedBioValue;$("bioCount").textContent=$("profileBio").value.length+" / 240";$("bioFields").hidden=true;$("editBio").hidden=false;$("bioStatus").textContent=""};
 $("saveBio").onclick=async()=>{
  if(!currentUser)return;
  const btn=$("saveBio"),status=$("bioStatus"),bio=$("profileBio").value.trim();
@@ -213,14 +321,13 @@ $("saveBio").onclick=async()=>{
   const {data:rows,error}=await withAccountTimeout(db.from("profiles").update({bio,updated_at:new Date().toISOString()}).eq("id",currentUser.id).select("id"));
   if(error)throw error;
   if(!rows?.length){
-   const meta=currentUser.user_metadata||{};
-   const displayName=$("profileDisplayName").textContent;
+   const meta=currentUser.user_metadata||{},displayName=$("profileDisplayName").textContent;
    const {error:insertError}=await withAccountTimeout(db.from("profiles").insert({id:currentUser.id,display_name:displayName==="مرحباً بك"?(meta.full_name||meta.name||"مستخدم سوقي"):displayName,avatar_url:currentAvatarUrl===fallback?null:currentAvatarUrl,bio}));
    if(insertError)throw insertError;
   }
-  status.textContent="تم حفظ السيرة الذاتية بنجاح.";showToast("تم حفظ السيرة الذاتية بنجاح");
+  savedBioValue=bio;renderBioSummary();status.textContent="تم حفظ السيرة الذاتية بنجاح.";showToast("تم حفظ السيرة الذاتية بنجاح");
  }catch(err){status.textContent="تعذر حفظ السيرة الذاتية: "+(err?.message||"خطأ غير معروف")}
- finally{btn.disabled=false;btn.textContent="حفظ السيرة الذاتية"}
+ finally{btn.disabled=false;btn.textContent="حفظ"}
 };}
 $("choosePhoto").onclick=()=>$("photo").click();
 $("editNameButton").onclick=()=>{$("profileForm").classList.add("editing");$("displayName").value=$("profileDisplayName").textContent==="مرحباً بك"?"":$("profileDisplayName").textContent;$("displayName").focus()};
@@ -258,6 +365,43 @@ async function loadMyAds(loadMore=false){
 }
 $("loadMoreAds").onclick=()=>loadMyAds(true).catch(err=>console.warn("Load more ads:",err));
 $("signOut").onclick=async()=>{const {error}=await db.auth.signOut();if(error){alert("تعذر تسجيل الخروج: "+error.message);return}location.href="./"};
+function renderUsernameSummary(){const value=$("profileUsername").value.trim();$("usernamePreview").textContent=value?"@"+value:"لم تحدد اسم مستخدم بعد";$("usernameFields").hidden=true;$("editUsername").hidden=false}
+$("editUsername").onclick=()=>{$("usernameFields").hidden=false;$("editUsername").hidden=true;$("profileUsername").focus()};
+$("cancelUsername").onclick=()=>{$("profileUsername").value=$("usernamePreview").textContent.startsWith("@")?$("usernamePreview").textContent.slice(1):"";$("usernameFields").hidden=true;$("editUsername").hidden=false;$("usernameStatus").textContent=""};
+async function saveProfileUsername(){
+ if(!currentUser){$("usernameStatus").textContent="يرجى تسجيل الدخول أولاً.";return}
+ const input=$("profileUsername"),btn=$("saveUsername"),status=$("usernameStatus");
+ const username=input.value.trim().toLowerCase();input.value=username;status.textContent="";
+ if(!/^[a-z0-9_]{3,24}$/.test(username)){status.textContent="استخدم 3 إلى 24 حرفاً: a-z و0-9 والشرطة السفلية فقط.";return}
+ btn.disabled=true;btn.textContent="جارٍ الحفظ...";
+ try{
+  const {data:rows,error}=await withAccountTimeout(db.from("profiles").update({username,updated_at:new Date().toISOString()}).eq("id",currentUser.id).select("id"));
+  if(error)throw error;
+  if(!rows?.length){
+   const meta=currentUser.user_metadata||{},displayName=$("profileDisplayName").textContent==="مرحباً بك"?(meta.full_name||meta.name||"مستخدم سوقي"):$("profileDisplayName").textContent;
+   const {error:insertError}=await withAccountTimeout(db.from("profiles").insert({id:currentUser.id,display_name:displayName,avatar_url:currentAvatarUrl===fallback?null:currentAvatarUrl,username}));
+   if(insertError)throw insertError;
+  }
+  renderUsernameSummary();showUsernameLink(username);status.textContent="تم حفظ اسم المستخدم بنجاح.";showToast("تم حفظ اسم المستخدم بنجاح.");
+ }catch(error){
+  if(error?.code==="23505")status.textContent="اسم المستخدم مستخدم بالفعل. اختر اسماً آخر.";
+  else if(error?.code==="23514")status.textContent="اسم المستخدم غير مقبول أو محجوز.";
+  else status.textContent="تعذر حفظ اسم المستخدم: "+(error?.message||"خطأ غير معروف");
+ }finally{btn.disabled=false;btn.textContent="حفظ"}
+}
+function showUsernameLink(username){
+ const link=$("usernameLink"),copy=$("copyUsernameLink");if(!link||!copy)return;
+ const url=new URL("seller.html?username="+encodeURIComponent(username),location.href).href;
+ link.href=url;link.textContent=url;link.hidden=false;copy.hidden=false;
+}
+$("profileUsername").addEventListener("input",()=>{$("profileUsername").value=$("profileUsername").value.toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,24)});
+$("saveUsername").addEventListener("click",saveProfileUsername);
+$("copyUsernameLink").addEventListener("click",async()=>{
+ const link=$("usernameLink");if(link.hidden)return;
+ try{await navigator.clipboard.writeText(link.href);$("usernameStatus").textContent="تم نسخ رابط ملفك الشخصي."}
+ catch(error){prompt("انسخ رابط ملفك الشخصي",link.href)}
+});
+
 init().catch(err=>{const box=$("myAdsList");if(box)box.innerHTML="<div class=\"empty-ads\">حدث خطأ أثناء تحميل إعلاناتك. أعد تحميل الصفحة.</div>";console.error(err)});
 </script><script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script><script>
 /* Account page localization: isolated from the global language observers. */
@@ -280,6 +424,18 @@ init().catch(err=>{const box=$("myAdsList");if(box)box.innerHTML="<div class=\"e
  "حفظ":lang==="fr"?"Enregistrer":"Save",
  "حفظ التغييرات":lang==="fr"?"Enregistrer les modifications":"Save changes",
  "إلغاء":lang==="fr"?"Annuler":"Cancel",
+ "اسم المستخدم (Username)":lang==="fr"?"Nom d’utilisateur (Username)":"Username",
+ "من 3 إلى 24 حرفاً: أحرف إنجليزية صغيرة وأرقام وشرطة سفلية. يجب أن يكون فريداً.":lang==="fr"?"3 à 24 caractères : lettres minuscules, chiffres et soulignement. Ce nom doit être unique.":"3–24 characters: lowercase letters, numbers and underscores. Must be unique.",
+ "نسخ رابط ملفي":lang==="fr"?"Copier le lien de mon profil":"Copy my profile link",
+ "تم حفظ اسم المستخدم بنجاح.":lang==="fr"?"Nom d’utilisateur enregistré.":"Username saved successfully.",
+ "تم حفظ اسم المستخدم بنجاح":lang==="fr"?"Nom d’utilisateur enregistré":"Username saved successfully",
+ "استخدم 3 إلى 24 حرفاً: a-z و0-9 والشرطة السفلية فقط.":lang==="fr"?"Utilisez 3 à 24 caractères : a-z, 0-9 et soulignement uniquement.":"Use 3–24 characters: a-z, 0-9 and underscore only.",
+ "اسم المستخدم مستخدم بالفعل. اختر اسماً آخر.":lang==="fr"?"Ce nom d’utilisateur est déjà pris. Choisissez-en un autre.":"That username is already taken. Choose another.",
+ "اسم المستخدم غير مقبول أو محجوز.":lang==="fr"?"Ce nom d’utilisateur est invalide ou réservé.":"That username is invalid or reserved.",
+ "تعذر حفظ اسم المستخدم: ":lang==="fr"?"Impossible d’enregistrer le nom d’utilisateur : ":"Could not save username: ",
+ "تم نسخ رابط ملفك الشخصي.":lang==="fr"?"Lien du profil copié.":"Profile link copied.",
+ "يرجى تسجيل الدخول أولاً.":lang==="fr"?"Veuillez d’abord vous connecter.":"Please sign in first.",
+ "حفظ اسم المستخدم":lang==="fr"?"Enregistrer le nom d’utilisateur":"Save username",
  "السيرة الذاتية":lang==="fr"?"Biographie":"Profile bio",
  "نبذة قصيرة تظهر للزوار في ملفك الشخصي":lang==="fr"?"Une courte présentation visible sur votre profil":"A short introduction shown on your profile",
  "حفظ السيرة الذاتية":lang==="fr"?"Enregistrer la bio":"Save profile bio",
@@ -313,13 +469,22 @@ init().catch(err=>{const box=$("myAdsList");if(box)box.innerHTML="<div class=\"e
  "تعذر حفظ التعديلات: ":lang==="fr"?"Impossible d’enregistrer les modifications : ":"Could not save changes: ",
  "اختر صورة لا يتجاوز حجمها 5 ميغابايت":lang==="fr"?"Choisissez une image de 5 Mo maximum":"Choose an image no larger than 5 MB",
  "اكتب الاسم أولاً":lang==="fr"?"Saisissez d’abord votre nom":"Enter your name first",
- "حدث خطأ أثناء تحميل إعلاناتك. أعد تحميل الصفحة.":lang==="fr"?"Une erreur est survenue lors du chargement de vos annonces. Rechargez la page.":"An error occurred while loading your ads. Reload the page."
+ "حدث خطأ أثناء تحميل إعلاناتك. أعد تحميل الصفحة.":lang==="fr"?"Une erreur est survenue lors du chargement de vos annonces. Rechargez la page.":"An error occurred while loading your ads. Reload the page.",
+ "أضف نبذة قصيرة عنك":lang==="fr"?"Ajoutez une courte biographie":"Add a short bio",
+ "لم تحدد اسم مستخدم بعد":lang==="fr"?"Aucun nom d’utilisateur défini":"No username set yet",
+ "نسخ الرابط":lang==="fr"?"Copier le lien":"Copy link",
+ "إلغاء":lang==="fr"?"Annuler":"Cancel",
+ "حفظ":lang==="fr"?"Enregistrer":"Save"
  };
  const attrs={
  "تغيير الصورة الشخصية":lang==="fr"?"Changer la photo de profil":"Change profile photo",
  "تغيير الاسم":lang==="fr"?"Modifier le nom":"Edit name",
+  "اسم المستخدم":lang==="fr"?"Nom d’utilisateur":"Username",
+  "مثال: ahmed_store":lang==="fr"?"Exemple : ahmed_store":"Example: ahmed_store",
  "اختيار صورة شخصية":lang==="fr"?"Choisir une photo de profil":"Choose profile photo",
- "اكتب نبذة قصيرة عنك أو عن متجرك...":lang==="fr"?"Écrivez quelques mots sur vous ou votre boutique…":"Write a short bio about you or your store…"
+ "اكتب نبذة قصيرة عنك أو عن متجرك...":lang==="fr"?"Écrivez quelques mots sur vous ou votre boutique…":"Write a short bio about you or your store…",
+ "تعديل السيرة الذاتية":lang==="fr"?"Modifier la biographie":"Edit profile bio",
+ "تعديل اسم المستخدم":lang==="fr"?"Modifier le nom d’utilisateur":"Edit username"
  };
  function translate(root){
   if(root.nodeType===Node.TEXT_NODE){
