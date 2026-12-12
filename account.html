@@ -412,6 +412,7 @@ async function loadMyAds(loadMore=false){
 }
 $("loadMoreAds").onclick=()=>loadMyAds(true).catch(err=>console.warn("Load more ads:",err));
 $("signOut").onclick=async()=>{const {error}=await db.auth.signOut();if(error){alert("تعذر تسجيل الخروج: "+error.message);return}location.href="./"};
+function usernameUiLang(){try{return document.documentElement.lang||localStorage.getItem("souki-language")||"ar"}catch(e){return document.documentElement.lang||"ar"}}
 function renderUsernameSummary(){const value=$("profileUsername").value.trim();$("usernamePreview").textContent=value?"@"+value:"لم تحدد اسم مستخدم بعد";$("usernameFields").hidden=true;$("editUsername").hidden=false;resetUsernameCheck()}
 let usernameCheckTimer=null,usernameCheckSequence=0,usernameAvailability="idle";
 function setUsernameCheck(state,message=""){
@@ -424,18 +425,18 @@ function setUsernameCheck(state,message=""){
 function resetUsernameCheck(){if(usernameCheckTimer)clearTimeout(usernameCheckTimer);usernameCheckSequence++;setUsernameCheck("idle")}
 async function checkUsernameAvailability(){
  const input=$("profileUsername"),username=input.value.trim().toLowerCase(),sequence=++usernameCheckSequence;
- if(!/^[a-z0-9_]{3,24}$/.test(username)){setUsernameCheck(username.length?"invalid":"idle",username.length?(lang==="fr"?"Utilisez 3 à 24 caractères : a-z, 0-9 et soulignement uniquement.":lang==="en"?"Use 3–24 characters: a-z, 0-9 and underscore only.":"استخدم 3 إلى 24 حرفاً: a-z و0-9 والشرطة السفلية فقط."):"");return false}
- setUsernameCheck("checking",lang==="fr"?"Vérification de la disponibilité…":lang==="en"?"Checking availability…":"جارٍ التحقق من توفر الاسم…");
+ if(!/^[a-z0-9_]{3,24}$/.test(username)){setUsernameCheck(username.length?"invalid":"idle",username.length?(usernameUiLang() ==="fr"?"Utilisez 3 à 24 caractères : a-z, 0-9 et soulignement uniquement.":usernameUiLang() ==="en"?"Use 3–24 characters: a-z, 0-9 and underscore only.":"استخدم 3 إلى 24 حرفاً: a-z و0-9 والشرطة السفلية فقط."):"");return false}
+ setUsernameCheck("checking",usernameUiLang() ==="fr"?"Vérification de la disponibilité…":usernameUiLang() ==="en"?"Checking availability…":"جارٍ التحقق من توفر الاسم…");
  try{
   const {data,error}=await withAccountTimeout(db.from("profiles").select("id").eq("username",username).maybeSingle());
   if(sequence!==usernameCheckSequence)return false;
   if(error)throw error;
-  if(data&&data.id!==currentUser?.id){setUsernameCheck("taken",lang==="fr"?"Ce nom d’utilisateur n’est pas disponible.":lang==="en"?"This username is unavailable.":"اسم المستخدم غير متوفر، اختر اسماً آخر.");return false}
-  setUsernameCheck("available",lang==="fr"?"Nom d’utilisateur disponible.":lang==="en"?"Username is available.":"اسم المستخدم متاح ✓");return true;
+  if(data&&data.id!==currentUser?.id){setUsernameCheck("taken",usernameUiLang() ==="fr"?"Ce nom d’utilisateur n’est pas disponible.":usernameUiLang() ==="en"?"This username is unavailable.":"اسم المستخدم غير متوفر، اختر اسماً آخر.");return false}
+  setUsernameCheck("available",usernameUiLang() ==="fr"?"Nom d’utilisateur disponible.":usernameUiLang() ==="en"?"Username is available.":"اسم المستخدم متاح ✓");return true;
  }catch(error){
   if(sequence!==usernameCheckSequence)return false;
   console.warn("Username availability:",error);
-  setUsernameCheck("error",lang==="fr"?"Impossible de vérifier maintenant. Réessayez.":lang==="en"?"Could not check right now. Try again.":"تعذر التحقق الآن. حاول مرة أخرى.");return false;
+  setUsernameCheck("error",usernameUiLang() ==="fr"?"Impossible de vérifier maintenant. Réessayez.":usernameUiLang() ==="en"?"Could not check right now. Try again.":"تعذر التحقق الآن. حاول مرة أخرى.");return false;
  }
 }
 $("editUsername").onclick=()=>{$("usernameFields").hidden=false;$("editUsername").hidden=true;resetUsernameCheck();$("profileUsername").focus()};
@@ -444,12 +445,12 @@ async function saveProfileUsername(){
  if(!currentUser){$("usernameStatus").textContent="يرجى تسجيل الدخول أولاً.";return}
  const input=$("profileUsername"),btn=$("saveUsername"),status=$("usernameStatus");
  const username=input.value.trim().toLowerCase();input.value=username;
- if(!/^[a-z0-9_]{3,24}$/.test(username)){setUsernameCheck("invalid",lang==="fr"?"Utilisez 3 à 24 caractères : a-z, 0-9 et soulignement uniquement.":lang==="en"?"Use 3–24 characters: a-z, 0-9 and underscore only.":"استخدم 3 إلى 24 حرفاً: a-z و0-9 والشرطة السفلية فقط.");return}
- btn.disabled=true;btn.textContent=lang==="fr"?"Vérification…":lang==="en"?"Checking…":"جارٍ التحقق...";
+ if(!/^[a-z0-9_]{3,24}$/.test(username)){setUsernameCheck("invalid",usernameUiLang() ==="fr"?"Utilisez 3 à 24 caractères : a-z, 0-9 et soulignement uniquement.":usernameUiLang() ==="en"?"Use 3–24 characters: a-z, 0-9 and underscore only.":"استخدم 3 إلى 24 حرفاً: a-z و0-9 والشرطة السفلية فقط.");return}
+ btn.disabled=true;btn.textContent=usernameUiLang() ==="fr"?"Vérification…":usernameUiLang() ==="en"?"Checking…":"جارٍ التحقق...";
  try{
   const available=await checkUsernameAvailability();
   if(!available)return;
-  btn.textContent=lang==="fr"?"Enregistrement…":lang==="en"?"Saving…":"جارٍ الحفظ...";
+  btn.textContent=usernameUiLang() ==="fr"?"Enregistrement…":usernameUiLang() ==="en"?"Saving…":"جارٍ الحفظ...";
   const {data:rows,error}=await withAccountTimeout(db.from("profiles").update({username,updated_at:new Date().toISOString()}).eq("id",currentUser.id).select("id"));
   if(error)throw error;
   if(!rows?.length){
@@ -457,12 +458,12 @@ async function saveProfileUsername(){
    const {error:insertError}=await withAccountTimeout(db.from("profiles").insert({id:currentUser.id,display_name:displayName,avatar_url:currentAvatarUrl===fallback?null:currentAvatarUrl,username}));
    if(insertError)throw insertError;
   }
-  renderUsernameSummary();showUsernameLink(username);status.textContent=lang==="fr"?"Nom d’utilisateur enregistré.":lang==="en"?"Username saved successfully.":"تم حفظ اسم المستخدم بنجاح.";showToast("تم حفظ اسم المستخدم بنجاح.");
+  renderUsernameSummary();showUsernameLink(username);status.textContent=usernameUiLang() ==="fr"?"Nom d’utilisateur enregistré.":usernameUiLang() ==="en"?"Username saved successfully.":"تم حفظ اسم المستخدم بنجاح.";showToast("تم حفظ اسم المستخدم بنجاح.");
  }catch(error){
-  if(error?.code==="23505"){setUsernameCheck("taken",lang==="fr"?"Ce nom d’utilisateur n’est pas disponible.":lang==="en"?"This username is unavailable.":"اسم المستخدم غير متوفر، اختر اسماً آخر.");}
-  else if(error?.code==="23514")setUsernameCheck("invalid",lang==="fr"?"Ce nom d’utilisateur est invalide ou réservé.":lang==="en"?"That username is invalid or reserved.":"اسم المستخدم غير مقبول أو محجوز.");
+  if(error?.code==="23505"){setUsernameCheck("taken",usernameUiLang() ==="fr"?"Ce nom d’utilisateur n’est pas disponible.":usernameUiLang() ==="en"?"This username is unavailable.":"اسم المستخدم غير متوفر، اختر اسماً آخر.");}
+  else if(error?.code==="23514")setUsernameCheck("invalid",usernameUiLang() ==="fr"?"Ce nom d’utilisateur est invalide ou réservé.":usernameUiLang() ==="en"?"That username is invalid or reserved.":"اسم المستخدم غير مقبول أو محجوز.");
   else setUsernameCheck("error","تعذر حفظ اسم المستخدم: "+(error?.message||"خطأ غير معروف"));
- }finally{btn.disabled=false;btn.textContent=lang==="fr"?"Enregistrer":lang==="en"?"Save":"حفظ"}
+ }finally{btn.disabled=false;btn.textContent=usernameUiLang() ==="fr"?"Enregistrer":usernameUiLang() ==="en"?"Save":"حفظ"}
 }
 function showUsernameLink(username){
  const link=$("usernameLink"),copy=$("copyUsernameLink");if(!link||!copy)return;
@@ -472,7 +473,7 @@ function showUsernameLink(username){
 $("profileUsername").addEventListener("input",()=>{
  const input=$("profileUsername");input.value=input.value.toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,24);
  if(usernameCheckTimer)clearTimeout(usernameCheckTimer);
- const value=input.value;usernameCheckSequence++;setUsernameCheck(value.length?"checking":"idle",value.length?(lang==="fr"?"Vérification…":lang==="en"?"Checking…":"جارٍ التحقق…"):"");
+ const value=input.value;usernameCheckSequence++;setUsernameCheck(value.length?"checking":"idle",value.length?(usernameUiLang() ==="fr"?"Vérification…":usernameUiLang() ==="en"?"Checking…":"جارٍ التحقق…"):"");
  usernameCheckTimer=setTimeout(()=>checkUsernameAvailability(),450);
 });
 $("saveUsername").addEventListener("click",saveProfileUsername);
