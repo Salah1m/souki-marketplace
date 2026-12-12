@@ -155,7 +155,66 @@ main{max-width:660px;margin:16px auto 34px}
 #bioStatus:empty{display:none}
 @media(max-width:560px){.bio-inline{margin-top:11px;padding-top:10px;gap:6px}#profileBio{height:54px;min-height:54px;font-size:12px}.bio-save{min-height:32px;padding:5px 12px}}
 </style><script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
-<link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script></head>
+<link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script>
+<style id="souki-account-compact-v1">
+/* Compact, refined account editor — presentation only; keep existing behavior intact. */
+main{width:min(620px,calc(100% - 28px));margin:18px auto 34px}
+main>.card{padding:18px;border-radius:20px}
+.account-heading{margin-bottom:15px}
+.account-heading .eyebrow{font-size:9px;padding:4px 9px;letter-spacing:1.4px}
+.account-heading h1{font-size:22px;margin:7px 0 2px}
+.account-heading p{font-size:12px;line-height:1.55}
+.profile-hero{padding:15px;border-radius:17px;margin-bottom:12px}
+.profile-hero .identity{gap:11px}
+.profile-hero .avatar,.profile-hero .avatar-wrap{width:68px;height:68px;flex-basis:68px}
+.profile-hero .avatar{border-width:2px}
+.avatar-edit{width:27px;height:27px;font-size:14px;border-width:2px}
+.profile-tag{font-size:9px;padding:3px 8px;margin-bottom:4px}
+.profile-display-name{font-size:16px;margin-bottom:2px}
+.profile-hero .email{font-size:11px}
+.profile-hero .hint{font-size:10px;line-height:1.4;margin-top:3px}
+.name-edit-button{width:25px;height:25px;min-width:25px;font-size:13px}
+.bio-inline{margin-top:10px;padding-top:10px;gap:6px}
+.bio-inline-top strong,.username-inline label{font-size:12px}
+#bioCount{font-size:9px}
+#profileBio{height:48px;min-height:48px;max-height:64px;padding:7px 9px;border-radius:9px;font-size:11px;line-height:1.45}
+.bio-inline-bottom{min-height:30px}
+#bioStatus{font-size:9px}
+.bio-save{min-height:30px;padding:5px 11px;border-radius:8px;font-size:10px}
+.username-inline{margin-top:10px;padding-top:10px;gap:6px}
+.username-inline label{margin:0}
+.username-inline input{min-height:39px;padding:8px 10px;border-radius:9px;font-size:12px}
+.username-help,.username-status{font-size:9px;line-height:1.45}
+.username-tools{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+.username-tools button{min-height:30px;padding:5px 10px;border-radius:8px;font-size:10px;white-space:nowrap}
+#usernameLink{display:block;padding:7px 9px;border:1px solid rgba(8,116,67,.16);border-radius:8px;background:rgba(8,116,67,.06);font-size:10px;line-height:1.45}
+.section-kicker.actions-heading{margin:15px 0 8px;font-size:12px}
+.account-actions{gap:7px}
+.action-link{min-height:56px;padding:8px 10px;border-radius:12px;gap:8px}
+.action-icon{width:34px;height:34px;flex-basis:34px;border-radius:10px;font-size:16px}
+.action-link strong{font-size:11px}
+.action-link small{font-size:9px}
+.action-arrow{font-size:18px}
+.logout{min-height:40px;margin-top:10px;padding:9px 12px;border-radius:10px;font-size:11px}
+@media(max-width:560px){
+ main{width:calc(100% - 24px);margin:10px auto 22px}
+ main>.card{padding:13px;border-radius:17px}
+ .profile-hero{padding:12px;border-radius:14px}
+ .profile-hero .avatar,.profile-hero .avatar-wrap{width:62px;height:62px;flex-basis:62px}
+ .profile-display-name{font-size:15px}
+ .username-tools{gap:5px}
+ .username-tools button{font-size:9px;padding:5px 8px}
+ .account-actions{grid-template-columns:1fr 1fr}
+ .action-link{min-height:54px;padding:7px 8px;gap:6px}
+ .action-link small{display:none}
+}
+@media(max-width:380px){
+ .account-actions{grid-template-columns:1fr}
+ .username-tools{flex-wrap:wrap}
+}
+</style>
+
+</head>
 <body>
 <header><div class="nav"><a class="brand" href="./">سوقي · SOUKI</a><a class="back" href="./">← العودة إلى السوق</a></div></header>
 <main><section class="card">
