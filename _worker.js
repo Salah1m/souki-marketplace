@@ -24,7 +24,10 @@ export default {
 
     if (segments.length === 1 && /^[a-z0-9_]{3,24}$/i.test(segments[0])) {
       const username = segments[0].toLowerCase();
-      const sellerUrl = new URL("/seller.html", url.origin);
+      // Fetch the static seller page through a neutral internal hostname.
+      // Using the public preview hostname here can trigger preview-host redirects
+      // during the internal asset lookup and cause ERR_TOO_MANY_REDIRECTS.
+      const sellerUrl = new URL("https://assets.local/seller.html");
       sellerUrl.searchParams.set("username", username);
 
       // Preserve other query parameters while ensuring the path username wins.
