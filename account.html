@@ -135,22 +135,18 @@ main{max-width:660px;margin:16px auto 34px}
  .action-link{min-height:68px;padding:10px 11px}
 }
 
-/* Profile bio editor */
-.bio-panel{margin:0 0 22px;padding:17px;border:1px solid var(--line);border-radius:18px;background:var(--surface, #fff);display:grid;gap:12px}
-.bio-heading{display:flex;align-items:center;gap:10px}
-.bio-icon{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:13px;background:var(--soft,#edf7f0);font-size:21px}
-.bio-heading>div{display:grid;gap:3px;min-width:0}
-.bio-heading strong{font-size:15px;font-weight:900;color:var(--ink)}
-.bio-heading small{font-size:11px;line-height:1.5;color:var(--muted)}
-#profileBio{display:block;width:100%;min-height:94px;resize:vertical;border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--input-bg,var(--bg,#f7faf7));color:var(--ink);font:inherit;line-height:1.7;outline:none}
-#profileBio:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(8,116,67,.10)}
-.bio-footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
-#bioCount{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
-.bio-save{min-height:42px;padding:9px 16px;background:var(--green);color:#fff;border-radius:11px;font-size:13px}
+/* Compact profile bio editor inside the identity card */
+.bio-inline{position:relative;z-index:1;margin-top:13px;padding-top:12px;border-top:1px solid rgba(50,100,70,.18);display:grid;gap:7px}
+.bio-inline-top,.bio-inline-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bio-inline-top strong{font-size:13px;font-weight:900;color:#183c2a}
+#bioCount{font-size:10px;color:#607568;font-variant-numeric:tabular-nums}
+#profileBio{display:block;width:100%;height:56px;min-height:56px;max-height:72px;resize:vertical;border:1px solid rgba(70,120,85,.24);border-radius:10px;padding:8px 10px;background:rgba(255,255,255,.72);color:#183c2a;font:inherit;font-size:12px;line-height:1.55;outline:none}
+#profileBio:focus{border-color:var(--green);box-shadow:0 0 0 2px rgba(8,116,67,.10)}
+.bio-save{min-height:34px;padding:6px 13px;background:var(--green);color:#fff;border-radius:9px;font-size:11px}
 .bio-save:disabled{opacity:.6;cursor:wait}
-.bio-status{min-height:0;font-size:12px;line-height:1.6;color:var(--green)}
-.bio-status:empty{display:none}
-@media(max-width:560px){.bio-panel{padding:14px;border-radius:16px;margin-bottom:18px}.bio-save{min-height:40px}}
+#bioStatus{font-size:10px;line-height:1.45;color:#087443;min-width:0}
+#bioStatus:empty{display:none}
+@media(max-width:560px){.bio-inline{margin-top:11px;padding-top:10px;gap:6px}#profileBio{height:54px;min-height:54px;font-size:12px}.bio-save{min-height:32px;padding:5px 12px}}
 </style><script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
 <link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script></head>
 <body>
@@ -173,21 +169,17 @@ main{max-width:660px;margin:16px auto 34px}
       </form>
     </div>
   </div>
+  <div class="bio-inline" aria-labelledby="bioHeading">
+    <div class="bio-inline-top"><strong id="bioHeading">السيرة الذاتية</strong><span id="bioCount">0 / 240</span></div>
+    <textarea id="profileBio" maxlength="240" rows="2" placeholder="اكتب نبذة قصيرة عنك أو عن متجرك..."></textarea>
+    <div class="bio-inline-bottom"><span id="bioStatus" role="status" aria-live="polite"></span><button type="button" id="saveBio" class="bio-save">حفظ</button></div>
+  </div>
 </section>
-<div class="followers-summary" aria-live="polite">
-  <span class="followers-icon">👥</span>
-  <div class="followers-copy"><strong id="myFollowersCount">—</strong><span>الأشخاص الذين يتابعونك</span></div>
-  <span class="followers-label">متابعون</span>
-</div>
 <div class="section-kicker actions-heading">خدمات حسابك</div>
 <nav class="account-actions" aria-label="خدمات الحساب">
 <a class="action-link" href="settings.html"><span class="action-icon">⚙️</span><span><strong>إعدادات حسابي</strong><small>اللغة والخصوصية والإشعارات</small></span><span class="action-arrow">‹</span></a>
-<section class="bio-panel" aria-labelledby="bioHeading">
-  <div class="bio-heading"><span class="bio-icon">✍️</span><div><strong id="bioHeading">السيرة الذاتية</strong><small>نبذة قصيرة تظهر للزوار في ملفك الشخصي</small></div></div>
-  <textarea id="profileBio" maxlength="240" rows="3" placeholder="اكتب نبذة قصيرة عنك أو عن متجرك..."></textarea>
-  <div class="bio-footer"><span id="bioCount">0 / 240</span><button type="button" id="saveBio" class="bio-save">حفظ السيرة الذاتية</button></div>
-  <div id="bioStatus" class="bio-status" role="status" aria-live="polite"></div>
-</section>
+<a class="action-link" href="following.html"><span class="action-icon">👥</span><span><strong>البائعون الذين أتابعهم</strong><small>إدارة قائمة المتابعة</small></span><span class="action-arrow">‹</span></a>
+
 <a class="action-link" href="messages.html"><span class="action-icon">💬</span><span><strong>الرسائل</strong><small>تواصل مع المشترين والبائعين</small></span><span class="action-arrow">‹</span></a>
 <a class="action-link admin-entry hidden" id="adminEntry" href="admin.html"><span class="action-icon">🛡️</span><span><strong>لوحة إدارة SOUKI</strong><small>إدارة المنصة ومراقبتها</small></span><span class="action-arrow">‹</span></a>
 </nav>
@@ -204,14 +196,13 @@ let currentUser=null,toastTimer=null,currentAvatarUrl=null,myAdsOffset=0,myAdsLo
 function showToast(message){const el=$("successToast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3200)}
 function withAccountTimeout(promise,ms=12000){return Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error("انتهت مهلة الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة.")),ms))])}
 async function init(){const {data:{session},error}=await withAccountTimeout(db.auth.getSession(),10000);const user=session?.user;if(error||!user){$("notice").classList.remove("hidden");return}currentUser=user;const meta=user.user_metadata||{};$("account").classList.remove("hidden");$("myAdsSection").classList.remove("hidden");$("email").textContent=user.email||"";$("displayName").value=meta.full_name||meta.name||"";$("profileDisplayName").textContent=$("displayName").value||"مرحباً بك";$("displayName").addEventListener("input",()=>{$("profileDisplayName").textContent=$("displayName").value.trim()||"مرحباً بك"});currentAvatarUrl=meta.avatar_url||meta.picture||fallback;$("avatar").src=currentAvatarUrl;
-const [adminResult,profileResult,followersResult]=await Promise.all([
+const [adminResult,profileResult]=await Promise.all([
  withAccountTimeout(db.from("admins").select("user_id").eq("user_id",user.id).maybeSingle()).catch(error=>({data:null,error})),
- withAccountTimeout(db.from("profiles").select("display_name,avatar_url,bio").eq("id",user.id).maybeSingle()).catch(error=>({data:null,error})),
- withAccountTimeout(db.rpc("get_seller_follower_count_v2",{p_seller_id:user.id})).catch(error=>({data:null,error}))
+ withAccountTimeout(db.from("profiles").select("display_name,avatar_url,bio").eq("id",user.id).maybeSingle()).catch(error=>({data:null,error}))
 ]);
 if(adminResult.data)$("adminEntry").classList.remove("hidden");
 if(profileResult.error){console.warn("Account profile:",profileResult.error)}else{const profile=profileResult.data;$("displayName").value=profile?.display_name||meta.full_name||meta.name||"";$("profileDisplayName").textContent=$("displayName").value||"مرحباً بك";currentAvatarUrl=profile?.avatar_url||meta.avatar_url||meta.picture||fallback;$("avatar").src=currentAvatarUrl;$("profileBio").value=profile?.bio||"";$("bioCount").textContent=$("profileBio").value.length+" / 240"}
-if(followersResult.error){console.warn("Account followers count:",followersResult.error);$("myFollowersCount").textContent="—"}else{$("myFollowersCount").textContent=Number(followersResult.data||0).toLocaleString("ar-MA")}
+
 loadMyAds().catch(err=>{console.warn("Account ads:",err);$("myAdsList").innerHTML='<div class="empty-ads">تعذر تحميل إعلاناتك. أعد المحاولة.</div>'})
 $("profileBio").addEventListener("input",()=> $("bioCount").textContent=$("profileBio").value.length+" / 240");
 $("saveBio").onclick=async()=>{
@@ -295,9 +286,9 @@ init().catch(err=>{const box=$("myAdsList");if(box)box.innerHTML="<div class=\"e
  "جارٍ الحفظ...":lang==="fr"?"Enregistrement…":"Saving…",
  "تم حفظ السيرة الذاتية بنجاح.":lang==="fr"?"La bio a été enregistrée.":"Profile bio saved successfully.",
  "تعذر حفظ السيرة الذاتية: ":lang==="fr"?"Impossible d’enregistrer la bio : ":"Could not save profile bio: ",
- "الأشخاص الذين يتابعونك":lang==="fr"?"Personnes qui vous suivent":"People following you",
- "متابعون":lang==="fr"?"Abonnés":"Followers",
  "خدمات حسابك":lang==="fr"?"Services de votre compte":"Account services",
+ "البائعون الذين أتابعهم":lang==="fr"?"Vendeurs suivis":"Sellers I follow",
+ "إدارة قائمة المتابعة":lang==="fr"?"Gérer votre liste d’abonnements":"Manage your following list",
  "إعدادات حسابي":lang==="fr"?"Paramètres du compte":"Account settings",
  "اللغة والخصوصية والإشعارات":lang==="fr"?"Langue, confidentialité et notifications":"Language, privacy and notifications",
  "الرسائل":lang==="fr"?"Messages":"Messages",
