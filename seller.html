@@ -192,6 +192,19 @@ async function init(){
  $("shareProfile").textContent=tr.shareProfile;$("shareProfileTop").setAttribute("aria-label",tr.shareProfile);$("profileSettings").textContent=tr.editProfile;$("followersTabLabel").textContent=tr.followersTab;$("backLink").setAttribute("aria-label",tr.backAria);
  const showError=message=>{$("name").textContent=message;$("followers").textContent="";$("ads").innerHTML='<div class="state">'+esc(message)+'</div>';};
  const timeout=(promise,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error("انتهت مهلة الاتصال أثناء تحميل "+label)),15000))]);
+ // A malformed legacy route may arrive as /seller?username=seller&id=<listing UUID>.
+ // If the ID is an actual listing, open its details instead of recovering its seller profile.
+ if((sellerUsername==="seller"||sellerUsername==="profile")&&sellerId){
+  try{
+   const {data:linkedListing,error:linkedListingError}=await timeout(pub.from("listings").select("id").eq("id",sellerId).maybeSingle(),"تحديد الإعلان");
+   if(!linkedListingError&&linkedListing?.id){
+    const listingUrl=new URL("/listing.html",location.origin);
+    listingUrl.searchParams.set("id",linkedListing.id);
+    location.replace(listingUrl.href);
+    return;
+   }
+  }catch(error){console.warn("Malformed seller route recovery:",error)}
+ }
  if(!sellerId&&!sellerUsername){showError("رابط الملف الشخصي غير صحيح.");return;}
  // لا نجعل تحميل الملف الشخصي متوقفاً على استعادة جلسة تسجيل الدخول.
  // في بعض متصفحات الهاتف قد تتأخر getSession؛ لذلك نمنحها مهلة قصيرة
