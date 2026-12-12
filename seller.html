@@ -201,7 +201,15 @@ async function init(){
   new Promise(resolve=>setTimeout(()=>resolve({data:{session:null}}),1800))
  ]).catch(error=>{console.warn("Seller session check:",error);return {data:{session:null}}});
  const profileQuery=pub.from("profiles").select("id,username,display_name,avatar_url,bio,cover_url,is_verified");
- const profilePromise=timeout((sellerUsername?profileQuery.eq("username",sellerUsername):profileQuery.eq("id",sellerId)).maybeSingle(),"الملف الشخصي");
+ const profilePromise=timeout((async()=>{
+  const first=await (sellerUsername?profileQuery.eq("username",sellerUsername):profileQuery.eq("id",sellerId)).maybeSingle();
+  if(!first.error&&first.data)return first;
+  console.warn("Seller profile primary query failed; retrying with essential public fields:",first.error||"No profile row");
+  // Fallback for preview/API schema-cache or optional-column mismatches.
+  // Keep both legacy UUID links and username links resolvable.
+  const fallback=pub.from("profiles").select("id,display_name,avatar_url,bio,is_verified");
+  return await (sellerUsername?fallback.eq("username",sellerUsername):fallback.eq("id",sellerId)).maybeSingle();
+ })(),"الملف الشخصي");
  const [sessionResult,profileResult]=await Promise.all([sessionPromise,profilePromise]);
  const user=sessionResult.data?.session?.user||null;
  if(profileResult.error)console.error("Seller profile:",profileResult.error);
