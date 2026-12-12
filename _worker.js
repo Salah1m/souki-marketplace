@@ -7,37 +7,35 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Never rewrite non-navigation requests or existing file paths.
+    // Non-navigation requests and methods must pass through unchanged.
     if (request.method !== "GET" && request.method !== "HEAD") {
       return env.ASSETS.fetch(request);
     }
 
-    // Serve existing Pages assets/routes first.
-    const assetResponse = await env.ASSETS.fetch(request);
-    if (assetResponse.status !== 404) {
-      return assetResponse;
-    }
-
-    // Only a single, clean username segment can become a seller route.
-    let segment;
+    // Resolve a single clean username BEFORE checking static assets.
+    // Pages may serve index.html with status 200 for unknown paths, so
+    // checking ASSETS first can incorrectly return the homepage for /username.
+    let segments;
     try {
-      segment = decodeURIComponent(url.pathname.split("/").filter(Boolean).join("/"));
+      segments = url.pathname.split("/").filter(Boolean).map(decodeURIComponent);
     } catch {
-      return assetResponse;
+      return env.ASSETS.fetch(request);
     }
 
-    if (!/^[a-z0-9_]{3,24}$/.test(segment)) {
-      return assetResponse;
+    if (segments.length === 1 && /^[a-z0-9_]{3,24}$/i.test(segments[0])) {
+      const username = segments[0].toLowerCase();
+      const sellerUrl = new URL("/seller.html", url.origin);
+      sellerUrl.searchParams.set("username", username);
+
+      // Preserve other query parameters while ensuring the path username wins.
+      for (const [key, value] of url.searchParams) {
+        if (key !== "username") sellerUrl.searchParams.append(key, value);
+      }
+
+      return env.ASSETS.fetch(new Request(sellerUrl.toString(), request));
     }
 
-    const sellerUrl = new URL("/seller.html", url.origin);
-    sellerUrl.searchParams.set("username", segment);
-
-    // Preserve other query parameters while ensuring the path username wins.
-    for (const [key, value] of url.searchParams) {
-      if (key !== "username") sellerUrl.searchParams.append(key, value);
-    }
-
-    return env.ASSETS.fetch(new Request(sellerUrl.toString(), request));
+    // All other paths retain their existing static-site behavior.
+    return env.ASSETS.fetch(request);
   },
 };
