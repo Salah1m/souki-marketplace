@@ -10,8 +10,14 @@ export default {
     // Clone the original URL so the ASSETS binding receives the same
     // Pages deployment hostname, changing only the path/query when needed.
     const assetUrl = new URL(request.url);
-    const fetchAsset = (targetUrl) =>
-      env.ASSETS.fetch(new Request(targetUrl.toString(), request));
+    const fetchAsset = (targetUrl) => {
+      // For ordinary static files, pass the original Pages request directly
+      // to the asset handler. Only construct a new request for username rewrites.
+      if (targetUrl.href === originalUrl.href) {
+        return env.ASSETS.fetch(request);
+      }
+      return env.ASSETS.fetch(new Request(targetUrl.toString(), request));
+    };
 
     // Non-navigation requests and methods pass through unchanged.
     if (request.method !== "GET" && request.method !== "HEAD") {
