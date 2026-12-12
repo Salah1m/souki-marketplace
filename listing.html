@@ -251,7 +251,7 @@ async function load(){
  const listingViews=0;
  const p=prefResult?.data;if(p){preferredCurrency=p.currency||"MAD";if(p.theme==="dark")document.body.classList.add("souki-dark");}
  const sellerProfile=sellerResult?.data||null;
- const sellerProfileUrl=sellerProfile?.username?("seller.html?username="+encodeURIComponent(sellerProfile.username)):("seller.html?id="+encodeURIComponent(data.seller_id));
+ const sellerProfileUrl=sellerProfile?.username?("/"+encodeURIComponent(sellerProfile.username)):("seller.html?id="+encodeURIComponent(data.seller_id));
  const saleRows=salesResult?.data||[];
  const reviewMarkup="";
  if(error||!data||(data.status!=="active"&&user?.id!==data.seller_id)){root.textContent="تعذر العثور على الإعلان. ربما تم حذفه أو إيقافه.";return;}
