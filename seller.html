@@ -11,7 +11,7 @@
 <meta property="og:description" content="اكتشف الملف الشخصي وإعلانات البائع على سوقي SOUKI.">
 <meta property="og:url" content="https://mysouki.com/seller.html">
 <meta property="og:image" content="https://mysouki.com/icons/souki.svg">
-<script id="souki-seller-canonical-bootstrap">(()=>{try{const p=new URLSearchParams(location.search).get("id");if(!p)return;const u=new URL("/seller.html",location.origin);u.searchParams.set("id",p);const c=document.querySelector('link[rel="canonical"]');if(c)c.href=u.href;const o=document.querySelector('meta[property="og:url"]');if(o)o.content=u.href;}catch(e){}})();</script>
+<script id="souki-seller-canonical-bootstrap">(()=>{try{const q=new URLSearchParams(location.search);const path=decodeURIComponent(location.pathname.split("/").filter(Boolean).join("/"));const username=(q.get("username")||(/^[a-z0-9_]{3,24}$/.test(path)?path:"")).toLowerCase();const id=q.get("id");let canonical="https://mysouki.com/seller.html";if(username){const u=new URL("/seller.html","https://mysouki.com");u.searchParams.set("username",username);canonical=u.href;}else if(id){const u=new URL("/seller.html",location.origin);u.searchParams.set("id",id);canonical=u.href;}const c=document.querySelector('link[rel="canonical"]');if(c)c.href=canonical;const o=document.querySelector('meta[property="og:url"]');if(o)o.content=canonical;}catch(e){}})();</script>
 <title>ملف البائع | SOUKI سوقي</title>
 
 <style>
@@ -95,7 +95,7 @@ if(!window.supabase?.createClient){
 <script>
 const SUPABASE_URL="https://fvaffhfopoxgrofyilqx.supabase.co",KEY="sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX";
 const db=window.supabase.createClient(SUPABASE_URL,KEY),pub=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
-const $=id=>document.getElementById(id),profileParams=new URLSearchParams(location.search),sellerUsername=(profileParams.get("username")||"").trim().toLowerCase();let sellerId=profileParams.get("id");
+const $=id=>document.getElementById(id),profileParams=new URLSearchParams(location.search),sellerPath=decodeURIComponent(location.pathname.split("/").filter(Boolean).join("/")),sellerUsername=(profileParams.get("username")||(/^[a-z0-9_]{3,24}$/i.test(sellerPath)?sellerPath:"")).trim().toLowerCase();let sellerId=profileParams.get("id");
 const lang=(()=>{try{return localStorage.getItem("souki-language")||"ar"}catch(e){return"ar"}})();
 const isFr=lang==="fr",isEn=lang==="en";
 document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
@@ -201,7 +201,15 @@ async function init(){
   new Promise(resolve=>setTimeout(()=>resolve({data:{session:null}}),1800))
  ]).catch(error=>{console.warn("Seller session check:",error);return {data:{session:null}}});
  const profileQuery=pub.from("profiles").select("id,username,display_name,avatar_url,bio,cover_url,is_verified");
- const profilePromise=timeout((sellerUsername?profileQuery.eq("username",sellerUsername):profileQuery.eq("id",sellerId)).maybeSingle(),"الملف الشخصي");
+ const profilePromise=timeout((async()=>{
+  const first=await (sellerUsername?profileQuery.eq("username",sellerUsername):profileQuery.eq("id",sellerId)).maybeSingle();
+  if(!first.error&&first.data)return first;
+  console.warn("Seller profile primary query failed; retrying with essential public fields:",first.error||"No profile row");
+  // Fallback for preview/API schema-cache or optional-column mismatches.
+  // Keep both legacy UUID links and username links resolvable.
+  const fallback=pub.from("profiles").select("id,display_name,avatar_url,bio,is_verified");
+  return await (sellerUsername?fallback.eq("username",sellerUsername):fallback.eq("id",sellerId)).maybeSingle();
+ })(),"الملف الشخصي");
  const [sessionResult,profileResult]=await Promise.all([sessionPromise,profilePromise]);
  const user=sessionResult.data?.session?.user||null;
  if(profileResult.error)console.error("Seller profile:",profileResult.error);
@@ -275,7 +283,7 @@ async function init(){
   setupSellerInfiniteScroll();
  }
  const btn=$("follow");
- const shareProfile=async()=>{const url=profile?.username?new URL("seller.html?username="+encodeURIComponent(profile.username),location.href).href:location.href.split("#")[0];const shareTitle=isFr?"Partager le profil":isEn?"Share profile":"مشاركة الملف الشخصي";const copyProfileLink=async()=>{try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url)}else{const field=document.createElement("textarea");field.value=url;field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();const copied=document.execCommand("copy");field.remove();if(!copied)throw new Error("copy-unavailable")}["shareProfile","shareProfileTop"].forEach(id=>{const el=$(id);if(el)el.textContent="✓"});setTimeout(()=>{const a=$("shareProfile");if(a)a.textContent=tr.shareProfile;const b=$("shareProfileTop");if(b)b.textContent="↗"},2200)}catch(error){prompt(isFr?"Copiez le lien du profil":isEn?"Copy profile link":"انسخ رابط الملف الشخصي",url)}};try{if(window.SoukiNativeShare&&typeof window.SoukiNativeShare.share==="function"){window.SoukiNativeShare.share(shareTitle,url);return}if(typeof navigator.share==="function"){await navigator.share({title:shareTitle,text:isFr?"Découvrez ce profil sur SOUKI":isEn?"View this seller on SOUKI":"شاهد هذا الملف الشخصي على سوقي",url});return}await copyProfileLink()}catch(error){if(error?.name==="AbortError")return;console.warn("Profile share:",error);await copyProfileLink()}};
+ const shareProfile=async()=>{const url=profile?.username?new URL("/seller.html?username="+encodeURIComponent(profile.username),location.origin).href:location.href.split("#")[0];const shareTitle=isFr?"Partager le profil":isEn?"Share profile":"مشاركة الملف الشخصي";const copyProfileLink=async()=>{try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url)}else{const field=document.createElement("textarea");field.value=url;field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();const copied=document.execCommand("copy");field.remove();if(!copied)throw new Error("copy-unavailable")}["shareProfile","shareProfileTop"].forEach(id=>{const el=$(id);if(el)el.textContent="✓"});setTimeout(()=>{const a=$("shareProfile");if(a)a.textContent=tr.shareProfile;const b=$("shareProfileTop");if(b)b.textContent="↗"},2200)}catch(error){prompt(isFr?"Copiez le lien du profil":isEn?"Copy profile link":"انسخ رابط الملف الشخصي",url)}};try{if(window.SoukiNativeShare&&typeof window.SoukiNativeShare.share==="function"){window.SoukiNativeShare.share(shareTitle,url);return}if(typeof navigator.share==="function"){await navigator.share({title:shareTitle,text:isFr?"Découvrez ce profil sur SOUKI":isEn?"View this seller on SOUKI":"شاهد هذا الملف الشخصي على سوقي",url});return}await copyProfileLink()}catch(error){if(error?.name==="AbortError")return;console.warn("Profile share:",error);await copyProfileLink()}};
  $("shareProfile").onclick=shareProfile;$("shareProfileTop").onclick=shareProfile;
  $("cover").addEventListener("click",()=>{if(owner)$("coverFile").click()});
  $("coverFile").addEventListener("click",e=>e.stopPropagation());
