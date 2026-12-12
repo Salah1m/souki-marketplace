@@ -130,11 +130,16 @@ function sellerAdCard(ad,owner){
  const images=Array.isArray(ad.image_urls)?ad.image_urls.filter(url=>typeof url==="string"&&/^https?:\/\//i.test(url)):[];
  const original=images[0]||"https://www.gravatar.com/avatar/?d=mp";
  const backup=images.find(url=>url!==original)||"";
- return '<article class="product"><a class="product-link" href="listing.html?id='+encodeURIComponent(ad.id)+'"><div class="photo"><img loading="lazy" fetchpriority="auto" decoding="async" src="'+esc(original)+'" data-original-src="'+esc(original)+'" data-fallback-src="'+esc(backup)+'" alt="'+esc(ad.title)+'"></div><div class="body"><div class="title">'+esc(ad.title)+'</div><div class="price">'+sellerPrice(ad)+(ad.is_negotiable?' <small>· '+(isFr?"Prix négociable":isEn?"Negotiable price":"السعر قابل للتفاوض")+'</small>':"")+'</div><div class="meta">📍 '+esc(sellerCity(ad.city))+'</div></div></a>'+(owner?'<button class="listing-share" type="button" data-listing-id="'+esc(ad.id)+'">↗ '+esc(tr.shareAd)+'</button>':'')+'</article>';
+ return '<article class="product"><a class="product-link" href="listing.html?id='+encodeURIComponent(ad.id)+'"><div class="photo"><img loading="lazy" fetchpriority="auto" decoding="async" src="'+esc(listingThumbnailUrl(original))+'" data-original-src="'+esc(original)+'" data-fallback-src="'+esc(backup)+'" alt="'+esc(ad.title)+'"></div><div class="body"><div class="title">'+esc(ad.title)+'</div><div class="price">'+sellerPrice(ad)+(ad.is_negotiable?' <small>· '+(isFr?"Prix négociable":isEn?"Negotiable price":"السعر قابل للتفاوض")+'</small>':"")+'</div><div class="meta">📍 '+esc(sellerCity(ad.city))+'</div></div></a>'+(owner?'<button class="listing-share" type="button" data-listing-id="'+esc(ad.id)+'">↗ '+esc(tr.shareAd)+'</button>':'')+'</article>';
 }
 function bindSellerImageFallback(root){
  root.querySelectorAll(".product .photo img[data-original-src]").forEach(img=>{
   img.onerror=()=>{
+   if(!img.dataset.originalTried){
+    img.dataset.originalTried="1";
+    img.src=img.dataset.originalSrc;
+    return;
+   }
    const backup=img.dataset.fallbackSrc;
    if(backup&&!img.dataset.fallbackTried){
     img.dataset.fallbackTried="1";
@@ -275,8 +280,37 @@ async function init(){
   setupSellerInfiniteScroll();
  }
  const btn=$("follow");
- const shareProfile=async()=>{const url=profile?.username?new URL("/"+encodeURIComponent(profile.username),location.origin).href:location.href.split("#")[0];const shareTitle=isFr?"Partager le profil":isEn?"Share profile":"مشاركة الملف الشخصي";const copyProfileLink=async()=>{try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url)}else{const field=document.createElement("textarea");field.value=url;field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();const copied=document.execCommand("copy");field.remove();if(!copied)throw new Error("copy-unavailable")}["shareProfile","shareProfileTop"].forEach(id=>{const el=$(id);if(el)el.textContent="✓"});setTimeout(()=>{const a=$("shareProfile");if(a)a.textContent=tr.shareProfile;const b=$("shareProfileTop");if(b)b.textContent="↗"},2200)}catch(error){prompt(isFr?"Copiez le lien du profil":isEn?"Copy profile link":"انسخ رابط الملف الشخصي",url)}};try{if(window.SoukiNativeShare&&typeof window.SoukiNativeShare.share==="function"){window.SoukiNativeShare.share(shareTitle,url);return}if(typeof navigator.share==="function"){await navigator.share({title:shareTitle,text:isFr?"Découvrez ce profil sur SOUKI":isEn?"View this seller on SOUKI":"شاهد هذا الملف الشخصي على سوقي",url});return}await copyProfileLink()}catch(error){if(error?.name==="AbortError")return;console.warn("Profile share:",error);await copyProfileLink()}};
+ const shareProfile=async()=>{const url=profile?.username?new URL("/"+encodeURIComponent(profile.username),"https://beta.mysouki.com").href:location.href.split("#")[0];const shareTitle=isFr?"Partager le profil":isEn?"Share profile":"مشاركة الملف الشخصي";const copyProfileLink=async()=>{try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url)}else{const field=document.createElement("textarea");field.value=url;field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();const copied=document.execCommand("copy");field.remove();if(!copied)throw new Error("copy-unavailable")}["shareProfile","shareProfileTop"].forEach(id=>{const el=$(id);if(el)el.textContent="✓"});setTimeout(()=>{const a=$("shareProfile");if(a)a.textContent=tr.shareProfile;const b=$("shareProfileTop");if(b)b.textContent="↗"},2200)}catch(error){prompt(isFr?"Copiez le lien du profil":isEn?"Copy profile link":"انسخ رابط الملف الشخصي",url)}};try{if(window.SoukiNativeShare&&typeof window.SoukiNativeShare.share==="function"){window.SoukiNativeShare.share(shareTitle,url);return}if(typeof navigator.share==="function"){await navigator.share({title:shareTitle,text:isFr?"Découvrez ce profil sur SOUKI":isEn?"View this seller on SOUKI":"شاهد هذا الملف الشخصي على سوقي",url});return}await copyProfileLink()}catch(error){if(error?.name==="AbortError")return;console.warn("Profile share:",error);await copyProfileLink()}};
+
  $("shareProfile").onclick=shareProfile;$("shareProfileTop").onclick=shareProfile;
+ // مشاركة الإعلان من بطاقة البائع عبر قائمة المشاركة الأصلية للهاتف.
+ $("ads").addEventListener("click",async event=>{
+  const shareButton=event.target.closest(".listing-share");
+  if(!shareButton)return;
+  const listingId=shareButton.dataset.listingId;
+  if(!listingId)return;
+  const listingUrl=new URL("/listing.html?id="+encodeURIComponent(listingId),"https://beta.mysouki.com").href;
+  const listingTitle=shareButton.closest(".product")?.querySelector(".title")?.textContent?.trim()||tr.shareAd;
+  const shareText=isFr?"Découvrez cette annonce sur SOUKI":isEn?"Check out this listing on SOUKI":"شاهد هذا الإعلان على سوقي";
+  shareButton.disabled=true;
+  try{
+   if(window.SoukiNativeShare&&typeof window.SoukiNativeShare.share==="function"){
+    await window.SoukiNativeShare.share(listingTitle,listingUrl);
+   }else if(typeof navigator.share==="function"){
+    await navigator.share({title:listingTitle,text:shareText,url:listingUrl});
+   }else{
+    const field=document.createElement("textarea");field.value=listingUrl;field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();
+    const copied=document.execCommand("copy");field.remove();
+    if(!copied)throw new Error("copy-unavailable");
+    alert(tr.copied);
+   }
+  }catch(error){
+   if(error?.name!=="AbortError"){
+    console.warn("Listing share:",error);
+    try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(listingUrl);alert(tr.copied)}else{prompt(tr.shareAd,listingUrl)}}catch(copyError){prompt(tr.shareAd,listingUrl)}
+   }
+  }finally{shareButton.disabled=false}
+ });
  $("cover").addEventListener("click",()=>{if(owner)$("coverFile").click()});
  $("coverFile").addEventListener("click",e=>e.stopPropagation());
  $("coverFile").onchange=async()=>{const file=$("coverFile").files?.[0];if(!file)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){alert(file.size>5*1024*1024?"حجم الصورة كبير. اختر صورة لا يتجاوز حجمها 5 ميغابايت.":"هذه الصيغة غير مدعومة حالياً. اختر صورة JPG أو PNG أو WEBP.");$("coverFile").value="";return}try{const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";const path=sellerId+"/profile/cover-"+Date.now()+"."+ext;const {error:uploadError}=await db.storage.from("listing-images").upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;const {data}=db.storage.from("listing-images").getPublicUrl(path);const {data:savedRows,error:saveError}=await db.from("profiles").update({cover_url:data.publicUrl,updated_at:new Date().toISOString()}).eq("id",sellerId).select("id");if(saveError)throw saveError;if(!savedRows?.length)throw new Error("لم يتم العثور على سجل الملف الشخصي لحفظ صورة الغلاف.");$("coverImage").src=data.publicUrl;$("coverImage").hidden=false;$("cover").classList.add("has-image");}catch(error){alert("تعذر حفظ صورة الغلاف: "+error.message);console.error("Cover upload:",error)}finally{$("coverFile").value=""}};
