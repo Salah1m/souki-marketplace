@@ -7,8 +7,10 @@ export async function onRequestGet(context) {
     return context.next();
   }
 
-  const target = new URL(context.request.url);
-  target.pathname = "/seller.html";
+  // ASSETS.fetch matches assets by pathname; its hostname is not meaningful.
+  // Use a neutral internal hostname so preview-host redirect rules cannot
+  // send this internal asset lookup back through the public preview alias.
+  const target = new URL("https://assets.local/seller.html");
   target.searchParams.set("username", username);
 
   return context.env.ASSETS.fetch(new Request(target.toString(), context.request));
