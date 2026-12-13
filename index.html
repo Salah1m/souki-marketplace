@@ -660,7 +660,9 @@ async function loadMoreListings(){
   ads=[...ads,...reorderMarketplaceFeed(next)];
   listingOffset+=(data||[]).length;
   listingHasMore=(data||[]).length===LISTING_PAGE_SIZE;
-  renderRecommendations();renderAds();
+  // Recommendations are selected once for the feed session. Recomputing them
+  // on every pagination batch resets recommendationIds and changes existing cards.
+  renderAds();
   loadListingViewCounts().catch(error=>console.warn("Listing view counts:",error));
   try{localStorage.setItem(LISTINGS_CACHE_KEY,JSON.stringify(ads))}catch(e){}
  }catch(error){console.warn("SOUKI load more:",error);toast(lang==="ar"?"تعذر تحميل المزيد. حاول مرة أخرى.":lang==="fr"?"Impossible de charger plus. Réessayez.":"Could not load more listings. Try again.");}
