@@ -786,7 +786,7 @@ if(isSoukiAndroidApp){
  let lastAppHiddenAt=0;
  let listingsRefreshInProgress=false;
  async function refreshHomeListings(){
-  if(document.visibilityState!=="visible"||listingsRefreshInProgress)return;
+  if(document.visibilityState!=="visible"||listingsRefreshInProgress||sessionStorage.getItem("souki-home-scroll-pending")==="1")return;
   listingsRefreshInProgress=true;
   try{await loadListings()}catch(error){console.warn("SOUKI foreground refresh:",error)}
   finally{listingsRefreshInProgress=false}
@@ -801,6 +801,7 @@ if(isSoukiAndroidApp){
    .channel("souki-home-listings-live")
    .on("postgres_changes",{event:"*",schema:"public",table:"listings"},payload=>{
     // Ignore events that cannot affect the active public feed.
+    if(sessionStorage.getItem("souki-home-scroll-pending")==="1")return;
     const row=payload.new||payload.old||{};
     if(payload.eventType!=="DELETE"&&row.status&&row.status!=="active")return;
     scheduleHomeListingsRefresh(350);
