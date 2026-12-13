@@ -671,7 +671,7 @@ async function loadListingsProgressive(){
  const {data,error}=await supabaseClient.from("listings").select("id,seller_id,title,price,is_negotiable,is_free,category,city,product_condition,image_urls,whatsapp,communication_mode,created_at,is_featured,featured_at").eq("status","active").order("is_featured",{ascending:false}).order("created_at",{ascending:false}).range(0,LISTING_PAGE_SIZE-1);
  if(error){console.error("SOUKI listings:",error);if(!hasCache){listingsLoaded=true;renderAds();toast("تعذر تحميل الإعلانات. تحقق من اتصال الإنترنت وحاول مجدداً.")}updateLoadMoreUI();if(returningToSavedFeed)restoreNativeFeedScroll(true);return}
  const freshRows=mapListingRows(data||[]);
- if(returningToSavedFeed&&cachedOrder.length){const freshById=new Map(freshRows.map(item=>[String(item.id),item]));const merged=cachedOrder.map(item=>freshById.get(String(item.id))||item);const known=new Set(merged.map(item=>String(item.id)));ads=[...merged,...freshRows.filter(item=>!known.has(String(item.id)))]}else{ads=reorderMarketplaceFeed(freshRows)}
+ if(cachedOrder.length){const freshById=new Map(freshRows.map(item=>[String(item.id),item]));const merged=cachedOrder.map(item=>freshById.get(String(item.id))||item);const known=new Set(merged.map(item=>String(item.id)));ads=[...merged,...freshRows.filter(item=>!known.has(String(item.id)))]}else{ads=reorderMarketplaceFeed(freshRows)}
  listingOffset=Math.max(listingOffset,(data||[]).length);listingHasMore=(data||[]).length===LISTING_PAGE_SIZE;listingsLoaded=true;if(!returningToSavedFeed)renderRecommendations();renderAds();updateLoadMoreUI();
  try{localStorage.setItem(LISTINGS_CACHE_KEY,JSON.stringify(ads))}catch(e){console.warn("SOUKI cache save:",e)}
  if(returningToSavedFeed)restoreNativeFeedScroll(true);
