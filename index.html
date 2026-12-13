@@ -611,8 +611,9 @@ function init(){
  if(adId)renderDetail(adId);
  // Network-dependent tasks run in the background and no longer block the first screen.
  refreshAccountButton().catch(error=>console.warn("Account status:",error));
+ const returningToSavedHomeFeed=sessionStorage.getItem("souki-home-scroll-pending")==="1";
  const languageBeforePreferences=lang;
- loadPersonalPreferences().then(()=>{if(lang!==languageBeforePreferences)setLang(lang);else renderAds()}).catch(error=>console.warn("Preferences:",error));
+ loadPersonalPreferences().then(()=>{if(returningToSavedHomeFeed)return;if(lang!==languageBeforePreferences)setLang(lang);else renderAds()}).catch(error=>console.warn("Preferences:",error));
  loadListings().catch(error=>{console.error("Listings:",error);if(!listingsLoaded){listingsLoaded=true;renderAds()}});
 }
 const LISTINGS_CACHE_KEY="souki-listings-cache-v2";
@@ -674,8 +675,18 @@ async function loadListingsProgressive(){
  restoreHomeFeedState();
  try{
   const cached=JSON.parse(localStorage.getItem(LISTINGS_CACHE_KEY)||"null");
-  if(Array.isArray(cached)&&cached.length){cachedOrder=cached.slice();ads=cached.slice();listingOffset=cached.length;listingHasMore=true;listingsLoaded=true;hasCache=true;renderAds();if(returningToSavedFeed)restoreNativeFeedScroll(false)}
+  if(Array.isArray(cached)&&cached.length){cachedOrder=cached.slice();ads=cached.slice();listingOffset=cached.length;listingHasMore=true;listingsLoaded=true;hasCache=true;}
  }catch(e){console.warn("SOUKI cache:",e)}
+ // Returning from a listing is a restoration, not a fresh-feed visit. Reuse the
+ // exact cached snapshot and do not let network results or async preferences
+ // rebuild/reorder the cards while the user is returning to their old position.
+ if(returningToSavedFeed&&hasCache){
+  renderAds();updateLoadMoreUI();restoreNativeFeedScroll(true);
+  loadListingViewCounts().catch(error=>console.warn("Listing view counts:",error));
+  loadFavorites().catch(error=>console.warn("Favorites:",error));
+  return;
+ }
+ if(hasCache)renderAds();
  const {data,error}=await supabaseClient.from("listings").select("id,seller_id,title,price,is_negotiable,is_free,category,city,product_condition,image_urls,whatsapp,communication_mode,created_at,is_featured,featured_at").eq("status","active").order("is_featured",{ascending:false}).order("created_at",{ascending:false}).range(0,LISTING_PAGE_SIZE-1);
  if(error){console.error("SOUKI listings:",error);if(!hasCache){listingsLoaded=true;renderAds();toast("تعذر تحميل الإعلانات. تحقق من اتصال الإنترنت وحاول مجدداً.")}updateLoadMoreUI();if(returningToSavedFeed)restoreNativeFeedScroll(true);return}
  const freshRows=mapListingRows(data||[]);
