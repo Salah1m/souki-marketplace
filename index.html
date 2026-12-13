@@ -701,6 +701,15 @@ async function loadListingsProgressive(){
   const cached=JSON.parse(localStorage.getItem(LISTINGS_CACHE_KEY)||"null");
   if(Array.isArray(cached)&&cached.length){cachedOrder=cached.slice();ads=cached.slice();listingOffset=cached.length;listingHasMore=true;listingsLoaded=true;hasCache=true;renderAds();if(returningToSavedFeed)restoreNativeFeedScroll(false)}
  }catch(e){console.warn("SOUKI cache:",e)}
+ // A return from a listing is a continuation of the same browsing session.
+ // Do not query Supabase here: authenticated RLS results or newly published rows
+ // must not replace/reorder the exact feed the visitor left.
+ if(returningToSavedFeed&&hasCache){
+  listingHasMore=true;listingsLoaded=true;updateLoadMoreUI();restoreNativeFeedScroll(true);
+  loadListingViewCounts().catch(error=>console.warn("Listing view counts:",error));
+  loadFavorites().catch(error=>console.warn("Favorites:",error));
+  return;
+ }
  const {data,error}=await supabaseClient.from("listings").select("id,seller_id,title,price,is_negotiable,is_free,category,city,product_condition,image_urls,whatsapp,communication_mode,created_at,is_featured,featured_at").eq("status","active").order("is_featured",{ascending:false}).order("created_at",{ascending:false}).range(0,LISTING_PAGE_SIZE-1);
  if(error){console.error("SOUKI listings:",error);if(!hasCache){listingsLoaded=true;renderAds();toast("تعذر تحميل الإعلانات. تحقق من اتصال الإنترنت وحاول مجدداً.")}updateLoadMoreUI();if(returningToSavedFeed)restoreNativeFeedScroll(true);return}
  const freshRows=mapListingRows(data||[]);
@@ -760,6 +769,14 @@ async function loadListingsNative(){
   const cached=JSON.parse(localStorage.getItem(LISTINGS_CACHE_KEY)||"null");
   if(Array.isArray(cached)){cachedOrder=forceReorder?reorderMarketplaceFeed(cached):cached;ads=cachedOrder;listingsLoaded=true;hasCache=true;renderAds();if(cached.length)restoreNativeFeedScroll(false)}
  }catch(e){console.warn("SOUKI cache:",e)}
+ // Returning from an ad must restore the saved feed verbatim, independent of auth/RLS.
+ if(sessionStorage.getItem("souki-home-scroll-pending")==="1"&&hasCache){
+  listingOffset=ads.length;listingHasMore=true;listingsLoaded=true;updateLoadMoreUI();
+  restoreNativeFeedScroll(true);
+  loadListingViewCounts().catch(error=>console.warn("Listing view counts:",error));
+  loadFavorites().catch(error=>console.warn("Favorites:",error));
+  return;
+ }
  const {data,error}=await supabaseClient.from("listings").select("id,seller_id,title,price,is_negotiable,is_free,category,city,product_condition,image_urls,whatsapp,communication_mode,created_at,is_featured,featured_at").eq("status","active").order("created_at",{ascending:false});
  if(error){console.error("SOUKI listings:",error);if(!hasCache){listingsLoaded=true;renderAds();toast("تعذر تحميل الإعلانات. تحقق من اتصال الإنترنت وحاول مجدداً.")}else restoreNativeFeedScroll(true);return}
  const freshRows=mapListingRows(data);
