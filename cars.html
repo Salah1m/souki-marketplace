@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#087443">
+<title>سيارات للبيع في المغرب | SOUKI سوقي</title>
+<meta name="description" content="اكتشف سيارات للبيع في المغرب على سوقي SOUKI. قارن الإعلانات والأسعار وتواصل مباشرة مع البائعين في مختلف المدن.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://mysouki.com/cars.html">
+<link rel="alternate" hreflang="ar" href="https://mysouki.com/cars.html?lang=ar">
+<link rel="alternate" hreflang="fr" href="https://mysouki.com/cars.html?lang=fr">
+<link rel="alternate" hreflang="en" href="https://mysouki.com/cars.html?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://mysouki.com/cars.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SOUKI | سوقي">
+<meta property="og:title" content="سيارات للبيع في المغرب | SOUKI">
+<meta property="og:description" content="تصفح إعلانات الهواتف والإلكترونيات وتواصل مباشرة مع البائعين في المغرب.">
+<meta property="og:url" content="https://mysouki.com/cars.html">
+<meta property="og:image" content="https://mysouki.com/icons/souki.svg">
+<style>
+:root{--green:#087443;--ink:#18251e;--muted:#68766e;--bg:#f5f7f5;--line:#e3eae4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+.wrap{width:min(1100px,calc(100% - 28px));margin:auto}header{background:#fff;border-bottom:1px solid var(--line)}
+nav{height:64px;display:flex;align-items:center;justify-content:space-between}.brand{font-size:22px;font-weight:900;color:var(--green);text-decoration:none}.home{color:var(--green);font-weight:700;text-decoration:none}
+main{padding:24px 0 48px}.intro{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px}
+h1{font-size:clamp(23px,4vw,34px);margin:0 0 9px}.intro p{color:var(--muted);line-height:1.8;margin:0}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 0}.tools input{width:min(420px,100%);padding:12px 14px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:13px}.item{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden;color:inherit;text-decoration:none;min-width:0}.item img{display:block;width:100%;height:170px;object-fit:cover;background:#edf1ed}.info{padding:10px}.name{font-weight:750;line-height:1.5;min-height:44px}.price{color:var(--green);font-weight:850;margin-top:7px}.meta{font-size:12px;color:var(--muted);margin-top:5px}
+.state{background:#fff;border:1px solid var(--line);padding:22px;border-radius:12px;text-align:center;color:var(--muted);grid-column:1/-1}
+@media(max-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.item img{height:135px}.info{padding:8px}.name{font-size:14px}.intro{padding:17px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header><div class="wrap"><nav><a class="brand" href="/">SOUKI · سوقي</a><a class="home" href="/" id="homeLink">الرئيسية</a></nav></div></header>
+<main class="wrap">
+<section class="intro"><h1 id="heading">سيارات للبيع في المغرب</h1><p id="description">اكتشف إعلانات السيارات الجديدة والمستعملة للبيع في مختلف مدن المغرب. قارن الأسعار والصور وتواصل مباشرة مع البائعين على سوقي.</p></section>
+<div class="tools"><strong id="count">الإعلانات المتاحة</strong><input id="search" type="search" placeholder="ابحث داخل هذه الفئة..." aria-label="Search listings"></div>
+<section class="grid" id="listings" aria-live="polite"><div class="state" id="state">جارٍ تحميل الإعلانات...</div></section>
+</main>
+<script>
+(()=>{
+const SUPABASE_URL="https://fvaffhfopoxgrofyilqx.supabase.co";
+const SUPABASE_KEY="sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX";
+const lang=new URLSearchParams(location.search).get("lang")||"ar";
+const copy={
+ar:{title:"سيارات للبيع في المغرب",desc:"اكتشف إعلانات السيارات الجديدة والمستعملة للبيع في مختلف مدن المغرب. قارن الأسعار والصور وتواصل مباشرة مع البائعين على سوقي.",home:"الرئيسية",count:"الإعلانات المتاحة",search:"ابحث داخل هذه الفئة...",loading:"جارٍ تحميل الإعلانات...",empty:"لا توجد إعلانات نشطة في هذه الفئة حالياً.",error:"تعذر تحميل الإعلانات حالياً. حاول مرة أخرى لاحقاً.",free:"مجاني",neg:"قابل للتفاوض",mad:"درهم"},
+fr:{title:"Voitures à vendre au Maroc | SOUKI",desc:"Découvrez des voitures neuves et d’occasion à vendre partout au Maroc. Consultez les photos et les prix et contactez directement les vendeurs.",home:"Accueil",count:"Annonces disponibles",search:"Rechercher dans cette catégorie...",loading:"Chargement des annonces...",empty:"Aucune annonce active dans cette catégorie pour le moment.",error:"Impossible de charger les annonces. Réessayez plus tard.",free:"Gratuit",neg:"Négociable",mad:"DH"},
+en:{title:"Cars for Sale in Morocco | SOUKI",desc:"Discover new and used cars for sale across Morocco. Browse photos and prices and contact sellers directly.",home:"Home",count:"Available listings",search:"Search this category...",loading:"Loading listings...",empty:"There are no active listings in this category right now.",error:"Could not load listings. Please try again later.",free:"Free",neg:"Negotiable",mad:"MAD"}
+};
+const c=copy[lang]||copy.ar;const rtl=lang!=="en"&&lang!=="fr";
+document.documentElement.lang=lang;document.documentElement.dir=rtl?"rtl":"ltr";
+document.title=c.title;document.getElementById("heading").textContent=c.title;document.getElementById("description").textContent=c.desc;
+document.getElementById("homeLink").textContent=c.home;document.getElementById("count").textContent=c.count;document.getElementById("search").placeholder=c.search;
+const root=document.getElementById("listings"),state=document.getElementById("state"),search=document.getElementById("search");
+const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+let all=[];
+function render(){
+ const q=search.value.trim().toLocaleLowerCase();
+ const rows=all.filter(x=>!q||String(x.title||"").toLocaleLowerCase().includes(q)||String(x.city||"").toLocaleLowerCase().includes(q));
+ if(!rows.length){root.innerHTML='<div class="state">'+escapeHtml(all.length?c.empty:c.empty)+'</div>';return;}
+ root.innerHTML=rows.map(x=>{
+ const img=Array.isArray(x.image_urls)?x.image_urls[0]:"";
+ const price=x.is_free?c.free:(x.price==null?"":Number(x.price).toLocaleString()+(rtl?" ":" ")+c.mad);
+ const title=escapeHtml(x.title||"");
+ return '<a class="item" href="/listing.html?id='+encodeURIComponent(x.id)+'"><img loading="lazy" decoding="async" src="'+escapeHtml(img||"/icons/souki.svg")+'" alt="'+title+'"><div class="info"><div class="name">'+title+'</div><div class="price">'+escapeHtml(price)+(x.is_negotiable?" · "+escapeHtml(c.neg):"")+'</div><div class="meta">'+escapeHtml(x.city||"")+'</div></div></a>';
+ }).join("");
+}
+async function load(){
+ try{
+ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ const categories=["سيارات","Voitures","Voitures","Cars","Cars"];
+ const {data,error}=await db.from("listings").select("id,title,price,is_free,is_negotiable,city,image_urls,created_at").eq("status","active").in("category",categories).order("created_at",{ascending:false}).limit(100);
+ if(error)throw error;all=data||[];render();
+ }catch(e){console.error("SOUKI category page:",e);root.innerHTML='<div class="state">'+escapeHtml(c.error)+'</div>';}
+}
+search.addEventListener("input",render);
+load();
+})();
+</script>
+</body></html>
