@@ -202,20 +202,34 @@ function bindSellerImageFallback(root){
   };
  });
 }
+function sellerFeedColumnCount(){
+ return window.innerWidth<=650?2:window.innerWidth<=900?3:4;
+}
+function distributeSellerFeedCards(cards){
+ const ads=$("ads"),count=sellerFeedColumnCount();
+ const columns=Array.from({length:count},(_,i)=>{
+  const col=document.createElement("div");col.className="seller-feed-column";col.dataset.column=String(i);return col;
+ });
+ ads.replaceChildren(...columns);
+ cards.forEach((card,index)=>columns[index%count].appendChild(card));
+}
 function renderSellerAds(items,owner,append=false){
  if(!items.length&&!append){$("ads").innerHTML='<div class="state">'+esc(tr.noAds)+'</div>';return}
- if(!append){
-  $("ads").innerHTML='<div class="seller-feed-column" data-column="0"></div><div class="seller-feed-column" data-column="1"></div>';
- }
- const columns=$("ads").querySelectorAll(".seller-feed-column");
- if(columns.length!==2)return;
- const startIndex=append?Array.from($("ads").querySelectorAll(".product")).length:0;
- items.forEach((ad,index)=>{
-  const column=columns[(startIndex+index)%2];
-  column.insertAdjacentHTML("beforeend",sellerAdCard(ad,owner));
- });
+ const existing=append?Array.from($("ads").querySelectorAll(".product")):[];
+ const allCards=existing.concat(items.map(ad=>{
+  const holder=document.createElement("div");holder.innerHTML=sellerAdCard(ad,owner);return holder.firstElementChild;
+ }));
+ distributeSellerFeedCards(allCards);
  bindSellerImageFallback($("ads"));
 }
+let sellerFeedLastColumnCount=sellerFeedColumnCount();
+window.addEventListener("resize",()=>{
+ const count=sellerFeedColumnCount();
+ if(count===sellerFeedLastColumnCount)return;
+ sellerFeedLastColumnCount=count;
+ const cards=Array.from($("ads").querySelectorAll(".product"));
+ if(cards.length)distributeSellerFeedCards(cards);
+});
 function updateSellerLoadMoreButton(){
  const wrap=$("sellerLoadMoreWrap");
  if(!wrap)return;
