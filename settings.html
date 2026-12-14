@@ -117,6 +117,8 @@ $("notifications").addEventListener("change",async()=>{
 function applyTheme(theme){const dark=theme==="dark";document.body.classList.toggle("dark",dark);document.body.classList.toggle("souki-dark",dark);document.documentElement.setAttribute("data-souki-theme",dark?"dark":"light");document.documentElement.style.colorScheme=dark?"dark":"light";document.querySelector('meta[name="theme-color"]').content=dark?"#101a14":"#087443";localStorage.setItem("souki-theme",theme)}
 $("theme").addEventListener("change",()=>applyTheme($("theme").value));
 $("language").addEventListener("change",()=>{const v=$("language").value;document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr";localStorage.setItem("souki-language",v);updateCurrencyLabels(v)});
+let settingsDirty=false;
+["language","currency","theme","country","city","notifications"].forEach(id=>$(id).addEventListener("change",()=>{settingsDirty=true;}));
 async function init(){
  const {data:{session},error}=await withTimeout(db.auth.getSession(),10000,"تعذر قراءة جلسة الدخول");const u=session?.user;
  if(error||!u){$("loading").textContent="يرجى تسجيل الدخول أولاً لفتح إعدادات حسابك.";return}
@@ -133,12 +135,13 @@ $("save").onclick=async()=>{
  const values={user_id:user.id,language:$("language").value,currency:$("currency").value,country:$("country").value,city:$("city").value.trim(),theme:$("theme").value,notifications_enabled:$("notifications").checked,updated_at:new Date().toISOString()};
  const {error}=await db.from("user_preferences").upsert(values,{onConflict:"user_id"});
  if(error){$("status").textContent="تعذر حفظ الإعدادات: "+error.message}
- else{$("status").textContent="✅ تم حفظ إعدادات العرض بنجاح.";applyTheme(values.theme);localStorage.setItem("souki-language",values.language);localStorage.setItem("souki-currency",values.currency)}
+ else{settingsDirty=false;$("status").textContent="✅ تم حفظ إعدادات العرض بنجاح.";applyTheme(values.theme);localStorage.setItem("souki-language",values.language);localStorage.setItem("souki-currency",values.currency)}
  btn.disabled=false;btn.textContent="حفظ إعداداتي";
 };
 init().catch(e=>{$("loading").textContent="حدث خطأ أثناء تحميل الصفحة. أعد المحاولة."});
+window.soukiRefreshPage=async()=>{if(settingsDirty)return;await init();};
 </script><script type="module" src="native-auth.js?v=6"></script><script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script>
-  <script src="pull-to-refresh.js?v=1"></script>
+  <script src="pull-to-refresh.js?v=3"></script>
 <script>
 (()=>{const lang=localStorage.getItem("souki-language")||"ar";if(!["fr","en"].includes(lang))return;document.documentElement.lang=lang;document.documentElement.dir="ltr";
 const d=lang==="fr"?{
