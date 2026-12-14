@@ -11,10 +11,12 @@
 <meta property="og:description" content="اكتشف الملف الشخصي وإعلانات البائع على سوقي SOUKI.">
 <meta property="og:url" content="https://mysouki.com/seller.html">
 <meta property="og:image" content="https://mysouki.com/icons/souki.svg">
+<script>if(/SOUKIAndroidApp\/2/i.test(navigator.userAgent))document.documentElement.classList.add("souki-native-app");else document.documentElement.classList.add("souki-web-feed");try{if(sessionStorage.getItem("souki-seller-feed-pending")==="1"){history.scrollRestoration="manual";document.documentElement.classList.add("seller-feed-returning")}}catch(e){}</script>
 <script id="souki-seller-canonical-bootstrap">(()=>{try{const q=new URLSearchParams(location.search),reserved=new Set(["account","add-listing","admin-announcements","admin-new-listings","admin","analytics","announcements","chat","favorites","followers","following","index","language","listing","messages","native-auth","notifications","pull-to-refresh","seller","service-worker","settings","support-admin","support","terms","theme","thumbnail-admin","users","profile","login","logout","register","signup","auth","api"]),path=decodeURIComponent(location.pathname.split("/").filter(Boolean).join("/")).toLowerCase(),candidate=(q.get("username")||path).trim().toLowerCase(),slug=/^[a-z0-9_]{3,24}$/.test(candidate)&&!reserved.has(candidate)?candidate:"",id=q.get("id"),u=new URL(slug?"/"+encodeURIComponent(slug):"/seller.html","https://mysouki.com");if(!slug&&id)u.searchParams.set("id",id);const canonical=document.querySelector('link[rel="canonical"]');if(canonical)canonical.href=u.href;const og=document.querySelector('meta[property="og:url"]');if(og)og.content=u.href;}catch(e){}})();</script>
 <title>ملف البائع | SOUKI سوقي</title>
 
 <style>
+html.seller-feed-returning body{visibility:hidden}
 :root{--green:#087443;--green2:#0b9257;--ink:#18251e;--muted:#6b776f;--bg:#f4f7f4;--line:#e3eae4}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
 header{background:#103c29;border-bottom:1px solid #dce7df}.nav{height:58px;width:min(1050px,calc(100% - 26px));margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:19px;font-weight:900;color:#fff;text-decoration:none;white-space:nowrap}.back{color:#fff;font-size:15px;font-weight:800;text-decoration:none;white-space:nowrap;flex-shrink:0}.nav-actions{display:flex;align-items:center;gap:10px}.nav-icon{width:38px;height:38px;border:0;border-radius:50%;display:grid;place-items:center;background:#ffffff18;color:#fff;font-size:22px;text-decoration:none;cursor:pointer}
@@ -74,61 +76,52 @@ main{width:min(1050px,calc(100% - 24px));margin:14px auto 40px}.profile{backgrou
 .profile-main>.avatar{align-self:start;margin-top:-16px}
 @media(max-width:650px){.profile-main>.avatar{margin-top:-4px}}
 </style><script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
-<link rel="stylesheet" href="theme.css?v=4"><script src="theme.js?v=1"></script><style id="souki-experimental-profile-masonry">
-/* Match seller listings to the approved homepage masonry cards. */
-#ads.grid{
-  display:block!important;
-  column-count:4;
-  column-gap:15px;
-}
-#ads.grid>.product{
-  display:inline-block!important;
-  width:100%!important;
-  margin:0 0 15px!important;
-  break-inside:avoid;
-  vertical-align:top;
-}
-#ads .product .photo{
-  height:auto!important;
-  min-height:0!important;
-  overflow:hidden;
-}
-#ads .product .photo img{
-  display:block;
-  width:100%!important;
-  height:auto!important;
-  max-height:none!important;
-  object-fit:contain!important;
-}
-#ads .product .body{padding:8px 9px!important}
-#ads .product .title{
-  min-height:0!important;
-  height:auto!important;
-  margin:0 0 4px!important;
-  font-size:11px!important;
-  line-height:1.4!important;
-  font-weight:600!important;
-  display:-webkit-box!important;
-  -webkit-line-clamp:1!important;
-  -webkit-box-orient:vertical;
-  overflow:hidden!important;
-}
-#ads .product .price{font-size:14px!important;line-height:1.35;margin-top:3px!important}
-#ads .product .price small{font-size:10px}
-#ads .product .meta{font-size:10px!important;margin-top:6px!important}
-#ads .listing-share{font-size:11px;padding:6px;margin:0 7px 7px;width:calc(100% - 14px)}
-#ads .state{display:block;break-inside:avoid}
+<link rel="stylesheet" href="theme.css?v=4"><script src="theme.js?v=1"></script><style id="souki-stable-seller-feed">
+/* Stable row-based web grid; retain masonry only for the native app. */
+html.souki-web-feed #ads.grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+html.souki-web-feed #ads .seller-feed-column{display:flex;min-width:0;flex-direction:column;gap:12px}
+html.souki-web-feed #ads .seller-feed-column>.product{display:block!important;width:100%!important;min-width:0;margin:0!important}
+html.souki-web-feed #ads .product .photo{display:block;width:100%;height:auto!important;min-height:0!important;overflow:hidden}
+html.souki-web-feed #ads .product .photo img{display:block;width:100%!important;height:auto!important;max-height:none!important;object-fit:contain!important}
+html.souki-web-feed #ads .product .body{padding:8px 9px!important}
+html.souki-web-feed #ads .product .title{min-height:0!important;height:auto!important;margin:0 0 4px!important;font-size:11px!important;line-height:1.4!important;font-weight:600!important;display:-webkit-box!important;-webkit-line-clamp:1!important;-webkit-box-orient:vertical;overflow:hidden!important}
+html.souki-web-feed #ads .product .price{font-size:14px!important;line-height:1.35;margin-top:3px!important}
+html.souki-web-feed #ads .product .price small{font-size:10px}
+html.souki-web-feed #ads .product .meta{font-size:10px!important;margin-top:6px!important}
+html.souki-web-feed #ads .listing-share{font-size:11px;padding:6px;margin:0 7px 7px;width:calc(100% - 14px)}
+html.souki-web-feed #ads .state{display:block;grid-column:1/-1}
+html.souki-web-feed #ads .seller-feed-empty{grid-column:1/-1}
+html.souki-native-app #ads.grid{display:block!important;column-count:4;column-gap:15px}
+html.souki-native-app #ads.grid>.product{display:inline-block!important;width:100%!important;margin:0 0 15px!important;break-inside:avoid;vertical-align:top}
+html.souki-native-app #ads .product .photo{height:auto!important;min-height:0!important;overflow:hidden}
+html.souki-native-app #ads .product .photo img{display:block;width:100%!important;height:auto!important;max-height:none!important;object-fit:contain!important}
+html.souki-native-app #ads .product .body{padding:8px 9px!important}
+html.souki-native-app #ads .product .title{min-height:0!important;height:auto!important;margin:0 0 4px!important;font-size:11px!important;line-height:1.4!important;font-weight:600!important;display:-webkit-box!important;-webkit-line-clamp:1!important;-webkit-box-orient:vertical;overflow:hidden!important}
+html.souki-native-app #ads .product .price{font-size:14px!important;line-height:1.35;margin-top:3px!important}
+html.souki-native-app #ads .product .price small{font-size:10px}
+html.souki-native-app #ads .product .meta{font-size:10px!important;margin-top:6px!important}
+html.souki-native-app #ads .listing-share{font-size:11px;padding:6px;margin:0 7px 7px;width:calc(100% - 14px)}
+html.souki-native-app #ads .state{display:block;break-inside:avoid}
 @media(max-width:900px){
-  #ads.grid{column-count:3;column-gap:12px}
-  #ads.grid>.product{margin-bottom:12px!important}
+ html.souki-web-feed #ads.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ html.souki-web-feed #ads .seller-feed-column{gap:10px}
+ html.souki-native-app #ads.grid{column-count:3;column-gap:12px}
+ html.souki-native-app #ads.grid>.product{margin-bottom:12px!important}
 }
 @media(max-width:650px){
-  #ads.grid{column-count:2;column-gap:8px}
-  #ads.grid>.product{margin-bottom:9px!important;border-radius:10px}
-  #ads .product .body{padding:7px!important}
-  #ads .product .title{font-size:11px!important;line-height:1.35!important}
-  #ads .product .price{font-size:13px!important}
-  #ads .product .meta{font-size:9px!important}
+ html.souki-web-feed #ads.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ html.souki-web-feed #ads .seller-feed-column{gap:8px}
+ html.souki-web-feed #ads .seller-feed-column>.product{border-radius:10px}
+ html.souki-web-feed #ads .product .body{padding:7px!important}
+ html.souki-web-feed #ads .product .title{font-size:11px!important;line-height:1.35!important}
+ html.souki-web-feed #ads .product .price{font-size:13px!important}
+ html.souki-web-feed #ads .product .meta{font-size:9px!important}
+ html.souki-native-app #ads.grid{column-count:2;column-gap:8px}
+ html.souki-native-app #ads.grid>.product{margin-bottom:9px!important;border-radius:10px}
+ html.souki-native-app #ads .product .body{padding:7px!important}
+ html.souki-native-app #ads .product .title{font-size:11px!important;line-height:1.35!important}
+ html.souki-native-app #ads .product .price{font-size:13px!important}
+ html.souki-native-app #ads .product .meta{font-size:9px!important}
 }
 </style>
 </head>
@@ -167,7 +160,7 @@ const sellerCities={"الدار البيضاء":["Casablanca","Casablanca"],"ا�
 const sellerCity=value=>{const pair=sellerCities[String(value||"")];return pair?(isFr?pair[0]:isEn?pair[1]:value):value;};
 const sellerPrice=ad=>ad.is_free?(isFr?"Gratuit":isEn?"Free":"مجاني"):number(ad.price||0)+" "+(isFr?"DH":isEn?"MAD":"درهم");
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let sellerAdsOffset=0,sellerAdsHasMore=false,sellerAdsLoading=false,sellerAdsObserver=null;
+let sellerAdsOffset=0,sellerAdsHasMore=false,sellerAdsLoading=false,sellerAdsObserver=null,sellerAdsReady=false,sellerAdsRestoring=false;
 const SELLER_ADS_PAGE_SIZE=12;
 function listingThumbnailUrl(originalUrl){
  try{
@@ -187,7 +180,7 @@ function sellerAdCard(ad,owner){
  const images=Array.isArray(ad.image_urls)?ad.image_urls.filter(url=>typeof url==="string"&&/^https?:\/\//i.test(url)):[];
  const original=images[0]||"https://www.gravatar.com/avatar/?d=mp";
  const backup=images.find(url=>url!==original)||"";
- return '<article class="product"><a class="product-link" href="listing.html?id='+encodeURIComponent(ad.id)+'"><div class="photo"><img loading="lazy" fetchpriority="auto" decoding="async" src="'+esc(listingThumbnailUrl(original))+'" data-original-src="'+esc(original)+'" data-fallback-src="'+esc(backup)+'" alt="'+esc(ad.title)+'"></div><div class="body"><div class="title">'+esc(ad.title)+'</div><div class="price">'+sellerPrice(ad)+(ad.is_negotiable?' <small>· '+(isFr?"Prix négociable":isEn?"Negotiable price":"السعر قابل للتفاوض")+'</small>':"")+'</div><div class="meta">📍 '+esc(sellerCity(ad.city))+'</div></div></a>'+(owner?'<button class="listing-share" type="button" data-listing-id="'+esc(ad.id)+'">↗ '+esc(tr.shareAd)+'</button>':'')+'</article>';
+ return '<article class="product" data-ad-id="'+esc(ad.id)+'"><a class="product-link" href="listing.html?id='+encodeURIComponent(ad.id)+'"><div class="photo"><img loading="lazy" fetchpriority="auto" decoding="async" src="'+esc(listingThumbnailUrl(original))+'" data-original-src="'+esc(original)+'" data-fallback-src="'+esc(backup)+'" alt="'+esc(ad.title)+'"></div><div class="body"><div class="title">'+esc(ad.title)+'</div><div class="price">'+sellerPrice(ad)+(ad.is_negotiable?' <small>· '+(isFr?"Prix négociable":isEn?"Negotiable price":"السعر قابل للتفاوض")+'</small>':"")+'</div><div class="meta">📍 '+esc(sellerCity(ad.city))+'</div></div></a>'+(owner?'<button class="listing-share" type="button" data-listing-id="'+esc(ad.id)+'">↗ '+esc(tr.shareAd)+'</button>':'')+'</article>';
 }
 function bindSellerImageFallback(root){
  root.querySelectorAll(".product .photo img[data-original-src]").forEach(img=>{
@@ -210,28 +203,98 @@ function bindSellerImageFallback(root){
   };
  });
 }
+function sellerFeedColumnCount(){
+ return window.innerWidth<=650?2:window.innerWidth<=900?3:4;
+}
+function distributeSellerFeedCards(cards){
+ const ads=$("ads"),count=sellerFeedColumnCount();
+ const columns=Array.from({length:count},(_,i)=>{
+  const col=document.createElement("div");col.className="seller-feed-column";col.dataset.column=String(i);return col;
+ });
+ ads.replaceChildren(...columns);
+ cards.forEach((card,index)=>columns[index%count].appendChild(card));
+}
 function renderSellerAds(items,owner,append=false){
  if(!items.length&&!append){$("ads").innerHTML='<div class="state">'+esc(tr.noAds)+'</div>';return}
- const html=items.map(ad=>sellerAdCard(ad,owner)).join("");
- if(append)$("ads").insertAdjacentHTML("beforeend",html);else $("ads").innerHTML=html;
+ const existing=append?Array.from($("ads").querySelectorAll(".product")):[];
+ const allCards=existing.concat(items.map(ad=>{
+  const holder=document.createElement("div");holder.innerHTML=sellerAdCard(ad,owner);return holder.firstElementChild;
+ }));
+ distributeSellerFeedCards(allCards);
  bindSellerImageFallback($("ads"));
 }
+let sellerFeedLastColumnCount=sellerFeedColumnCount();
+window.addEventListener("resize",()=>{
+ const count=sellerFeedColumnCount();
+ if(count===sellerFeedLastColumnCount)return;
+ sellerFeedLastColumnCount=count;
+ const cards=Array.from($("ads").querySelectorAll(".product"));
+ if(cards.length)distributeSellerFeedCards(cards);
+});
 function updateSellerLoadMoreButton(){
  const wrap=$("sellerLoadMoreWrap");
  if(!wrap)return;
  wrap.hidden=!sellerAdsHasMore;
  wrap.innerHTML=sellerAdsLoading?'<span style="display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;padding:10px">⏳ '+(isFr?"Chargement…":isEn?"Loading…":"جارٍ تحميل الإعلانات…")+'</span>':"";
 }
+function saveSellerFeedPosition(card){
+ try{
+  const item=card?.closest?.(".product")||card,rect=item?.getBoundingClientRect?.();
+  sessionStorage.setItem("souki-seller-feed-pending","1");
+  sessionStorage.setItem("souki-seller-feed-id",String(sellerId||""));
+  sessionStorage.setItem("souki-seller-feed-html",$("ads").innerHTML);
+  sessionStorage.setItem("souki-seller-feed-offset",String(sellerAdsOffset));
+  sessionStorage.setItem("souki-seller-feed-has-more",sellerAdsHasMore?"1":"0");
+  sessionStorage.setItem("souki-seller-feed-scroll-y",String(window.scrollY||window.pageYOffset||0));
+  if(item?.dataset?.adId&&rect)sessionStorage.setItem("souki-seller-feed-anchor",JSON.stringify({id:String(item.dataset.adId),top:Math.round(rect.top)}));
+  else sessionStorage.removeItem("souki-seller-feed-anchor");
+  sessionStorage.setItem("souki-seller-feed-owner",window.soukiSellerIsOwner===true?"1":"0");
+ }catch(error){console.warn("Seller feed snapshot save:",error)}
+}
+function clearSellerFeedSnapshot(){
+ for(const key of ["souki-seller-feed-pending","souki-seller-feed-id","souki-seller-feed-html","souki-seller-feed-offset","souki-seller-feed-has-more","souki-seller-feed-scroll-y","souki-seller-feed-anchor","souki-seller-feed-owner"]){try{sessionStorage.removeItem(key)}catch(error){}}
+}
+async function restoreSellerFeedScroll(snapshot){
+ const savedY=Math.max(0,Number(snapshot.scrollY)||0);let anchor=null;
+ try{anchor=JSON.parse(snapshot.anchor||"null")}catch(error){}
+ const cards=Array.from($("ads").querySelectorAll(".seller-feed-column > .product"));
+ const target=anchor?.id?cards.find(card=>String(card.dataset.adId)===String(anchor.id)):null;
+ if(target){
+  const priorImages=cards.slice(0,cards.indexOf(target)).flatMap(card=>Array.from(card.querySelectorAll(".photo img")));
+  priorImages.forEach(img=>{img.loading="eager"});
+  await Promise.all(priorImages.map(img=>{
+   if(img.complete)return typeof img.decode==="function"?img.decode().catch(()=>{}):Promise.resolve();
+   return new Promise(resolve=>{img.addEventListener("load",resolve,{once:true});img.addEventListener("error",resolve,{once:true})});
+  }));
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const delta=target.getBoundingClientRect().top-Number(anchor.top||0);
+  if(Math.abs(delta)>1)window.scrollBy(0,delta);
+ }else{
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  window.scrollTo(0,savedY);
+ }
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+}
+function bindSellerFeedNavigation(){
+ const ads=$("ads");if(!ads||ads.dataset.sellerNavigationBound)return;
+ ads.dataset.sellerNavigationBound="1";
+ ads.addEventListener("click",event=>{
+  const link=event.target.closest(".product-link");if(link)saveSellerFeedPosition(link.closest(".product"));
+ });
+}
+window.addEventListener("pageshow",event=>{if(event.persisted)clearSellerFeedSnapshot()});
+function finishSellerFeedReturn(){document.documentElement.classList.remove("seller-feed-returning");try{history.scrollRestoration="auto"}catch(error){}}
 function setupSellerInfiniteScroll(){
  const sentinel=$("sellerLoadMoreWrap");
- if(!sentinel||!("IntersectionObserver" in window))return;
+ if(!sellerAdsReady||sellerAdsRestoring||!sentinel||!("IntersectionObserver" in window))return;
+ if(sellerAdsObserver)sellerAdsObserver.disconnect();
  sellerAdsObserver=new IntersectionObserver(entries=>{
-  if(entries.some(entry=>entry.isIntersecting))loadMoreSellerAds();
+  if(sellerAdsReady&&!sellerAdsRestoring&&entries.some(entry=>entry.isIntersecting))loadMoreSellerAds();
  },{rootMargin:"450px 0px"});
  if(sellerAdsHasMore)sellerAdsObserver.observe(sentinel);
 }
 async function loadMoreSellerAds(){
- if(sellerAdsLoading||!sellerAdsHasMore)return;
+ if(!sellerAdsReady||sellerAdsRestoring||sellerAdsLoading||!sellerAdsHasMore)return;
  sellerAdsLoading=true;updateSellerLoadMoreButton();
  try{
   const {data,error}=await pub.from("listings").select("id,title,price,is_negotiable,is_free,city,image_urls,created_at,status")
@@ -252,7 +315,7 @@ async function init(){
  $("refreshProfile").onclick=()=>{const b=$("refreshProfile");b.disabled=true;b.textContent="…";location.reload();};
  // Keep the back link as a normal navigation so it remains responsive.
  $("shareProfile").textContent=tr.shareProfile;$("shareProfileTop").setAttribute("aria-label",tr.shareProfile);$("profileSettings").textContent=tr.editProfile;$("followersTabLabel").textContent=tr.followersTab;$("backLink").setAttribute("aria-label",tr.backAria);
- const showError=message=>{$("name").textContent=message;$("followers").textContent="";$("ads").innerHTML='<div class="state">'+esc(message)+'</div>';};
+ const showError=message=>{finishSellerFeedReturn();$("name").textContent=message;$("followers").textContent="";$("ads").innerHTML='<div class="state">'+esc(message)+'</div>';};
  const timeout=(promise,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error("انتهت مهلة الاتصال أثناء تحميل "+label)),15000))]);
  if(!sellerId&&!sellerUsername){showError("رابط الملف الشخصي غير صحيح.");return;}
  // لا نجعل تحميل الملف الشخصي متوقفاً على استعادة جلسة تسجيل الدخول.
@@ -273,7 +336,13 @@ async function init(){
  }
  const profile=profileResult.data;
  sellerId=profile.id;
- const adsPromise=timeout(pub.from("listings").select("id,title,price,is_negotiable,is_free,city,image_urls,created_at,status").eq("seller_id",sellerId).eq("status","active").order("created_at",{ascending:false}).range(0,11),"إعلانات البائع");
+ let savedSellerSnapshot=null;
+ try{
+  if(sessionStorage.getItem("souki-seller-feed-pending")==="1"&&sessionStorage.getItem("souki-seller-feed-id")===String(sellerId)){
+   savedSellerSnapshot={html:sessionStorage.getItem("souki-seller-feed-html")||"",offset:sessionStorage.getItem("souki-seller-feed-offset")||"0",hasMore:sessionStorage.getItem("souki-seller-feed-has-more")==="1",scrollY:sessionStorage.getItem("souki-seller-feed-scroll-y")||"0",anchor:sessionStorage.getItem("souki-seller-feed-anchor")||"null"};
+  }
+ }catch(error){console.warn("Seller feed snapshot read:",error)}
+ const adsPromise=savedSellerSnapshot?Promise.resolve({data:[],error:null}):timeout(pub.from("listings").select("id,title,price,is_negotiable,is_free,city,image_urls,created_at,status").eq("seller_id",sellerId).eq("status","active").order("created_at",{ascending:false}).range(0,11),"إعلانات البائع");
  const profileName=String(profile?.display_name||tr.seller).trim();
  const profileBio=String(profile?.bio||"").replace(/\s+/g," ").trim();
  const profileDescription=(profileBio||((isFr?"Découvrez les annonces de ":isEn?"Browse listings from ":"اكتشف إعلانات البائع ")+profileName+" sur SOUKI سوقي.")).slice(0,300);
@@ -318,10 +387,10 @@ async function init(){
  const adsResult=await adsPromise.catch(error=>({data:[],error}));
  const ads=adsResult.data||[];
  let totalAds=ads.length;
- sellerAdsOffset=ads.length;
- sellerAdsHasMore=ads.length===SELLER_ADS_PAGE_SIZE;
+ sellerAdsOffset=savedSellerSnapshot?Math.max(0,Number(savedSellerSnapshot.offset)||0):ads.length;
+ sellerAdsHasMore=savedSellerSnapshot?savedSellerSnapshot.hasMore:ads.length===SELLER_ADS_PAGE_SIZE;
  if(adsResult.error)console.error("Seller ads:",adsResult.error);
- pub.from("listings").select("id",{count:"exact",head:true}).eq("seller_id",sellerId).eq("status","active").then(({count,error})=>{if(error){console.warn("Seller ads count:",error);return}totalAds=Number(count)||0;$("adsCount").textContent="🛍️ "+tr.ads(number(totalAds));sellerAdsHasMore=sellerAdsOffset<totalAds;updateSellerLoadMoreButton();}).catch(error=>console.warn("Seller ads count:",error));
+ pub.from("listings").select("id",{count:"exact",head:true}).eq("seller_id",sellerId).eq("status","active").then(({count,error})=>{if(error){console.warn("Seller ads count:",error);return}totalAds=Number(count)||0;$("adsCount").textContent="🛍️ "+tr.ads(number(totalAds));sellerAdsHasMore=sellerAdsOffset<totalAds;updateSellerLoadMoreButton();if(sellerAdsReady)setupSellerInfiniteScroll();}).catch(error=>console.warn("Seller ads count:",error));
  $("city").textContent=tr.member;
  $("adsCount").textContent="🛍️ "+tr.ads(number(0));
  $("ads").innerHTML='<div class="state">'+esc(tr.loadingAds)+'</div>';
@@ -331,9 +400,25 @@ async function init(){
  if(adsResult.error){
   console.error("Seller ads:",adsResult.error);
   $("ads").innerHTML='<div class="state">'+esc(tr.adsError)+'</div>';
+  sellerAdsReady=true;
+ }else if(savedSellerSnapshot?.html){
+  sellerAdsRestoring=true;
+  $("ads").innerHTML=savedSellerSnapshot.html;
+  bindSellerImageFallback($("ads"));
+  bindSellerFeedNavigation();
+  updateSellerLoadMoreButton();
+  await restoreSellerFeedScroll(savedSellerSnapshot);
+  clearSellerFeedSnapshot();
+  finishSellerFeedReturn();
+  sellerAdsRestoring=false;sellerAdsReady=true;
+  setupSellerInfiniteScroll();
  }else{
   renderSellerAds(ads,owner);
+  finishSellerFeedReturn();
+  clearSellerFeedSnapshot();
+  bindSellerFeedNavigation();
   updateSellerLoadMoreButton();
+  sellerAdsReady=true;
   setupSellerInfiniteScroll();
  }
  const btn=$("follow");
