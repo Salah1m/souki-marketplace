@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#087443">
 <title>سيارات للبيع في المغرب | SOUKI سوقي</title>
-<meta name="description" content="اكتشف سيارات للبيع في المغرب على سوقي SOUKI. قارن الإعلانات والأسعار وتواصل مباشرة مع البائعين في مختلف المدن.">
+<meta name="description" content="اكتشف إعلانات السيارات الجديدة والمستعملة للبيع في مختلف مدن المغرب. قارن الأسعار والصور وتواصل مباشرة مع البائعين على سوقي.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://mysouki.com/cars.html">
 <link rel="alternate" hreflang="ar" href="https://mysouki.com/cars.html?lang=ar">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SOUKI | سوقي">
 <meta property="og:title" content="سيارات للبيع في المغرب | SOUKI">
-<meta property="og:description" content="تصفح إعلانات الهواتف والإلكترونيات وتواصل مباشرة مع البائعين في المغرب.">
+<meta property="og:description" content="تصفح إعلانات السيارات الجديدة والمستعملة وتواصل مباشرة مع البائعين في المغرب.">
 <meta property="og:url" content="https://mysouki.com/cars.html">
 <meta property="og:image" content="https://mysouki.com/icons/souki.svg">
 <style>
@@ -70,7 +70,7 @@ function render(){
 async function load(){
  try{
  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
- const categories=["سيارات","Voitures","Voitures","Cars","Cars"];
+ const categories=["سيارات","Voitures","Cars"];
  const {data,error}=await db.from("listings").select("id,title,price,is_free,is_negotiable,city,image_urls,created_at").eq("status","active").in("category",categories).order("created_at",{ascending:false}).limit(100);
  if(error)throw error;all=data||[];render();
  }catch(e){console.error("SOUKI category page:",e);root.innerHTML='<div class="state">'+escapeHtml(c.error)+'</div>';}
