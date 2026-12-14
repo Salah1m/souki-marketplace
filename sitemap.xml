@@ -11,6 +11,47 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://mysouki.com/cars.html</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mysouki.com/clothing-shoes.html</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mysouki.com/furniture-home.html</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mysouki.com/listing.html?id=e1ddd836-c389-4aa7-a90a-660866cf0f48</loc>
+    <lastmod>2026-12-13T19:51:42.084Z</lastmod>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/4bfcfab5-c29c-43a3-9fd6-7da2cb0af85d/609178d6-76b9-4f8a-831c-b9c6ae847652.jpg</image:loc>
+      <image:title>💥🥰 الجديد وصل وبأحسن جودة! 🥰💥  ✨ كسوة توب قطيفة راقية وأنيقة، بجودة ممتازة ولمسة ديال</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/4bfcfab5-c29c-43a3-9fd6-7da2cb0af85d/0381aa57-c0f3-4ed3-a08b-4602b7cf9852.jpg</image:loc>
+      <image:title>💥🥰 الجديد وصل وبأحسن جودة! 🥰💥  ✨ كسوة توب قطيفة راقية وأنيقة، بجودة ممتازة ولمسة ديال</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/4bfcfab5-c29c-43a3-9fd6-7da2cb0af85d/a1935160-d0c9-4387-9e23-412f0144799a.jpg</image:loc>
+      <image:title>💥🥰 الجديد وصل وبأحسن جودة! 🥰💥  ✨ كسوة توب قطيفة راقية وأنيقة، بجودة ممتازة ولمسة ديال</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/4bfcfab5-c29c-43a3-9fd6-7da2cb0af85d/2a65f652-d816-4353-b9cf-c613934d072d.jpg</image:loc>
+      <image:title>💥🥰 الجديد وصل وبأحسن جودة! 🥰💥  ✨ كسوة توب قطيفة راقية وأنيقة، بجودة ممتازة ولمسة ديال</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/4bfcfab5-c29c-43a3-9fd6-7da2cb0af85d/a368a914-9e0a-48e1-9c74-69d8ac8d018d.jpg</image:loc>
+      <image:title>💥🥰 الجديد وصل وبأحسن جودة! 🥰💥  ✨ كسوة توب قطيفة راقية وأنيقة، بجودة ممتازة ولمسة ديال</image:title>
+    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://mysouki.com/listing.html?id=002bebdf-cae0-4a10-826f-e36b0a2ad47f</loc>
     <lastmod>2026-12-13T17:28:17.938Z</lastmod>
     <image:image>
@@ -1739,14 +1780,14 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://mysouki.com/seller.html?id=de8572b7-ad6e-436d-a042-c5a30c026431</loc>
-    <lastmod>2026-12-13T17:28:17.938Z</lastmod>
+    <loc>https://mysouki.com/seller.html?id=4bfcfab5-c29c-43a3-9fd6-7da2cb0af85d</loc>
+    <lastmod>2026-12-13T19:51:42.084Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://mysouki.com/seller.html?id=4bfcfab5-c29c-43a3-9fd6-7da2cb0af85d</loc>
-    <lastmod>2026-12-12T20:54:02.680Z</lastmod>
+    <loc>https://mysouki.com/seller.html?id=de8572b7-ad6e-436d-a042-c5a30c026431</loc>
+    <lastmod>2026-12-13T17:28:17.938Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
