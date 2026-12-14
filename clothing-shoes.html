@@ -151,37 +151,11 @@ async function load(options={}){
  if(savedScroll){restoreAttempts=0;requestAnimationFrame(()=>requestAnimationFrame(restoreCategoryPosition));}
  }catch(e){console.error("SOUKI category page:",e);root.innerHTML='<div class="state">'+escapeHtml(c.error)+'</div>';}
 }
+window.soukiRefreshPage=()=>load({shuffle:true});
 search.addEventListener("input",render);
 
-// Category pages only: controlled pull-to-refresh (does not affect the homepage).
-let pullStartY=0,pullStartX=0,pullDistance=0,pullTracking=false,pullRefreshing=false;
-document.addEventListener("touchstart",event=>{
- const target=event.target;
- if(event.touches.length!==1||window.scrollY>2||
-    (target&&target.closest&&target.closest("input,textarea,select,button,[contenteditable=true]"))){
-  pullTracking=false;return;
- }
- pullStartY=event.touches[0].clientY;
- pullStartX=event.touches[0].clientX;
- pullDistance=0;pullTracking=true;
-},{passive:true});
-document.addEventListener("touchmove",event=>{
- if(!pullTracking||event.touches.length!==1||pullRefreshing)return;
- const dy=event.touches[0].clientY-pullStartY;
- const dx=event.touches[0].clientX-pullStartX;
- if(dy<=0||Math.abs(dx)>Math.max(20,dy*.7)||window.scrollY>2){pullTracking=false;return;}
- pullDistance=dy;
- if(dy>8)event.preventDefault();
-},{passive:false});
-document.addEventListener("touchend",async()=>{
- const shouldRefresh=pullTracking&&pullDistance>=75&&!pullRefreshing;
- pullTracking=false;
- if(!shouldRefresh)return;
- pullRefreshing=true;
- try{await load({shuffle:true});}finally{pullRefreshing=false;}
-},{passive:true});
-document.addEventListener("touchcancel",()=>{pullTracking=false;pullDistance=0;},{passive:true});
 load();
 })();
 </script>
+<script src="/pull-to-refresh.js?v=3"></script>
 </body></html>

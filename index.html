@@ -749,6 +749,43 @@ async function loadListings(){
  // Use the same stable cache, snapshot restoration and progressive pagination on Chrome and Android WebView.
  return loadListingsProgressive();
 }
+async function refreshHomeFeed(){
+ if(!homeFeedReady||homeFeedRestoring||listingPageLoading)return;
+ listingPageLoading=true;updateLoadMoreUI();
+ try{
+  const {data,error}=await supabaseClient.from("listings")
+   .select("id,seller_id,title,price,is_negotiable,is_free,category,city,product_condition,image_urls,whatsapp,communication_mode,created_at,is_featured,featured_at")
+   .eq("status","active")
+   .order("is_featured",{ascending:false})
+   .order("created_at",{ascending:false})
+   .range(0,LISTING_PAGE_SIZE-1);
+  if(error)throw error;
+  const freshRows=mapListingRows(data||[]);
+  const previousById=new Map(ads.map(item=>[String(item.id),item]));
+  const freshById=new Map(freshRows.map(item=>[String(item.id),item]));
+  const merged=[];
+  for(const item of ads){
+   const key=String(item.id);
+   merged.push(freshById.get(key)||item);
+   freshById.delete(key);
+  }
+  for(const item of freshRows)if(freshById.has(String(item.id)))merged.push(item);
+  ads=reorderMarketplaceFeed(merged);
+  listingOffset=Math.max(listingOffset,(data||[]).length);
+  listingHasMore=listingHasMore||(data||[]).length===LISTING_PAGE_SIZE;
+  listingsLoaded=true;
+  renderRecommendations();renderAds();updateLoadMoreUI();
+  try{localStorage.setItem(LISTINGS_CACHE_KEY,JSON.stringify(ads))}catch(error){console.warn("SOUKI feed cache save:",error)}
+  loadListingViewCounts().catch(error=>console.warn("Listing view counts:",error));
+  loadFavorites().catch(error=>console.warn("Favorites:",error));
+ }catch(error){
+  console.warn("SOUKI home refresh:",error);
+  toast(lang==="ar"?"تعذر تحديث الإعلانات. حاول مرة أخرى.":lang==="fr"?"Impossible d’actualiser les annonces. Réessayez.":"Could not refresh listings. Please try again.");
+ }finally{
+  listingPageLoading=false;updateLoadMoreUI();setupProgressiveFeed();
+ }
+}
+window.soukiRefreshPage=refreshHomeFeed;
 function setupProgressiveFeed(){
  const sentinel=$("loadMoreWrap");
  if(!homeFeedReady||homeFeedRestoring||!sentinel||!("IntersectionObserver" in window))return;
@@ -1032,15 +1069,18 @@ if(isSoukiAndroidApp){
   }
  });
 }
+function fillVisibleCategorySelect(el,names,first){
+ el.innerHTML=(first?'<option value="">'+first+'</option>':'')+names.map((name,index)=>({name,index})).filter(item=>item.index!==8).map(item=>'<option value="'+item.index+'">'+item.name+'</option>').join("");
+}
 function renderCats(){
  const names=tr("categoriesList");
- const seoPages={0:"cars.html",1:"real-estate.html",2:"phones-electronics.html",3:"computers-gaming.html",4:"clothing-shoes.html",5:"furniture-home.html",6:"home-appliances.html",7:"pets.html",8:"jobs-services.html",9:"equipment-tools.html",10:"other.html"};
- $("cats").innerHTML=names.map((n,i)=>seoPages[i]
+ const seoPages={0:"cars.html",1:"real-estate.html",2:"phones-electronics.html",3:"computers-gaming.html",4:"clothing-shoes.html",5:"furniture-home.html",6:"home-appliances.html",7:"pets.html",9:"equipment-tools.html",10:"other.html"};
+ $("cats").innerHTML=names.map((n,i)=>i===8?"":seoPages[i]
   ?'<a class="cat" href="/'+seoPages[i]+'" aria-label="'+esc(n)+'"><span>'+catIcons[i]+'</span>'+esc(n)+'</a>'
   :'<button class="cat '+(activeCat===i?'active':'')+'" data-cat="'+i+'"><span>'+catIcons[i]+'</span>'+esc(n)+'</button>'
  ).join("");
  $("cats").querySelectorAll("button").forEach(b=>b.onclick=()=>{activeCat=activeCat===+b.dataset.cat?-1:+b.dataset.cat;$("filterCategory").value=activeCat<0?"":String(activeCat);if(activeCat>=0)rememberCategory(activeCat);renderCats();renderAds()});
- fillSelect($("adCategory"),names,tr("category"));fillSelect($("filterCategory"),names,"كل الفئات");$("filterCategory").value=activeCat<0?"":String(activeCat)
+ fillVisibleCategorySelect($("adCategory"),names,tr("category"));fillVisibleCategorySelect($("filterCategory"),names,"كل الفئات");$("filterCategory").value=activeCat===8||activeCat<0?"":String(activeCat)
 }
 function conditionLabel(value){if(value==="new")return lang==="ar"?"جديد":lang==="fr"?"Neuf":"New";if(value==="used")return lang==="ar"?"مستعمل":lang==="fr"?"Occasion":"Used";return ""}
 let newBadgeExpiryTimer=null,lastRenderedAdsSignature="",lastRenderedAdsContextSignature="",lastRenderedAdsItemSignatures=[];
@@ -1302,5 +1342,5 @@ if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.se
 if(/Android|iPhone|iPad/i.test(navigator.userAgent)&&!window.matchMedia("(display-mode: standalone)").matches&&!localStorage.getItem("souki-install-dismissed")){setTimeout(()=>{if(!deferredInstallPrompt)showInstallBanner()},3500)}
 $("products").addEventListener("click",event=>{const card=event.target.closest("[data-ad-id]");if(!card||event.target.closest("a,button"))return;const item=ads.find(x=>String(x.id)===card.dataset.adId);if(item)rememberAd(item.id,item.cat,item.title)},true);
 init();
-</script><script type="module" src="native-auth.js?v=6"></script><script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script>  <script src="pull-to-refresh.js?v=2"></script>
+</script><script type="module" src="native-auth.js?v=6"></script><script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script>  <script src="pull-to-refresh.js?v=3"></script>
 <div class="souki-login-gate" id="soukiLoginGate" role="dialog" aria-modal="true" aria-labelledby="soukiLoginTitle"><div class="souki-login-card"><div class="mark">🔐</div><h2 id="soukiLoginTitle">سجّل الدخول أولاً</h2><p>يرجى تسجيل الدخول أولاً للمتابعة واستخدام هذه الميزة.</p><button type="button" id="soukiLoginContinue">تسجيل الدخول باستخدام Google</button><button type="button" class="later" id="soukiLoginLater">ليس الآن</button></div></div></body></html>

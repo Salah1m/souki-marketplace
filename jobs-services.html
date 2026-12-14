@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#087443">
 <title>وظائف وخدمات في المغرب | SOUKI سوقي</title>
 <meta name="description" content="تصفح فرص العمل والخدمات المعروضة في المغرب.">
-<meta name="robots" content="index,follow,max-image-preview:large">
-<link rel="canonical" href="https://mysouki.com/jobs-services.html">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://mysouki.com/">
 <link rel="alternate" hreflang="ar" href="https://mysouki.com/jobs-services.html?lang=ar">
 <link rel="alternate" hreflang="fr" href="https://mysouki.com/jobs-services.html?lang=fr">
 <link rel="alternate" hreflang="en" href="https://mysouki.com/jobs-services.html?lang=en">
@@ -83,6 +83,7 @@ html[data-souki-theme="dark"] .item img{background:#1c2d22!important}
 <div class="tools"><strong id="count">الإعلانات المتاحة</strong><input id="search" type="search" placeholder="ابحث داخل هذه الفئة..." aria-label="Search listings"></div>
 <section class="grid" id="listings" aria-live="polite"><div class="state" id="state">جارٍ تحميل الإعلانات...</div></section>
 </main>
+<script>location.replace("/");</script>
 <script>
 (()=>{
 const SUPABASE_URL="https://fvaffhfopoxgrofyilqx.supabase.co";
@@ -116,6 +117,7 @@ root.addEventListener("click",event=>{
 
 const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 let all=[];
+function shuffleCategoryRows(rows){const result=rows.slice();for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}return result;}
 function render(){
  const q=search.value.trim().toLocaleLowerCase();
  const rows=all.filter(x=>!q||String(x.title||"").toLocaleLowerCase().includes(q)||String(x.city||"").toLocaleLowerCase().includes(q));
@@ -131,19 +133,21 @@ function render(){
  });
  root.innerHTML=columns.map(column=>'<div class="feed-column">'+column.join("")+'</div>').join("");
 }
-async function load(){
+async function load(options={}){
  try{
  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  const categories=["وظائف وخدمات","Emploi & services","Jobs & services"];
  const {data,error}=await db.from("listings").select("id,title,price,is_free,is_negotiable,city,image_urls,created_at").eq("status","active").in("category",categories).order("created_at",{ascending:false}).limit(100);
- if(error)throw error;all=data||[];
+ if(error)throw error;all=options.shuffle?shuffleCategoryRows(data||[]):(data||[]);
  if(savedScroll&&typeof savedScroll.search==="string")search.value=savedScroll.search;
  render();
  if(savedScroll){restoreAttempts=0;requestAnimationFrame(()=>requestAnimationFrame(restoreCategoryPosition));}
  }catch(e){console.error("SOUKI category page:",e);root.innerHTML='<div class="state">'+escapeHtml(c.error)+'</div>';}
 }
+window.soukiRefreshPage=()=>load({shuffle:true});
 search.addEventListener("input",render);
 load();
 })();
 </script>
+<script src="/pull-to-refresh.js?v=3"></script>
 </body></html>
