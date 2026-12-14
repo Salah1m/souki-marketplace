@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#087443">
 <title>أثاث ومنزل للبيع في المغرب | SOUKI سوقي</title>
-<meta name="description" content="اكتشف أثاث ومنزل للبيع في المغرب على سوقي SOUKI. قارن الإعلانات والأسعار وتواصل مباشرة مع البائعين في مختلف المدن.">
+<meta name="description" content="اكتشف إعلانات الأثاث ومستلزمات المنزل الجديدة والمستعملة للبيع في مختلف مدن المغرب على سوقي.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://mysouki.com/furniture-home.html">
 <link rel="alternate" hreflang="ar" href="https://mysouki.com/furniture-home.html?lang=ar">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SOUKI | سوقي">
 <meta property="og:title" content="أثاث ومنزل للبيع في المغرب | SOUKI">
-<meta property="og:description" content="تصفح إعلانات الهواتف والإلكترونيات وتواصل مباشرة مع البائعين في المغرب.">
+<meta property="og:description" content="تصفح إعلانات الأثاث ومستلزمات المنزل للبيع في المغرب وتواصل مباشرة مع البائعين.">
 <meta property="og:url" content="https://mysouki.com/furniture-home.html">
 <meta property="og:image" content="https://mysouki.com/icons/souki.svg">
 <style>
@@ -70,7 +70,7 @@ function render(){
 async function load(){
  try{
  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
- const categories=["أثاث ومنزل","Meubles et maison","Meubles et maison","Furniture & Home","Furniture & Home"];
+ const categories=["أثاث ومنزل","Meubles & maison","Furniture & home"];
  const {data,error}=await db.from("listings").select("id,title,price,is_free,is_negotiable,city,image_urls,created_at").eq("status","active").in("category",categories).order("created_at",{ascending:false}).limit(100);
  if(error)throw error;all=data||[];render();
  }catch(e){console.error("SOUKI category page:",e);root.innerHTML='<div class="state">'+escapeHtml(c.error)+'</div>';}
