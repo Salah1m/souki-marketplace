@@ -626,7 +626,7 @@ function init(){
  $("year").textContent=new Date().getFullYear();
  // Restore the previous feed state before any asynchronous task can rebuild the cards.
  const returningToSavedFeed=sessionStorage.getItem("souki-home-scroll-pending")==="1";
- if(returningToSavedFeed&&!isSoukiAndroidApp){
+ if(returningToSavedFeed){
   homeFeedRestoring=true;
   try{if("scrollRestoration" in history)history.scrollRestoration="manual"}catch(error){}
   restoreHomeFeedState();
@@ -639,7 +639,7 @@ function init(){
  fillSelect($("adCity"),cities,tr("cityLabel"));
  renderCats();
  setLang(lang);
- if(returningToSavedFeed&&!isSoukiAndroidApp)restoreHomeFeedSnapshot();
+ if(returningToSavedFeed)restoreHomeFeedSnapshot();
  const adId=new URLSearchParams(location.search).get("ad");
  if(adId)renderDetail(adId);
  refreshAccountButton().catch(error=>console.warn("Account status:",error));
@@ -746,7 +746,7 @@ async function loadListingsProgressive(){
  homeFeedReady=true;setupProgressiveFeed();
 }
 async function loadListings(){
- if(isSoukiAndroidApp)return loadListingsNative();
+ // Use the same stable cache, snapshot restoration and progressive pagination on Chrome and Android WebView.
  return loadListingsProgressive();
 }
 function setupProgressiveFeed(){
