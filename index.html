@@ -765,6 +765,9 @@ function saveHomeFeedPosition(card){
   sessionStorage.setItem("souki-home-scroll-pending","1");
   sessionStorage.setItem("souki-home-feed-state",JSON.stringify({category:$("filterCategory").value,condition:$("filterCondition").value,city:$("city").value,search:$("search").value,minPrice:$("minPrice").value,maxPrice:$("maxPrice").value,sort:$("sort").value}));
   sessionStorage.setItem("souki-home-recommendation-ids",JSON.stringify([...recommendationIds]));
+  sessionStorage.setItem("souki-home-render-signature",lastRenderedAdsSignature);
+  sessionStorage.setItem("souki-home-render-context",lastRenderedAdsContextSignature);
+  sessionStorage.setItem("souki-home-render-items",JSON.stringify(lastRenderedAdsItemSignatures));
   sessionStorage.setItem("souki-home-feed-html",$("products").innerHTML);
   const section=$("recommendations");
   sessionStorage.setItem("souki-home-recommendations-html",section?.innerHTML||"");
@@ -822,10 +825,14 @@ function restoreHomeFeedSnapshot(){
   const products=$("products");
   products.innerHTML=html;
   bindHomeFeedInteractions(products);
+  lastRenderedAdsSignature=sessionStorage.getItem("souki-home-render-signature")||"";
+  lastRenderedAdsContextSignature=sessionStorage.getItem("souki-home-render-context")||"";
   try{
+   const savedItems=JSON.parse(sessionStorage.getItem("souki-home-render-items")||"[]");
+   lastRenderedAdsItemSignatures=Array.isArray(savedItems)?savedItems:[];
    const savedIds=JSON.parse(sessionStorage.getItem("souki-home-recommendation-ids")||"[]");
    recommendationIds=new Set(Array.isArray(savedIds)?savedIds.map(String):[]);
-  }catch(error){recommendationIds=new Set()}
+  }catch(error){lastRenderedAdsItemSignatures=[];recommendationIds=new Set()}
   const section=$("recommendations");
   if(section){
    section.innerHTML=sessionStorage.getItem("souki-home-recommendations-html")||"";
@@ -847,7 +854,7 @@ function restoreHomeFeedState(){
  }catch(error){console.warn("SOUKI feed state restore:",error);return false}
 }
 function clearHomeFeedReturnState(){
- for(const key of ["souki-home-scroll-pending","souki-home-scroll-y","souki-home-scroll-anchor","souki-home-feed-state","souki-home-recommendation-ids","souki-home-feed-html","souki-home-recommendations-html","souki-home-recommendations-display"]){
+ for(const key of ["souki-home-scroll-pending","souki-home-scroll-y","souki-home-scroll-anchor","souki-home-feed-state","souki-home-recommendation-ids","souki-home-render-signature","souki-home-render-context","souki-home-render-items","souki-home-feed-html","souki-home-recommendations-html","souki-home-recommendations-display"]){
   try{sessionStorage.removeItem(key)}catch(error){}
  }
  homeFeedSnapshotRestored=false;
