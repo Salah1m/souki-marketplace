@@ -414,8 +414,9 @@ body.souki-dark .souki-notification-item span,body.souki-dark .souki-notificatio
 }
 </style><style id="souki-stable-home-feed">
 /* Web: row-based grid, direct card children, and each image's intrinsic ratio. */
-html.souki-web-feed #products.products{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;align-items:start}
-html.souki-web-feed #products.products>.product{display:block!important;width:100%;min-width:0;margin:0!important}
+html.souki-web-feed #products.products{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:start}
+html.souki-web-feed #products .souki-feed-column{display:flex;flex-direction:column;gap:10px;min-width:0}
+html.souki-web-feed #products .souki-feed-column>.product{display:block!important;width:100%!important;min-width:0;margin:0!important}
 html.souki-web-feed #products .product .photo{display:block;width:100%;height:auto!important;min-height:0!important;overflow:hidden}
 html.souki-web-feed #products .product .photo>img{display:block;width:100%!important;height:auto!important;max-height:none!important;object-fit:contain!important}
 html.souki-web-feed #products .product .pbody{padding:8px 9px!important}
@@ -424,8 +425,8 @@ html.souki-web-feed #products .product .price{font-size:14px!important;line-heig
 html.souki-web-feed #products .product .featured-tag{font-size:10px;padding:3px 6px;margin-bottom:5px}
 html.souki-web-feed #products .product .meta{font-size:10px;margin-top:6px;padding-top:5px}
 html.souki-web-feed #products .product .listing-views{font-size:10px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:900px){html.souki-web-feed #products.products{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
-@media(max-width:600px){html.souki-web-feed #products.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}html.souki-web-feed #products.products>.product{border-radius:10px}html.souki-web-feed #products .product .pbody{padding:7px!important}html.souki-web-feed #products .product .pbody h3{font-size:11px!important;line-height:1.35!important}html.souki-web-feed #products .product .price{font-size:13px!important}html.souki-web-feed #products .product .meta{font-size:9px}}
+@media(max-width:900px){html.souki-web-feed #products.products{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}html.souki-web-feed #products .souki-feed-column{gap:9px}}
+@media(max-width:600px){html.souki-web-feed #products.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}html.souki-web-feed #products .souki-feed-column{gap:8px}html.souki-web-feed #products .souki-feed-column>.product{border-radius:10px}html.souki-web-feed #products .product .pbody{padding:7px!important}html.souki-web-feed #products .product .pbody h3{font-size:11px!important;line-height:1.35!important}html.souki-web-feed #products .product .price{font-size:13px!important}html.souki-web-feed #products .product .meta{font-size:9px}}
 /* Native Android app: retain its previous column layout and fixed image frame. */
 html.souki-native-app #products.products{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;align-items:start}
 html.souki-native-app #products .souki-feed-column{display:flex;flex-direction:column;gap:15px;min-width:0}
@@ -867,7 +868,7 @@ async function restoreHomeFeedScroll(){
  const savedY=Math.max(0,Number(sessionStorage.getItem("souki-home-scroll-y")||0));
  let anchor=null;
  try{anchor=JSON.parse(sessionStorage.getItem("souki-home-scroll-anchor")||"null")}catch(error){}
- const cards=Array.from(products.querySelectorAll(":scope > .product"));
+ const cards=Array.from(products.querySelectorAll(".souki-feed-column > .product"));
  const target=anchor?.id?cards.find(card=>String(card.dataset.adId)===String(anchor.id)):null;
  if(target){
   // In a row-based grid every card before the anchor contributes to its vertical offset.
@@ -1068,7 +1069,8 @@ function renderAds(){
  const renderSignature=JSON.stringify({context:renderContextSignature,items:itemSignatures});
  if(renderSignature===lastRenderedAdsSignature){updateFavoriteButtons();updateListingViewLabels();return}
  const existingColumns=Array.from(products.querySelectorAll(":scope > .souki-feed-column"));
- const existingCards=isSoukiAndroidApp?existingColumns.flatMap(column=>Array.from(column.querySelectorAll(":scope > .product"))):Array.from(products.querySelectorAll(":scope > .product"));
+ const useStableColumns=isSoukiAndroidApp||document.documentElement.classList.contains("souki-web-feed");
+ const existingCards=useStableColumns?existingColumns.flatMap(column=>Array.from(column.querySelectorAll(":scope > .product"))):Array.from(products.querySelectorAll(":scope > .product"));
  const existingCount=existingCards.length;
  const canAppend=existingCount>0&&lastRenderedAdsContextSignature===renderContextSignature&&
   lastRenderedAdsItemSignatures.length===existingCount&&
@@ -1088,7 +1090,7 @@ function renderAds(){
     '<div class="meta"><span>📍 '+esc(a.city)+'</span></div>'+listingViewsMarkup(a.id)+
    '</div></article>'
  );
- if(isSoukiAndroidApp){
+ if(useStableColumns){
   if(canAppend){
    feedCardHtml.forEach((html,offset)=>{
     const column=existingColumns[(appendStartIndex+offset)%columnCount];
