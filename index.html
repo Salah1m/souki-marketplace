@@ -743,6 +743,49 @@ function saveHomeFeedPosition(card){
   sessionStorage.setItem("souki-home-recommendations-display",section?.style.display||"");
  }catch(error){console.warn("SOUKI feed snapshot save:",error)}
 }
+function bindHomeFeedInteractions(products){
+ // One delegated listener survives DOM snapshot restoration and pagination.
+
+ if(!products.dataset.soukiInteractionsBound){
+  products.dataset.soukiInteractionsBound="1";
+  products.addEventListener("click",async event=>{
+   const target=event.target;
+   if(!target||typeof target.closest!=="function")return;
+   const favorite=target.closest("[data-favorite-id]");
+   if(favorite){event.stopPropagation();toggleFavorite(favorite.dataset.favoriteId,favorite);return}
+   const menuButton=target.closest("[data-menu-id]");
+   if(menuButton){
+    event.stopPropagation();
+    const menu=products.querySelector('[data-ad-menu="'+menuButton.dataset.menuId+'"]');
+    if(!menu)return;
+    const opening=!menu.classList.contains("open");
+    products.querySelectorAll(".ad-menu.open").forEach(openMenu=>openMenu.classList.remove("open"));
+    menu.classList.toggle("open",opening);
+    menuButton.setAttribute("aria-expanded",String(opening));
+    return;
+   }
+   const shareButton=target.closest("[data-copy-ad],[data-share-ad]");
+   if(!shareButton)return;
+   event.stopPropagation();
+   const adId=shareButton.dataset.copyAd||shareButton.dataset.shareAd;
+   const url=new URL("listing.html?id="+encodeURIComponent(adId),location.href).href;
+   shareButton.closest(".ad-menu")?.classList.remove("open");
+   try{
+    if(shareButton.hasAttribute("data-copy-ad")){
+     await navigator.clipboard.writeText(url);toast("تم نسخ رابط الإعلان");
+    }else if(window.SoukiNativeShare&&typeof window.SoukiNativeShare.share==="function"){
+     window.SoukiNativeShare.share("مشاركة إعلان من سوقي",url);
+    }else if(navigator.share){
+     await navigator.share({title:"إعلان من سوقي",text:"شاهد هذا الإعلان على سوقي",url});
+    }else{
+     await navigator.clipboard.writeText(url);toast("تم نسخ الرابط، يمكنك مشاركته الآن");
+    }
+   }catch(error){
+    if(error.name!=="AbortError")toast("تعذر مشاركة الرابط. حاول نسخ الرابط من المتصفح.");
+   }
+  });
+ }
+}
 function restoreHomeFeedSnapshot(){
  try{
   if(sessionStorage.getItem("souki-home-scroll-pending")!=="1")return false;
@@ -750,6 +793,7 @@ function restoreHomeFeedSnapshot(){
   if(!html)return false;
   const products=$("products");
   products.innerHTML=html;
+  bindHomeFeedInteractions(products);
   const section=$("recommendations");
   if(section){
    section.innerHTML=sessionStorage.getItem("souki-home-recommendations-html")||"";
@@ -995,46 +1039,8 @@ function renderAds(){
  lastRenderedAdsSignature=renderSignature;
  lastRenderedAdsContextSignature=renderContextSignature;
  lastRenderedAdsItemSignatures=itemSignatures;
- // Delegate interactions once; appending cards never replaces earlier card nodes.
- if(!products.dataset.soukiInteractionsBound){
-  products.dataset.soukiInteractionsBound="1";
-  products.addEventListener("click",async event=>{
-   const target=event.target;
-   if(!target||typeof target.closest!=="function")return;
-   const favorite=target.closest("[data-favorite-id]");
-   if(favorite){event.stopPropagation();toggleFavorite(favorite.dataset.favoriteId,favorite);return}
-   const menuButton=target.closest("[data-menu-id]");
-   if(menuButton){
-    event.stopPropagation();
-    const menu=products.querySelector('[data-ad-menu="'+menuButton.dataset.menuId+'"]');
-    if(!menu)return;
-    const opening=!menu.classList.contains("open");
-    products.querySelectorAll(".ad-menu.open").forEach(openMenu=>openMenu.classList.remove("open"));
-    menu.classList.toggle("open",opening);
-    menuButton.setAttribute("aria-expanded",String(opening));
-    return;
-   }
-   const shareButton=target.closest("[data-copy-ad],[data-share-ad]");
-   if(!shareButton)return;
-   event.stopPropagation();
-   const adId=shareButton.dataset.copyAd||shareButton.dataset.shareAd;
-   const url=new URL("listing.html?id="+encodeURIComponent(adId),location.href).href;
-   shareButton.closest(".ad-menu")?.classList.remove("open");
-   try{
-    if(shareButton.hasAttribute("data-copy-ad")){
-     await navigator.clipboard.writeText(url);toast("تم نسخ رابط الإعلان");
-    }else if(window.SoukiNativeShare&&typeof window.SoukiNativeShare.share==="function"){
-     window.SoukiNativeShare.share("مشاركة إعلان من سوقي",url);
-    }else if(navigator.share){
-     await navigator.share({title:"إعلان من سوقي",text:"شاهد هذا الإعلان على سوقي",url});
-    }else{
-     await navigator.clipboard.writeText(url);toast("تم نسخ الرابط، يمكنك مشاركته الآن");
-    }
-   }catch(error){
-    if(error.name!=="AbortError")toast("تعذر مشاركة الرابط. حاول نسخ الرابط من المتصفح.");
-   }
-  });
- }
+
+ bindHomeFeedInteractions(products);
 }
 async function loadFavorites(){const {data:{user}}=await supabaseClient.auth.getUser();favoriteIds=new Set();if(user){const {data,error}=await supabaseClient.from("favorites").select("listing_id").eq("user_id",user.id);if(error){console.error("SOUKI favorites:",error);return}favoriteIds=new Set((data||[]).map(x=>x.listing_id))}updateFavoriteButtons()}
 async function toggleFavorite(id,button){if(!id)return;const {data:{user}}=await supabaseClient.auth.getUser();if(!user){await loginWithGoogle();return}const exists=favoriteIds.has(id);button.disabled=true;try{if(exists){const {error}=await supabaseClient.from("favorites").delete().eq("user_id",user.id).eq("listing_id",id);if(error)throw error;favoriteIds.delete(id)}else{const {error}=await supabaseClient.from("favorites").insert({user_id:user.id,listing_id:id});if(error)throw error;favoriteIds.add(id)}button.classList.toggle("active",!exists);button.textContent=exists?"♡":"♥";button.setAttribute("aria-pressed",String(!exists));toast(exists?"تمت إزالة المنتج من المفضلة":"تمت إضافة المنتج إلى المفضلة")}catch(err){toast("تعذر تحديث المفضلة: "+err.message)}finally{button.disabled=false}}
