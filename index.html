@@ -771,7 +771,7 @@ async function refreshHomeFeed(){
   }
   for(const item of freshRows)if(freshById.has(String(item.id)))merged.push(item);
   ads=reorderMarketplaceFeed(merged);
-  listingOffset=Math.max(listingOffset,(data||[]).length,ads.length);
+  listingOffset=Math.max(listingOffset,(data||[]).length);
   listingHasMore=listingHasMore||(data||[]).length===LISTING_PAGE_SIZE;
   listingsLoaded=true;
   renderRecommendations();renderAds();updateLoadMoreUI();
