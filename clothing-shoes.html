@@ -135,12 +135,17 @@ function render(){
  });
  root.innerHTML=columns.map(column=>'<div class="feed-column">'+column.join("")+'</div>').join("");
 }
-async function load(){
+function shuffleCategoryRows(rows){
+ const result=rows.slice();
+ for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}
+ return result;
+}
+async function load(options={}){
  try{
  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  const categories=["ملابس وأحذية","Vêtements & chaussures","Clothing & shoes"];
  const {data,error}=await db.from("listings").select("id,title,price,is_free,is_negotiable,city,image_urls,created_at").eq("status","active").in("category",categories).order("created_at",{ascending:false}).limit(100);
- if(error)throw error;all=data||[];
+ if(error)throw error;all=options.shuffle?shuffleCategoryRows(data||[]):(data||[]);
  if(savedScroll&&typeof savedScroll.search==="string")search.value=savedScroll.search;
  render();
  if(savedScroll){restoreAttempts=0;requestAnimationFrame(()=>requestAnimationFrame(restoreCategoryPosition));}
@@ -153,7 +158,7 @@ let pullStartY=0,pullStartX=0,pullDistance=0,pullTracking=false,pullRefreshing=f
 document.addEventListener("touchstart",event=>{
  const target=event.target;
  if(event.touches.length!==1||window.scrollY>2||
-    (target&&target.closest&&target.closest("input,textarea,select,button,a,[contenteditable=true]"))){
+    (target&&target.closest&&target.closest("input,textarea,select,button,[contenteditable=true]"))){
   pullTracking=false;return;
  }
  pullStartY=event.touches[0].clientY;
@@ -173,7 +178,7 @@ document.addEventListener("touchend",async()=>{
  pullTracking=false;
  if(!shouldRefresh)return;
  pullRefreshing=true;
- try{await load();}finally{pullRefreshing=false;}
+ try{await load({shuffle:true});}finally{pullRefreshing=false;}
 },{passive:true});
 document.addEventListener("touchcancel",()=>{pullTracking=false;pullDistance=0;},{passive:true});
 load();
