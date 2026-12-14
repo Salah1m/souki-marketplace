@@ -313,8 +313,41 @@ async function loadMoreSellerAds(){
   if(sellerAdsObserver&&sellerAdsHasMore){sellerAdsObserver.unobserve($("sellerLoadMoreWrap"));sellerAdsObserver.observe($("sellerLoadMoreWrap"));}
  }
 }
+async function refreshSellerProfile(){
+ if(!sellerId&&!sellerUsername)throw new Error("رابط الملف الشخصي غير صحيح.");
+ const profileQuery=pub.from("profiles").select("id,username,display_name,avatar_url,bio,cover_url,is_verified");
+ const [profileResult,countResult,followerResult]=await Promise.all([
+  (sellerUsername?profileQuery.eq("username",sellerUsername):profileQuery.eq("id",sellerId)).maybeSingle(),
+  pub.from("listings").select("id",{count:"exact",head:true}).eq("seller_id",sellerId).eq("status","active"),
+  sellerId?pub.rpc("get_seller_follower_count_v2",{p_seller_id:sellerId}):Promise.resolve({data:null,error:null})
+ ]);
+ if(profileResult.error||!profileResult.data)throw profileResult.error||new Error("تعذر تحديث بيانات الملف الشخصي.");
+ const profile=profileResult.data;sellerId=profile.id;
+ $("name").innerHTML='<span class="seller-display-name">'+esc(profile.display_name||tr.seller)+'</span>'+(profile.is_verified?'<span class="verified-wrap" aria-label="'+esc(tr.verifiedLabel)+'"><span class="verified-badge" aria-hidden="true">✓</span></span>':"");
+ const handle="@"+String(profile.username||String((profile.display_name||"souki").trim().toLowerCase().replace(/\\s+/g,"")));
+ $("handle").innerHTML=esc(handle)+(profile.is_verified?'<span class="verified-pill" aria-label="'+esc(tr.verifiedLabel)+'"><svg class="verified-shield" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20 5.5v5.8c0 5.1-3.4 8.7-8 10.2-4.6-1.5-8-5.1-8-10.2V5.5l8-3Z"/><path d="m8.3 11.8 2.4 2.4 5-5"/></svg><span>'+esc(tr.verifiedLabel)+'</span></span>':"");
+ $("avatar").src=profile.avatar_url||"https://www.gravatar.com/avatar/?d=mp";
+ $("bio").textContent=profile.bio||"";
+ const hasLongBio=String(profile.bio||"").length>85;$("bioToggle").hidden=!hasLongBio;$("bioToggle").textContent=tr.viewMore;$("bioToggle").onclick=()=>{const expanded=$("bio").classList.toggle("expanded");$("bioToggle").textContent=expanded?tr.viewLess:tr.viewMore};
+ if(profile.cover_url){$("coverImage").src=profile.cover_url;$("coverImage").hidden=false;$("cover").classList.add("has-image")}else{$("coverImage").removeAttribute("src");$("coverImage").hidden=true;$("cover").classList.remove("has-image")}
+ const total=Number(countResult.count)||0;
+ if(countResult.error)console.warn("Seller refresh ads count:",countResult.error);
+ if(followerResult.error)console.warn("Seller refresh follower count:",followerResult.error);
+ if(!followerResult.error){const value=Array.isArray(followerResult.data)?followerResult.data[0]:followerResult.data;$("followers").textContent="👥 "+tr.followers(number(Math.max(0,Number(value)||0)))}
+ const pageSize=Math.max(SELLER_ADS_PAGE_SIZE,Math.min(Math.max(sellerAdsOffset,SELLER_ADS_PAGE_SIZE),total||SELLER_ADS_PAGE_SIZE));
+ const {data,error}=await pub.from("listings").select("id,title,price,is_negotiable,is_free,city,image_urls,created_at,status").eq("seller_id",sellerId).eq("status","active").order("created_at",{ascending:false}).range(0,pageSize-1);
+ if(error)throw error;
+ const items=data||[];
+ renderSellerAds(items,window.soukiSellerIsOwner===true);
+ sellerAdsOffset=items.length;sellerAdsHasMore=items.length<total;sellerAdsReady=true;sellerAdsRestoring=false;
+ $("adsCount").textContent="🛍️ "+tr.ads(number(total));
+ $("city").textContent=items.length&&items[0].city?"📍 "+sellerCity(items[0].city):tr.member;
+ updateSellerLoadMoreButton();setupSellerInfiniteScroll();
+ return true;
+}
+window.soukiRefreshPage=refreshSellerProfile;
 async function init(){
- $("refreshProfile").onclick=()=>{const b=$("refreshProfile");b.disabled=true;b.textContent="…";location.reload();};
+ $("refreshProfile").onclick=async()=>{const b=$("refreshProfile");b.disabled=true;try{await window.soukiRefreshPage()}catch(error){console.error("Seller manual refresh:",error);alert(tr.adsError)}finally{b.disabled=false}};
  // Keep the back link as a normal navigation so it remains responsive.
  $("shareProfile").textContent=tr.shareProfile;$("shareProfileTop").setAttribute("aria-label",tr.shareProfile);$("profileSettings").textContent=tr.editProfile;$("followersTabLabel").textContent=tr.followersTab;$("backLink").setAttribute("aria-label",tr.backAria);
  const showError=message=>{finishSellerFeedReturn();$("name").textContent=message;$("followers").textContent="";$("ads").innerHTML='<div class="state">'+esc(message)+'</div>';};
@@ -479,5 +512,5 @@ async function init(){
 init().catch(error=>{$("name").textContent="تعذر تحميل الملف الشخصي";$("followers").textContent="";$("ads").innerHTML='<div class="state">'+esc(error?.message||"حدث خطأ أثناء تحميل الملف الشخصي. أعد المحاولة.")+'</div>';console.error("Seller page error:",error);});
 </script><script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script>
 
-  <script src="pull-to-refresh.js?v=1"></script>
+  <script src="pull-to-refresh.js?v=3"></script>
 </body></html>
