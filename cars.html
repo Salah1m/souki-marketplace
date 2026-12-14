@@ -148,23 +148,34 @@ async function load(){
 }
 search.addEventListener("input",render);
 
-// Pull down at the top of the category page to refresh its listings.
-let pullStartY=0;
-let pullHandled=false;
-window.addEventListener("touchstart",event=>{
- if(event.touches && event.touches.length===1){
-  pullStartY=event.touches[0].clientY;
-  pullHandled=false;
+// Category pages only: controlled pull-to-refresh (does not affect the homepage).
+let pullStartY=0,pullStartX=0,pullDistance=0,pullTracking=false,pullRefreshing=false;
+document.addEventListener("touchstart",event=>{
+ const target=event.target;
+ if(event.touches.length!==1||window.scrollY>2||
+    (target&&target.closest&&target.closest("input,textarea,select,button,a,[contenteditable=true]"))){
+  pullTracking=false;return;
  }
+ pullStartY=event.touches[0].clientY;
+ pullStartX=event.touches[0].clientX;
+ pullDistance=0;pullTracking=true;
 },{passive:true});
-window.addEventListener("touchend",event=>{
- if(pullHandled||!event.changedTouches||event.changedTouches.length!==1)return;
- const distance=event.changedTouches[0].clientY-pullStartY;
- if(window.scrollY<=2&&distance>85){
-  pullHandled=true;
-  load();
- }
+document.addEventListener("touchmove",event=>{
+ if(!pullTracking||event.touches.length!==1||pullRefreshing)return;
+ const dy=event.touches[0].clientY-pullStartY;
+ const dx=event.touches[0].clientX-pullStartX;
+ if(dy<=0||Math.abs(dx)>Math.max(20,dy*.7)||window.scrollY>2){pullTracking=false;return;}
+ pullDistance=dy;
+ if(dy>8)event.preventDefault();
+},{passive:false});
+document.addEventListener("touchend",async()=>{
+ const shouldRefresh=pullTracking&&pullDistance>=75&&!pullRefreshing;
+ pullTracking=false;
+ if(!shouldRefresh)return;
+ pullRefreshing=true;
+ try{await load();}finally{pullRefreshing=false;}
 },{passive:true});
+document.addEventListener("touchcancel",()=>{pullTracking=false;pullDistance=0;},{passive:true});
 load();
 })();
 </script>
