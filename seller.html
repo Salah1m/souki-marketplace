@@ -77,8 +77,9 @@ main{width:min(1050px,calc(100% - 24px));margin:14px auto 40px}.profile{backgrou
 </style><script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
 <link rel="stylesheet" href="theme.css?v=4"><script src="theme.js?v=1"></script><style id="souki-stable-seller-feed">
 /* Stable row-based web grid; retain masonry only for the native app. */
-html.souki-web-feed #ads.grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;align-items:start}
-html.souki-web-feed #ads.grid>.product{display:block!important;width:100%!important;min-width:0;margin:0!important}
+html.souki-web-feed #ads.grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+html.souki-web-feed #ads .seller-feed-column{display:flex;min-width:0;flex-direction:column;gap:12px}
+html.souki-web-feed #ads .seller-feed-column>.product{display:block!important;width:100%!important;min-width:0;margin:0!important}
 html.souki-web-feed #ads .product .photo{display:block;width:100%;height:auto!important;min-height:0!important;overflow:hidden}
 html.souki-web-feed #ads .product .photo img{display:block;width:100%!important;height:auto!important;max-height:none!important;object-fit:contain!important}
 html.souki-web-feed #ads .product .body{padding:8px 9px!important}
@@ -88,6 +89,7 @@ html.souki-web-feed #ads .product .price small{font-size:10px}
 html.souki-web-feed #ads .product .meta{font-size:10px!important;margin-top:6px!important}
 html.souki-web-feed #ads .listing-share{font-size:11px;padding:6px;margin:0 7px 7px;width:calc(100% - 14px)}
 html.souki-web-feed #ads .state{display:block;grid-column:1/-1}
+html.souki-web-feed #ads .seller-feed-empty{grid-column:1/-1}
 html.souki-native-app #ads.grid{display:block!important;column-count:4;column-gap:15px}
 html.souki-native-app #ads.grid>.product{display:inline-block!important;width:100%!important;margin:0 0 15px!important;break-inside:avoid;vertical-align:top}
 html.souki-native-app #ads .product .photo{height:auto!important;min-height:0!important;overflow:hidden}
@@ -100,13 +102,15 @@ html.souki-native-app #ads .product .meta{font-size:10px!important;margin-top:6p
 html.souki-native-app #ads .listing-share{font-size:11px;padding:6px;margin:0 7px 7px;width:calc(100% - 14px)}
 html.souki-native-app #ads .state{display:block;break-inside:avoid}
 @media(max-width:900px){
- html.souki-web-feed #ads.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ html.souki-web-feed #ads.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ html.souki-web-feed #ads .seller-feed-column{gap:10px}
  html.souki-native-app #ads.grid{column-count:3;column-gap:12px}
  html.souki-native-app #ads.grid>.product{margin-bottom:12px!important}
 }
 @media(max-width:650px){
  html.souki-web-feed #ads.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- html.souki-web-feed #ads.grid>.product{border-radius:10px}
+ html.souki-web-feed #ads .seller-feed-column{gap:8px}
+ html.souki-web-feed #ads .seller-feed-column>.product{border-radius:10px}
  html.souki-web-feed #ads .product .body{padding:7px!important}
  html.souki-web-feed #ads .product .title{font-size:11px!important;line-height:1.35!important}
  html.souki-web-feed #ads .product .price{font-size:13px!important}
@@ -200,8 +204,16 @@ function bindSellerImageFallback(root){
 }
 function renderSellerAds(items,owner,append=false){
  if(!items.length&&!append){$("ads").innerHTML='<div class="state">'+esc(tr.noAds)+'</div>';return}
- const html=items.map(ad=>sellerAdCard(ad,owner)).join("");
- if(append)$("ads").insertAdjacentHTML("beforeend",html);else $("ads").innerHTML=html;
+ if(!append){
+  $("ads").innerHTML='<div class="seller-feed-column" data-column="0"></div><div class="seller-feed-column" data-column="1"></div>';
+ }
+ const columns=$("ads").querySelectorAll(".seller-feed-column");
+ if(columns.length!==2)return;
+ const startIndex=append?Array.from($("ads").querySelectorAll(".product")).length:0;
+ items.forEach((ad,index)=>{
+  const column=columns[(startIndex+index)%2];
+  column.insertAdjacentHTML("beforeend",sellerAdCard(ad,owner));
+ });
  bindSellerImageFallback($("ads"));
 }
 function updateSellerLoadMoreButton(){
@@ -230,7 +242,7 @@ function clearSellerFeedSnapshot(){
 async function restoreSellerFeedScroll(snapshot){
  const savedY=Math.max(0,Number(snapshot.scrollY)||0);let anchor=null;
  try{anchor=JSON.parse(snapshot.anchor||"null")}catch(error){}
- const cards=Array.from($("ads").querySelectorAll(":scope > .product"));
+ const cards=Array.from($("ads").querySelectorAll(".seller-feed-column > .product"));
  const target=anchor?.id?cards.find(card=>String(card.dataset.adId)===String(anchor.id)):null;
  if(target){
   const priorImages=cards.slice(0,cards.indexOf(target)).flatMap(card=>Array.from(card.querySelectorAll(".photo img")));
