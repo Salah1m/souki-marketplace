@@ -11,11 +11,12 @@
 <meta property="og:description" content="اكتشف الملف الشخصي وإعلانات البائع على سوقي SOUKI.">
 <meta property="og:url" content="https://mysouki.com/seller.html">
 <meta property="og:image" content="https://mysouki.com/icons/souki.svg">
-<script>if(/SOUKIAndroidApp\/2/i.test(navigator.userAgent))document.documentElement.classList.add("souki-native-app");else document.documentElement.classList.add("souki-web-feed");</script>
+<script>if(/SOUKIAndroidApp\/2/i.test(navigator.userAgent))document.documentElement.classList.add("souki-native-app");else document.documentElement.classList.add("souki-web-feed");try{if(sessionStorage.getItem("souki-seller-feed-pending")==="1"){history.scrollRestoration="manual";document.documentElement.classList.add("seller-feed-returning")}}catch(e){}</script>
 <script id="souki-seller-canonical-bootstrap">(()=>{try{const q=new URLSearchParams(location.search),reserved=new Set(["account","add-listing","admin-announcements","admin-new-listings","admin","analytics","announcements","chat","favorites","followers","following","index","language","listing","messages","native-auth","notifications","pull-to-refresh","seller","service-worker","settings","support-admin","support","terms","theme","thumbnail-admin","users","profile","login","logout","register","signup","auth","api"]),path=decodeURIComponent(location.pathname.split("/").filter(Boolean).join("/")).toLowerCase(),candidate=(q.get("username")||path).trim().toLowerCase(),slug=/^[a-z0-9_]{3,24}$/.test(candidate)&&!reserved.has(candidate)?candidate:"",id=q.get("id"),u=new URL(slug?"/"+encodeURIComponent(slug):"/seller.html","https://mysouki.com");if(!slug&&id)u.searchParams.set("id",id);const canonical=document.querySelector('link[rel="canonical"]');if(canonical)canonical.href=u.href;const og=document.querySelector('meta[property="og:url"]');if(og)og.content=u.href;}catch(e){}})();</script>
 <title>ملف البائع | SOUKI سوقي</title>
 
 <style>
+html.seller-feed-returning body{visibility:hidden}
 :root{--green:#087443;--green2:#0b9257;--ink:#18251e;--muted:#6b776f;--bg:#f4f7f4;--line:#e3eae4}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
 header{background:#103c29;border-bottom:1px solid #dce7df}.nav{height:58px;width:min(1050px,calc(100% - 26px));margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:19px;font-weight:900;color:#fff;text-decoration:none;white-space:nowrap}.back{color:#fff;font-size:15px;font-weight:800;text-decoration:none;white-space:nowrap;flex-shrink:0}.nav-actions{display:flex;align-items:center;gap:10px}.nav-icon{width:38px;height:38px;border:0;border-radius:50%;display:grid;place-items:center;background:#ffffff18;color:#fff;font-size:22px;text-decoration:none;cursor:pointer}
@@ -282,6 +283,7 @@ function bindSellerFeedNavigation(){
  });
 }
 window.addEventListener("pageshow",event=>{if(event.persisted)clearSellerFeedSnapshot()});
+function finishSellerFeedReturn(){document.documentElement.classList.remove("seller-feed-returning");try{history.scrollRestoration="auto"}catch(error){}}
 function setupSellerInfiniteScroll(){
  const sentinel=$("sellerLoadMoreWrap");
  if(!sellerAdsReady||sellerAdsRestoring||!sentinel||!("IntersectionObserver" in window))return;
@@ -313,7 +315,7 @@ async function init(){
  $("refreshProfile").onclick=()=>{const b=$("refreshProfile");b.disabled=true;b.textContent="…";location.reload();};
  // Keep the back link as a normal navigation so it remains responsive.
  $("shareProfile").textContent=tr.shareProfile;$("shareProfileTop").setAttribute("aria-label",tr.shareProfile);$("profileSettings").textContent=tr.editProfile;$("followersTabLabel").textContent=tr.followersTab;$("backLink").setAttribute("aria-label",tr.backAria);
- const showError=message=>{$("name").textContent=message;$("followers").textContent="";$("ads").innerHTML='<div class="state">'+esc(message)+'</div>';};
+ const showError=message=>{finishSellerFeedReturn();$("name").textContent=message;$("followers").textContent="";$("ads").innerHTML='<div class="state">'+esc(message)+'</div>';};
  const timeout=(promise,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error("انتهت مهلة الاتصال أثناء تحميل "+label)),15000))]);
  if(!sellerId&&!sellerUsername){showError("رابط الملف الشخصي غير صحيح.");return;}
  // لا نجعل تحميل الملف الشخصي متوقفاً على استعادة جلسة تسجيل الدخول.
@@ -407,10 +409,13 @@ async function init(){
   updateSellerLoadMoreButton();
   await restoreSellerFeedScroll(savedSellerSnapshot);
   clearSellerFeedSnapshot();
+  finishSellerFeedReturn();
   sellerAdsRestoring=false;sellerAdsReady=true;
   setupSellerInfiniteScroll();
  }else{
   renderSellerAds(ads,owner);
+  finishSellerFeedReturn();
+  clearSellerFeedSnapshot();
   bindSellerFeedNavigation();
   updateSellerLoadMoreButton();
   sellerAdsReady=true;
