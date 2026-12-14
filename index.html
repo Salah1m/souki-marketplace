@@ -428,20 +428,20 @@ html.souki-web-feed #products .product .meta{font-size:10px;margin-top:6px;paddi
 html.souki-web-feed #products .product .listing-views{font-size:10px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:900px){html.souki-web-feed #products.products{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}html.souki-web-feed #products .souki-feed-column{gap:9px}}
 @media(max-width:600px){html.souki-web-feed #products.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}html.souki-web-feed #products .souki-feed-column{gap:8px}html.souki-web-feed #products .souki-feed-column>.product{border-radius:10px}html.souki-web-feed #products .product .pbody{padding:7px!important}html.souki-web-feed #products .product .pbody h3{font-size:11px!important;line-height:1.35!important}html.souki-web-feed #products .product .price{font-size:13px!important}html.souki-web-feed #products .product .meta{font-size:9px}}
-/* Native Android app: retain its previous column layout and fixed image frame. */
-html.souki-native-app #products.products{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;align-items:start}
-html.souki-native-app #products .souki-feed-column{display:flex;flex-direction:column;gap:15px;min-width:0}
-html.souki-native-app #products .souki-feed-column>.product{display:block!important;width:100%!important;margin:0!important}
-html.souki-native-app #products .product .photo{display:block;width:100%;height:auto!important;min-height:0!important;aspect-ratio:4/5;overflow:hidden}
-html.souki-native-app #products .product .photo>img{display:block;width:100%!important;height:100%!important;max-height:none!important;object-fit:contain!important}
+/* Native Android app: match the stable web feed while keeping app navigation untouched. */
+html.souki-native-app #products.products{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:start}
+html.souki-native-app #products .souki-feed-column{display:flex;flex-direction:column;gap:10px;min-width:0}
+html.souki-native-app #products .souki-feed-column>.product{display:block!important;width:100%!important;min-width:0;margin:0!important}
+html.souki-native-app #products .product .photo{display:block;width:100%;height:auto!important;min-height:0!important;aspect-ratio:auto!important;overflow:hidden}
+html.souki-native-app #products .product .photo>img{display:block;width:100%!important;height:auto!important;max-height:none!important;object-fit:contain!important}
 html.souki-native-app #products .product .pbody{padding:8px 9px!important}
 html.souki-native-app #products .product .pbody h3{min-height:0!important;height:auto!important;margin:0 0 4px!important;font-size:11px!important;line-height:1.4!important;font-weight:600!important;display:-webkit-box!important;-webkit-line-clamp:1!important;-webkit-box-orient:vertical;overflow:hidden!important}
 html.souki-native-app #products .product .price{font-size:14px!important;line-height:1.35}
 html.souki-native-app #products .product .featured-tag{font-size:10px;padding:3px 6px;margin-bottom:5px}
 html.souki-native-app #products .product .meta{font-size:10px;margin-top:6px;padding-top:5px}
-html.souki-native-app #products .product .listing-views{font-size:10px;margin-top:4px}
-@media(max-width:900px){html.souki-native-app #products.products{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}html.souki-native-app #products .souki-feed-column{gap:12px}}
-@media(max-width:600px){html.souki-native-app #products.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}html.souki-native-app #products .souki-feed-column{gap:9px}html.souki-native-app #products .souki-feed-column>.product{border-radius:10px}html.souki-native-app #products .product .pbody{padding:7px!important}html.souki-native-app #products .product .pbody h3{font-size:11px!important;line-height:1.35!important}html.souki-native-app #products .product .price{font-size:13px!important}html.souki-native-app #products .product .meta{font-size:9px}}
+html.souki-native-app #products .product .listing-views{font-size:10px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:900px){html.souki-native-app #products.products{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}html.souki-native-app #products .souki-feed-column{gap:9px}}
+@media(max-width:600px){html.souki-native-app #products.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}html.souki-native-app #products .souki-feed-column{gap:8px}html.souki-native-app #products .souki-feed-column>.product{border-radius:10px}html.souki-native-app #products .product .pbody{padding:7px!important}html.souki-native-app #products .product .pbody h3{font-size:11px!important;line-height:1.35!important}html.souki-native-app #products .product .price{font-size:13px!important}html.souki-native-app #products .product .meta{font-size:9px}}
 </style>
 </head>
 <body>
