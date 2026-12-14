@@ -34,8 +34,9 @@
 </script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="https://mysouki.com/icons/souki.svg" sizes="any"><link rel="icon" type="image/svg+xml" href="https://mysouki.com/favicon.svg" sizes="any"><link rel="apple-touch-icon" href="https://mysouki.com/icons/souki.svg"><meta name="msapplication-TileColor" content="#087443"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SOUKI">
 <title>سوقي | SOUKI</title>
-<script>if(/SOUKIAndroidApp\/2/i.test(navigator.userAgent))document.documentElement.classList.add("souki-native-app");else document.documentElement.classList.add("souki-web-feed");</script>
+<script>if(/SOUKIAndroidApp\/2/i.test(navigator.userAgent))document.documentElement.classList.add("souki-native-app");else document.documentElement.classList.add("souki-web-feed");try{if(sessionStorage.getItem("souki-home-scroll-pending")==="1"){history.scrollRestoration="manual";document.documentElement.classList.add("souki-home-feed-returning")}}catch(e){}</script>
 <style>
+html.souki-home-feed-returning body{visibility:hidden}
 :root{--green:#087443;--green2:#0b9257;--yellow:#ffc928;--ink:#18251e;--muted:#6b776f;--bg:#f5f7f5;--line:#e5ebe6;--white:#fff}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer}.wrap{width:min(1180px,calc(100% - 32px));margin:auto}.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}.nav{height:72px;display:flex;align-items:center;gap:22px}.brand{display:flex;align-items:center;gap:9px;color:var(--green);font-size:25px;font-weight:900;letter-spacing:.3px}.brand-name{color:inherit;text-decoration:none}.brandmark{width:39px;height:39px;border-radius:12px;background:var(--green);display:grid;place-items:center;color:#fff;font-size:22px}.navlinks{display:flex;gap:20px;margin-inline-start:auto}.navlinks a{color:#435047;text-decoration:none;font-weight:600;font-size:14px}
 .navlinks{align-items:center;gap:clamp(9px,1.15vw,17px);white-space:nowrap}
 .navlinks .nav-feature-link{display:inline-flex;align-items:center;gap:5px;padding:8px 9px;border:1px solid #e5eee7;border-radius:10px;background:#f8fbf8;color:#176a43;font-size:13px;font-weight:800}
@@ -650,6 +651,7 @@ function init(){
  loadListings().catch(error=>{
   console.error("Listings:",error);
   if(!listingsLoaded){listingsLoaded=true;renderAds()}
+  finishHomeFeedReturn();
   homeFeedReady=true;homeFeedRestoring=false;setupProgressiveFeed();
  });
 }
@@ -854,7 +856,12 @@ function restoreHomeFeedState(){
   return true;
  }catch(error){console.warn("SOUKI feed state restore:",error);return false}
 }
+function finishHomeFeedReturn(){
+ document.documentElement.classList.remove("souki-home-feed-returning");
+ try{if("scrollRestoration" in history)history.scrollRestoration="auto"}catch(error){}
+}
 function clearHomeFeedReturnState(){
+ finishHomeFeedReturn();
  for(const key of ["souki-home-scroll-pending","souki-home-scroll-y","souki-home-scroll-anchor","souki-home-feed-state","souki-home-recommendation-ids","souki-home-render-signature","souki-home-render-context","souki-home-render-items","souki-home-feed-html","souki-home-recommendations-html","souki-home-recommendations-display"]){
   try{sessionStorage.removeItem(key)}catch(error){}
  }
@@ -894,7 +901,7 @@ async function restoreHomeFeedScroll(){
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  const restored=target?Math.abs(target.getBoundingClientRect().top-Number(anchor.top||0))<4:true;
  if(restored)clearHomeFeedReturnState();
- else console.warn("SOUKI feed anchor could not be aligned; keeping saved state for retry");
+ else{console.warn("SOUKI feed anchor could not be aligned; keeping saved state for retry");finishHomeFeedReturn()}
  return restored;
 }
 // When Chrome restores the frozen document from BFCache, its DOM and scroll are already exact.
@@ -902,6 +909,7 @@ async function restoreHomeFeedScroll(){
 window.addEventListener("pageshow",event=>{
  if(event.persisted&&sessionStorage.getItem("souki-home-scroll-pending")==="1"){
   clearHomeFeedReturnState();
+  finishHomeFeedReturn();
   homeFeedRestoring=false;homeFeedReady=true;
  }
 });
