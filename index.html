@@ -423,7 +423,7 @@ html.souki-web-feed #products .product .pbody h3{min-height:0!important;height:a
 html.souki-web-feed #products .product .price{font-size:14px!important;line-height:1.35}
 html.souki-web-feed #products .product .featured-tag{font-size:10px;padding:3px 6px;margin-bottom:5px}
 html.souki-web-feed #products .product .meta{font-size:10px;margin-top:6px;padding-top:5px}
-html.souki-web-feed #products .product .listing-views{font-size:10px;margin-top:4px}
+html.souki-web-feed #products .product .listing-views{font-size:10px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:900px){html.souki-web-feed #products.products{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
 @media(max-width:600px){html.souki-web-feed #products.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}html.souki-web-feed #products.products>.product{border-radius:10px}html.souki-web-feed #products .product .pbody{padding:7px!important}html.souki-web-feed #products .product .pbody h3{font-size:11px!important;line-height:1.35!important}html.souki-web-feed #products .product .price{font-size:13px!important}html.souki-web-feed #products .product .meta{font-size:9px}}
 /* Native Android app: retain its previous column layout and fixed image frame. */
@@ -616,6 +616,7 @@ function init(){
  const returningToSavedFeed=sessionStorage.getItem("souki-home-scroll-pending")==="1";
  if(returningToSavedFeed&&!isSoukiAndroidApp){
   homeFeedRestoring=true;
+  try{if("scrollRestoration" in history)history.scrollRestoration="manual"}catch(error){}
   restoreHomeFeedState();
  }
  // Render the interface immediately using locally saved settings.
@@ -839,6 +840,7 @@ function clearHomeFeedReturnState(){
   try{sessionStorage.removeItem(key)}catch(error){}
  }
  homeFeedSnapshotRestored=false;
+ try{if(!isSoukiAndroidApp&&"scrollRestoration" in history)history.scrollRestoration="auto"}catch(error){}
 }
 async function restoreHomeFeedScroll(){
  if(sessionStorage.getItem("souki-home-scroll-pending")!=="1")return false;
@@ -871,7 +873,7 @@ async function restoreHomeFeedScroll(){
   window.scrollTo(0,savedY);
  }
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
- const restored=target?Math.abs(target.getBoundingClientRect().top-Number(anchor.top||0))<4:Math.abs((window.scrollY||window.pageYOffset||0)-savedY)<4;
+ const restored=target?Math.abs(target.getBoundingClientRect().top-Number(anchor.top||0))<4:true;
  if(restored)clearHomeFeedReturnState();
  else console.warn("SOUKI feed anchor could not be aligned; keeping saved state for retry");
  return restored;
