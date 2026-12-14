@@ -6,6 +6,11 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://mysouki.com/phones-electronics.html</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://mysouki.com/listing.html?id=002bebdf-cae0-4a10-826f-e36b0a2ad47f</loc>
     <lastmod>2026-12-13T17:28:17.938Z</lastmod>
     <image:image>
