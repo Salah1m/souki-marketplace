@@ -27,7 +27,7 @@ nav{height:64px;display:flex;align-items:center;justify-content:space-between;ga
 .brand{font-size:22px;font-weight:900;color:var(--green);text-decoration:none}
 .home{color:var(--green);font-weight:800;text-decoration:none;border:1px solid #dce9df;background:#f7faf7;border-radius:20px;padding:8px 14px}
 main{padding:22px 0 48px}.intro{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px}
-h1{font-size:clamp(22px,4vw,32px);line-height:1.35;margin:0 0 8px}.intro p{color:var(--muted);line-height:1.8;margin:0;font-size:14px}
+h1{font-size:clamp(19px,3vw,25px);line-height:1.3;margin:0 0 5px}.intro p{color:var(--muted);line-height:1.8;margin:0;font-size:14px}
 .tools{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0}
 .tools strong{font-size:15px}.tools input{width:min(420px,100%);padding:11px 14px;border:1px solid #dce5de;border-radius:24px;font:inherit;background:#fff;outline:none}
 .tools input:focus{border-color:var(--green);box-shadow:0 0 0 3px #08744318}
@@ -46,7 +46,7 @@ h1{font-size:clamp(22px,4vw,32px);line-height:1.35;margin:0 0 8px}.intro p{color
  body{background:#f3f5f3}.wrap{width:100%}
  nav{height:58px;padding:0 13px}.brand{font-size:19px}.home{font-size:13px;padding:7px 12px}
  main{padding:13px 0 28px}.intro{margin:0 12px 12px;padding:15px;border-radius:14px}
- h1{font-size:20px}.intro p{font-size:12px;line-height:1.7}
+ h1{font-size:18px}.intro p{font-size:12px;line-height:1.6}
  .tools{margin:12px 13px;gap:8px;flex-wrap:wrap}.tools strong{font-size:14px}
  .tools input{width:100%;order:2;padding:11px 14px;font-size:14px}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 9px}.feed-column{gap:8px}
@@ -87,15 +87,15 @@ html[data-souki-theme="dark"] .item img{background:#1c2d22!important}
 (()=>{
 const SUPABASE_URL="https://fvaffhfopoxgrofyilqx.supabase.co";
 const SUPABASE_KEY="sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX";
-const lang=new URLSearchParams(location.search).get("lang")||"ar";
+const lang=new URLSearchParams(location.search).get("lang")||localStorage.getItem("souki-language")||"ar";
 const copy={
-ar:{title:"هواتف وإلكترونيات للبيع في المغرب",desc:"اكتشف إعلانات الهواتف الذكية والإلكترونيات الجديدة والمستعملة في مختلف مدن المغرب. تصفح الصور والأسعار وتواصل مباشرة مع البائع.",home:"الرئيسية",count:"الإعلانات المتاحة",search:"ابحث داخل هذه الفئة...",loading:"جارٍ تحميل الإعلانات...",empty:"لا توجد إعلانات نشطة في هذه الفئة حالياً.",error:"تعذر تحميل الإعلانات حالياً. حاول مرة أخرى لاحقاً.",free:"مجاني",neg:"قابل للتفاوض",mad:"درهم"},
-fr:{title:"Téléphones et électronique à vendre au Maroc | SOUKI",desc:"Découvrez des annonces de téléphones et produits électroniques neufs et d’occasion partout au Maroc. Consultez les photos et les prix et contactez directement les vendeurs.",home:"Accueil",count:"Annonces disponibles",search:"Rechercher dans cette catégorie...",loading:"Chargement des annonces...",empty:"Aucune annonce active dans cette catégorie pour le moment.",error:"Impossible de charger les annonces. Réessayez plus tard.",free:"Gratuit",neg:"Négociable",mad:"DH"},
-en:{title:"Phones & Electronics for Sale in Morocco | SOUKI",desc:"Discover new and used phones and electronics for sale across Morocco. Browse photos and prices and contact sellers directly.",home:"Home",count:"Available listings",search:"Search this category...",loading:"Loading listings...",empty:"There are no active listings in this category right now.",error:"Could not load listings. Please try again later.",free:"Free",neg:"Negotiable",mad:"MAD"}
+ar:{heading:"هواتف وإلكترونيات",desc:"اكتشف الهواتف والإلكترونيات المعروضة للبيع في المغرب.",title:"هواتف وإلكترونيات للبيع في المغرب",desc:"اكتشف إعلانات الهواتف الذكية والإلكترونيات الجديدة والمستعملة في مختلف مدن المغرب. تصفح الصور والأسعار وتواصل مباشرة مع البائع.",home:"الرئيسية",count:"الإعلانات المتاحة",search:"ابحث داخل هذه الفئة...",loading:"جارٍ تحميل الإعلانات...",empty:"لا توجد إعلانات نشطة في هذه الفئة حالياً.",error:"تعذر تحميل الإعلانات حالياً. حاول مرة أخرى لاحقاً.",free:"مجاني",neg:"قابل للتفاوض",mad:"درهم"},
+fr:{heading:"Téléphones & électronique",desc:"Découvrez les téléphones et produits électroniques en vente au Maroc.",title:"Téléphones et électronique à vendre au Maroc | SOUKI",desc:"Découvrez des annonces de téléphones et produits électroniques neufs et d’occasion partout au Maroc. Consultez les photos et les prix et contactez directement les vendeurs.",home:"Accueil",count:"Annonces disponibles",search:"Rechercher dans cette catégorie...",loading:"Chargement des annonces...",empty:"Aucune annonce active dans cette catégorie pour le moment.",error:"Impossible de charger les annonces. Réessayez plus tard.",free:"Gratuit",neg:"Négociable",mad:"DH"},
+en:{heading:"Phones & Electronics",desc:"Explore phones and electronics for sale in Morocco.",title:"Phones & Electronics for Sale in Morocco | SOUKI",desc:"Discover new and used phones and electronics for sale across Morocco. Browse photos and prices and contact sellers directly.",home:"Home",count:"Available listings",search:"Search this category...",loading:"Loading listings...",empty:"There are no active listings in this category right now.",error:"Could not load listings. Please try again later.",free:"Free",neg:"Negotiable",mad:"MAD"}
 };
 const c=copy[lang]||copy.ar;const rtl=lang!=="en"&&lang!=="fr";
 document.documentElement.lang=lang;document.documentElement.dir=rtl?"rtl":"ltr";
-document.title=c.title;document.getElementById("heading").textContent=c.title;document.getElementById("description").textContent=c.desc;
+document.title=c.title;document.getElementById("heading").textContent=c.heading;document.getElementById("description").textContent=c.desc;
 document.getElementById("homeLink").textContent=c.home;document.getElementById("count").textContent=c.count;document.getElementById("search").placeholder=c.search;
 const root=document.getElementById("listings"),state=document.getElementById("state"),search=document.getElementById("search");
 const scrollKey="souki-category-scroll:"+location.pathname+location.search;
