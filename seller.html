@@ -338,6 +338,10 @@ async function refreshSellerProfile(){
  const {data,error}=await pub.from("listings").select("id,title,price,is_negotiable,is_free,city,image_urls,created_at,status").eq("seller_id",sellerId).eq("status","active").order("created_at",{ascending:false}).range(0,pageSize-1);
  if(error)throw error;
  const items=data||[];
+ // غيّر ترتيب الإعلانات عند كل سحب، مع إبقاء مجموعة النتائج نفسها وترتيب تحميل المزيد سليماً.
+ const previousFirstId=$("ads").querySelector(".product")?.dataset.adId||"";
+ for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}
+ if(items.length>1&&previousFirstId&&String(items[0].id)===String(previousFirstId)){[items[0],items[1]]=[items[1],items[0]];}
  renderSellerAds(items,window.soukiSellerIsOwner===true);
  sellerAdsOffset=items.length;sellerAdsHasMore=items.length<total;sellerAdsReady=true;sellerAdsRestoring=false;
  $("adsCount").textContent="🛍️ "+tr.ads(number(total));
