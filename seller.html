@@ -313,7 +313,16 @@ async function loadMoreSellerAds(){
   if(sellerAdsObserver&&sellerAdsHasMore){sellerAdsObserver.unobserve($("sellerLoadMoreWrap"));sellerAdsObserver.observe($("sellerLoadMoreWrap"));}
  }
 }
-async function refreshSellerProfile(){
+function shuffleSellerAds(items){
+ const shuffled=items.slice();
+ for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
+ const previousOrder=Array.from($("ads").querySelectorAll(".product")).map(card=>String(card.dataset.adId||""));
+ if(shuffled.length>1&&previousOrder.length===shuffled.length&&shuffled.every((item,index)=>String(item.id)===previousOrder[index])){
+  shuffled.push(shuffled.shift());
+ }
+ return shuffled;
+}
+async function refreshSellerProfile(options={}){
  if(!sellerId&&!sellerUsername)throw new Error("رابط الملف الشخصي غير صحيح.");
  const profileQuery=pub.from("profiles").select("id,username,display_name,avatar_url,bio,cover_url,is_verified");
  const [profileResult,countResult,followerResult]=await Promise.all([
@@ -338,20 +347,18 @@ async function refreshSellerProfile(){
  const {data,error}=await pub.from("listings").select("id,title,price,is_negotiable,is_free,city,image_urls,created_at,status").eq("seller_id",sellerId).eq("status","active").order("created_at",{ascending:false}).range(0,pageSize-1);
  if(error)throw error;
  const items=data||[];
- // غيّر ترتيب الإعلانات عند كل سحب، مع إبقاء مجموعة النتائج نفسها وترتيب تحميل المزيد سليماً.
- const previousFirstId=$("ads").querySelector(".product")?.dataset.adId||"";
- for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}
- if(items.length>1&&previousFirstId&&String(items[0].id)===String(previousFirstId)){[items[0],items[1]]=[items[1],items[0]];}
- renderSellerAds(items,window.soukiSellerIsOwner===true);
+ // نفس خوارزمية الخلط العشوائي المعتمدة في صفحات الفئات، مع ضمان تغيّر التسلسل إذا أمكن.
+ const orderedItems=options.shuffle?shuffleSellerAds(items):items;
+ renderSellerAds(orderedItems,window.soukiSellerIsOwner===true);
  sellerAdsOffset=items.length;sellerAdsHasMore=items.length<total;sellerAdsReady=true;sellerAdsRestoring=false;
  $("adsCount").textContent="🛍️ "+tr.ads(number(total));
  $("city").textContent=items.length&&items[0].city?"📍 "+sellerCity(items[0].city):tr.member;
  updateSellerLoadMoreButton();setupSellerInfiniteScroll();
  return true;
 }
-window.soukiRefreshPage=refreshSellerProfile;
+window.soukiRefreshPage=()=>refreshSellerProfile({shuffle:true});
 async function init(){
- $("refreshProfile").onclick=async()=>{const b=$("refreshProfile");b.disabled=true;try{await window.soukiRefreshPage()}catch(error){console.error("Seller manual refresh:",error);alert(tr.adsError)}finally{b.disabled=false}};
+ $("refreshProfile").onclick=async()=>{const b=$("refreshProfile");b.disabled=true;try{await refreshSellerProfile({shuffle:true})}catch(error){console.error("Seller manual refresh:",error);alert(tr.adsError)}finally{b.disabled=false}};
  // Keep the back link as a normal navigation so it remains responsive.
  $("shareProfile").textContent=tr.shareProfile;$("shareProfileTop").setAttribute("aria-label",tr.shareProfile);$("profileSettings").textContent=tr.editProfile;$("followersTabLabel").textContent=tr.followersTab;$("backLink").setAttribute("aria-label",tr.backAria);
  const showError=message=>{finishSellerFeedReturn();$("name").textContent=message;$("followers").textContent="";$("ads").innerHTML='<div class="state">'+esc(message)+'</div>';};
