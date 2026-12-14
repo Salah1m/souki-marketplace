@@ -66,7 +66,8 @@ async function main() {
   const { url, key } = readSupabaseConfig();
   const listings = await fetchActiveListings(url, key);
   const entries = [
-    "  <url>\n    <loc>" + SITE + "/</loc>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>"
+    "  <url>\n    <loc>" + SITE + "/</loc>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>",
+    "  <url>\n    <loc>" + SITE + "/phones-electronics.html</loc>\n    <changefreq>daily</changefreq>\n    <priority>0.8</priority>\n  </url>"
   ];
 
   for (const item of listings) {
