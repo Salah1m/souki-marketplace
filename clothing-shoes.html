@@ -128,7 +128,7 @@ function render(){
  const columns=Array.from({length:columnCount},()=>[]);
  rows.forEach((x,index)=>{
  const img=Array.isArray(x.image_urls)?x.image_urls[0]:"";
- const price=x.is_free?c.free:(x.price==null?"":Number(x.price).toLocaleString()+(rtl?" ":" ")+c.mad);
+ const price=x.is_free?c.free:(x.price==null?"":Number(x.price).toLocaleString("en-US")+(rtl?" ":" ")+c.mad);
  const title=escapeHtml(x.title||"");
  const card='<a class="item" href="/listing.html?id='+encodeURIComponent(x.id)+'"><img loading="lazy" decoding="async" src="'+escapeHtml(img||"/icons/souki.svg")+'" alt="'+title+'"><div class="info"><div class="name">'+title+'</div><div class="price">'+escapeHtml(price)+(x.is_negotiable?" · "+escapeHtml(c.neg):"")+'</div><div class="meta">'+escapeHtml(x.city||"")+'</div></div></a>';
  columns[index%columnCount].push(card);
@@ -147,6 +147,24 @@ async function load(){
  }catch(e){console.error("SOUKI category page:",e);root.innerHTML='<div class="state">'+escapeHtml(c.error)+'</div>';}
 }
 search.addEventListener("input",render);
+
+// Pull down at the top of the category page to refresh its listings.
+let pullStartY=0;
+let pullHandled=false;
+window.addEventListener("touchstart",event=>{
+ if(event.touches && event.touches.length===1){
+  pullStartY=event.touches[0].clientY;
+  pullHandled=false;
+ }
+},{passive:true});
+window.addEventListener("touchend",event=>{
+ if(pullHandled||!event.changedTouches||event.changedTouches.length!==1)return;
+ const distance=event.changedTouches[0].clientY-pullStartY;
+ if(window.scrollY<=2&&distance>85){
+  pullHandled=true;
+  load();
+ }
+},{passive:true});
 load();
 })();
 </script>
