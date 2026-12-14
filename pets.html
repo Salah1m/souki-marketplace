@@ -116,6 +116,7 @@ root.addEventListener("click",event=>{
 
 const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 let all=[];
+function shuffleCategoryRows(rows){const result=rows.slice();for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}return result;}
 function render(){
  const q=search.value.trim().toLocaleLowerCase();
  const rows=all.filter(x=>!q||String(x.title||"").toLocaleLowerCase().includes(q)||String(x.city||"").toLocaleLowerCase().includes(q));
@@ -131,19 +132,21 @@ function render(){
  });
  root.innerHTML=columns.map(column=>'<div class="feed-column">'+column.join("")+'</div>').join("");
 }
-async function load(){
+async function load(options={}){
  try{
  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  const categories=["حيوانات","Animaux","Pets"];
  const {data,error}=await db.from("listings").select("id,title,price,is_free,is_negotiable,city,image_urls,created_at").eq("status","active").in("category",categories).order("created_at",{ascending:false}).limit(100);
- if(error)throw error;all=data||[];
+ if(error)throw error;all=options.shuffle?shuffleCategoryRows(data||[]):(data||[]);
  if(savedScroll&&typeof savedScroll.search==="string")search.value=savedScroll.search;
  render();
  if(savedScroll){restoreAttempts=0;requestAnimationFrame(()=>requestAnimationFrame(restoreCategoryPosition));}
  }catch(e){console.error("SOUKI category page:",e);root.innerHTML='<div class="state">'+escapeHtml(c.error)+'</div>';}
 }
+window.soukiRefreshPage=()=>load({shuffle:true});
 search.addEventListener("input",render);
 load();
 })();
 </script>
+<script src="/pull-to-refresh.js?v=3"></script>
 </body></html>
