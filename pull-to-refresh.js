@@ -14,7 +14,7 @@ let startY=0,startX=0,tracking=false,pulling=false,busy=false,ready=false;
 const threshold=75;
 function blocked(target){
  if(!target||!target.closest)return false;
- return !!target.closest("input,textarea,select,button,a,[contenteditable=true],form,audio,video,dialog,[role=dialog],.modal,.categories,.leaflet-container,.chat-composer,.message-input");
+ return !!target.closest("input,textarea,select,button,[contenteditable=true],form,audio,video,dialog,[role=dialog],.modal,.categories,.leaflet-container,.chat-composer,.message-input");
 }
 function topAllowed(target){
  let node=target;
