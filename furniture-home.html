@@ -99,7 +99,6 @@ root.addEventListener("click",event=>{
  const link=event.target.closest('a.item');
  if(link)saveCategoryPosition();
 });
-window.addEventListener("pagehide",saveCategoryPosition);
 
 const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 let all=[];
