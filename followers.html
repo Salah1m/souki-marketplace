@@ -55,4 +55,6 @@ async function init(){
 }
 init().catch(e=>{$("list").innerHTML='<div class="state">'+esc((e?.message==="auth-timeout"||e?.message==="followers-timeout"||e?.message==="profiles-timeout")?(isFr?"Le chargement a expiré. Actualisez la page.":isEn?"Loading timed out. Refresh the page.":"انتهت مهلة التحميل. حدّث الصفحة."):(e?.message||tr.error))+'</div>';console.error("Followers page:",e)});
 </script>
+<script src="pull-to-refresh.js?v=3"></script>
+<script>window.soukiRefreshPage=()=>init();</script>
 </body></html>
