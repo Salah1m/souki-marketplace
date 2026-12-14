@@ -411,21 +411,21 @@ body.souki-dark .souki-notification-item span,body.souki-dark .souki-notificatio
 @media(max-width:600px){
  .top .nav>.brand{gap:16px!important}
 }
-</style><style id="souki-experimental-masonry-feed">
-/* Stable columns: renderAds appends new cards without rebuilding existing cards. */
+</style><style id="souki-stable-home-feed">
+/* A single row-based grid keeps each card in a deterministic DOM position.
+   Intrinsic image ratios are preserved; preceding images are decoded before return-scroll restoration. */
 #products.products{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;align-items:start}
-#products .souki-feed-column{display:flex;flex-direction:column;gap:15px;min-width:0}
-#products .souki-feed-column>.product{display:block!important;width:100%!important;margin:0!important}
-#products .product .photo{display:block;width:100%;height:auto!important;min-height:0!important;aspect-ratio:4/5;overflow:hidden}
-#products .product .photo>img{display:block;width:100%!important;height:100%!important;max-height:none!important;object-fit:contain!important}
+#products.products>.product{display:block!important;width:100%;min-width:0;margin:0!important}
+#products .product .photo{display:block;width:100%;height:auto!important;min-height:0!important;overflow:hidden}
+#products .product .photo>img{display:block;width:100%!important;height:auto!important;max-height:none!important;object-fit:contain!important}
 #products .product .pbody{padding:8px 9px!important}
 #products .product .pbody h3{min-height:0!important;height:auto!important;margin:0 0 4px!important;font-size:11px!important;line-height:1.4!important;font-weight:600!important;display:-webkit-box!important;-webkit-line-clamp:1!important;-webkit-box-orient:vertical;overflow:hidden!important}
 #products .product .price{font-size:14px!important;line-height:1.35}
 #products .product .featured-tag{font-size:10px;padding:3px 6px;margin-bottom:5px}
 #products .product .meta{font-size:10px;margin-top:6px;padding-top:5px}
 #products .product .listing-views{font-size:10px;margin-top:4px}
-@media(max-width:900px){#products.products{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#products .souki-feed-column{gap:12px}}
-@media(max-width:600px){#products.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#products .souki-feed-column{gap:9px}#products .souki-feed-column>.product{border-radius:10px}#products .product .pbody{padding:7px!important}#products .product .pbody h3{font-size:11px!important;line-height:1.35!important}#products .product .price{font-size:13px!important}#products .product .meta{font-size:9px}}
+@media(max-width:900px){#products.products{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
+@media(max-width:600px){#products.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#products.products>.product{border-radius:10px}#products .product .pbody{padding:7px!important}#products .product .pbody h3{font-size:11px!important;line-height:1.35!important}#products .product .price{font-size:13px!important}#products .product .meta{font-size:9px}}
 </style>
 </head>
 <body>
@@ -597,8 +597,13 @@ function setupAppPromo(){
 }
 function init(){
  setupAppPromo();
- setupProgressiveFeed();
  $("year").textContent=new Date().getFullYear();
+ // Restore the previous feed state before any asynchronous task can rebuild the cards.
+ const returningToSavedFeed=sessionStorage.getItem("souki-home-scroll-pending")==="1";
+ if(returningToSavedFeed){
+  homeFeedRestoring=true;
+  restoreHomeFeedState();
+ }
  // Render the interface immediately using locally saved settings.
  lang=localStorage.getItem("souki-language")||"ar";
  preferredCurrency=localStorage.getItem("souki-currency")||"MAD";
@@ -607,18 +612,25 @@ function init(){
  fillSelect($("adCity"),cities,tr("cityLabel"));
  renderCats();
  setLang(lang);
+ if(returningToSavedFeed)restoreHomeFeedSnapshot();
  const adId=new URLSearchParams(location.search).get("ad");
  if(adId)renderDetail(adId);
- // Network-dependent tasks run in the background and no longer block the first screen.
  refreshAccountButton().catch(error=>console.warn("Account status:",error));
  const languageBeforePreferences=lang;
- loadPersonalPreferences().then(()=>{if(lang!==languageBeforePreferences)setLang(lang);else renderAds()}).catch(error=>console.warn("Preferences:",error));
- loadListings().catch(error=>{console.error("Listings:",error);if(!listingsLoaded){listingsLoaded=true;renderAds()}});
+ loadPersonalPreferences().then(()=>{
+  if(returningToSavedFeed)return;
+  if(lang!==languageBeforePreferences)setLang(lang);else renderAds();
+ }).catch(error=>console.warn("Preferences:",error));
+ loadListings().catch(error=>{
+  console.error("Listings:",error);
+  if(!listingsLoaded){listingsLoaded=true;renderAds()}
+  homeFeedReady=true;homeFeedRestoring=false;setupProgressiveFeed();
+ });
 }
 const LISTINGS_CACHE_KEY="souki-listings-cache-v2";
 
 const LISTING_PAGE_SIZE=30;
-let listingOffset=0,listingHasMore=true,listingPageLoading=false,listingObserver=null;
+let listingOffset=0,listingHasMore=true,listingPageLoading=false,listingObserver=null,homeFeedReady=false,homeFeedRestoring=false,homeFeedSnapshotRestored=false;
 function updateLoadMoreUI(){
  const wrap=$("loadMoreWrap");
  if(!wrap)return;
@@ -626,7 +638,7 @@ function updateLoadMoreUI(){
  wrap.innerHTML=listingPageLoading?'<span style="display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;padding:10px">⏳ '+(lang==="fr"?"Chargement…":lang==="en"?"Loading…":"جارٍ تحميل الإعلانات…")+'</span>':"";
 }
 async function loadMoreListings(){
- if(listingPageLoading||!listingHasMore)return;
+ if(!homeFeedReady||homeFeedRestoring||listingPageLoading||!listingHasMore)return;
  listingPageLoading=true;updateLoadMoreUI();
  try{
   const {data,error}=await supabaseClient.from("listings")
@@ -642,7 +654,7 @@ async function loadMoreListings(){
   ads=[...ads,...reorderMarketplaceFeed(next)];
   listingOffset+=(data||[]).length;
   listingHasMore=(data||[]).length===LISTING_PAGE_SIZE;
-  renderRecommendations();renderAds();
+  renderAds();
   loadListingViewCounts().catch(error=>console.warn("Listing view counts:",error));
   try{localStorage.setItem(LISTINGS_CACHE_KEY,JSON.stringify(ads))}catch(e){}
  }catch(error){console.warn("SOUKI load more:",error);toast(lang==="ar"?"تعذر تحميل المزيد. حاول مرة أخرى.":lang==="fr"?"Impossible de charger plus. Réessayez.":"Could not load more listings. Try again.");}
@@ -654,19 +666,54 @@ async function loadMoreListings(){
 async function loadListingsProgressive(){
  const returningToSavedFeed=sessionStorage.getItem("souki-home-scroll-pending")==="1";
  let hasCache=false,cachedOrder=[];
- restoreHomeFeedState();
+ if(returningToSavedFeed)restoreHomeFeedState();
  try{
   const cached=JSON.parse(localStorage.getItem(LISTINGS_CACHE_KEY)||"null");
-  if(Array.isArray(cached)&&cached.length){cachedOrder=cached.slice();ads=cached.slice();listingOffset=cached.length;listingHasMore=true;listingsLoaded=true;hasCache=true;renderAds();if(returningToSavedFeed)restoreNativeFeedScroll(false)}
- }catch(e){console.warn("SOUKI cache:",e)}
- const {data,error}=await supabaseClient.from("listings").select("id,seller_id,title,price,is_negotiable,is_free,category,city,product_condition,image_urls,whatsapp,communication_mode,created_at,is_featured,featured_at").eq("status","active").order("is_featured",{ascending:false}).order("created_at",{ascending:false}).range(0,LISTING_PAGE_SIZE-1);
- if(error){console.error("SOUKI listings:",error);if(!hasCache){listingsLoaded=true;renderAds();toast("تعذر تحميل الإعلانات. تحقق من اتصال الإنترنت وحاول مجدداً.")}updateLoadMoreUI();if(returningToSavedFeed)restoreNativeFeedScroll(true);return}
+  if(Array.isArray(cached)&&cached.length){
+   cachedOrder=cached.slice();ads=cached.slice();listingOffset=cached.length;
+   listingHasMore=true;listingsLoaded=true;hasCache=true;
+  }
+ }catch(error){console.warn("SOUKI feed cache:",error)}
+ // A return is not a new feed visit: use the exact DOM snapshot and cached data.
+ // Do not query, reshuffle, or append until the original scroll anchor is restored.
+ if(returningToSavedFeed&&hasCache){
+  if(!homeFeedSnapshotRestored)renderAds();
+  updateLoadMoreUI();
+  loadListingViewCounts().catch(error=>console.warn("Listing view counts:",error));
+  loadFavorites().catch(error=>console.warn("Favorites:",error));
+  await restoreHomeFeedScroll();
+  homeFeedRestoring=false;homeFeedReady=true;setupProgressiveFeed();
+  return;
+ }
+ if(hasCache)renderAds();
+ const {data,error}=await supabaseClient.from("listings")
+  .select("id,seller_id,title,price,is_negotiable,is_free,category,city,product_condition,image_urls,whatsapp,communication_mode,created_at,is_featured,featured_at")
+  .eq("status","active")
+  .order("is_featured",{ascending:false})
+  .order("created_at",{ascending:false})
+  .range(0,LISTING_PAGE_SIZE-1);
+ if(error){
+  console.error("SOUKI listings:",error);
+  if(!hasCache){listingsLoaded=true;renderAds();toast("تعذر تحميل الإعلانات. تحقق من اتصال الإنترنت وحاول مجدداً.")}
+  updateLoadMoreUI();
+  loadFavorites().catch(error=>console.warn("Favorites:",error));
+  homeFeedReady=true;setupProgressiveFeed();return;
+ }
  const freshRows=mapListingRows(data||[]);
- if(cachedOrder.length){const freshById=new Map(freshRows.map(item=>[String(item.id),item]));const merged=cachedOrder.map(item=>freshById.get(String(item.id))||item);const known=new Set(merged.map(item=>String(item.id)));ads=[...merged,...freshRows.filter(item=>!known.has(String(item.id)))]}else{ads=reorderMarketplaceFeed(freshRows)}
- listingOffset=Math.max(listingOffset,(data||[]).length);listingHasMore=(data||[]).length===LISTING_PAGE_SIZE;listingsLoaded=true;if(!returningToSavedFeed)renderRecommendations();renderAds();updateLoadMoreUI();
- try{localStorage.setItem(LISTINGS_CACHE_KEY,JSON.stringify(ads))}catch(e){console.warn("SOUKI cache save:",e)}
- if(returningToSavedFeed)restoreNativeFeedScroll(true);
- loadListingViewCounts().catch(error=>console.warn("Listing view counts:",error));loadFavorites().catch(error=>console.warn("Favorites:",error));
+ if(cachedOrder.length){
+  const freshById=new Map(freshRows.map(item=>[String(item.id),item]));
+  const merged=cachedOrder.map(item=>freshById.get(String(item.id))||item);
+  const known=new Set(merged.map(item=>String(item.id)));
+  ads=[...merged,...freshRows.filter(item=>!known.has(String(item.id)))];
+ }else{ads=reorderMarketplaceFeed(freshRows)}
+ listingOffset=Math.max(listingOffset,(data||[]).length);
+ listingHasMore=(data||[]).length===LISTING_PAGE_SIZE;
+ listingsLoaded=true;
+ renderRecommendations();renderAds();updateLoadMoreUI();
+ try{localStorage.setItem(LISTINGS_CACHE_KEY,JSON.stringify(ads))}catch(error){console.warn("SOUKI feed cache save:",error)}
+ loadListingViewCounts().catch(error=>console.warn("Listing view counts:",error));
+ loadFavorites().catch(error=>console.warn("Favorites:",error));
+ homeFeedReady=true;setupProgressiveFeed();
 }
 async function loadListings(){
  if(isSoukiAndroidApp)return loadListingsNative();
@@ -674,17 +721,104 @@ async function loadListings(){
 }
 function setupProgressiveFeed(){
  const sentinel=$("loadMoreWrap");
- if(!sentinel||!("IntersectionObserver" in window))return;
+ if(!homeFeedReady||homeFeedRestoring||!sentinel||!("IntersectionObserver" in window))return;
  if(listingObserver)listingObserver.disconnect();
  listingObserver=new IntersectionObserver(entries=>{
-  if(entries.some(entry=>entry.isIntersecting))loadMoreListings();
- },{rootMargin:"500px 0px"});
+  if(homeFeedReady&&!homeFeedRestoring&&entries.some(entry=>entry.isIntersecting))loadMoreListings();
+ },{rootMargin:"350px 0px"});
  if(listingHasMore)listingObserver.observe(sentinel);
 }
-
-function saveHomeFeedPosition(){try{sessionStorage.setItem("souki-home-scroll-y",String(window.scrollY||window.pageYOffset||0));sessionStorage.setItem("souki-home-scroll-pending","1");sessionStorage.setItem("souki-home-feed-state",JSON.stringify({category:$("filterCategory").value,condition:$("filterCondition").value,city:$("city").value,search:$("search").value,minPrice:$("minPrice").value,maxPrice:$("maxPrice").value,sort:$("sort").value}))}catch(e){console.warn("SOUKI feed state save:",e)}}
-function restoreHomeFeedState(){try{if(sessionStorage.getItem("souki-home-scroll-pending")!=="1")return false;const state=JSON.parse(sessionStorage.getItem("souki-home-feed-state")||"{}");for(const [key,id] of [["category","filterCategory"],["condition","filterCondition"],["city","city"],["search","search"],["minPrice","minPrice"],["maxPrice","maxPrice"],["sort","sort"]])if(Object.prototype.hasOwnProperty.call(state,key))$(id).value=state[key];return true}catch(e){console.warn("SOUKI feed state restore:",e);return false}}
-function restoreNativeFeedScroll(finalize=false){try{if(sessionStorage.getItem("souki-home-scroll-pending")!=="1")return;const savedY=Math.max(0,Number(sessionStorage.getItem("souki-home-scroll-y")||0));const products=$("products");if(!products||!products.querySelector(".product"))return;let attempts=0;const restore=()=>{attempts++;const maxY=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);if(maxY+80<savedY&&attempts<90){requestAnimationFrame(restore);return}if(maxY+80<savedY)return;window.scrollTo(0,Math.min(savedY,maxY));if(finalize&&Math.abs((window.scrollY||window.pageYOffset||0)-savedY)<3){sessionStorage.removeItem("souki-home-scroll-pending");sessionStorage.removeItem("souki-home-scroll-y");sessionStorage.removeItem("souki-home-feed-state")}};requestAnimationFrame(()=>requestAnimationFrame(restore))}catch(e){console.warn("SOUKI feed scroll restore:",e)}}
+function saveHomeFeedPosition(card){
+ try{
+  const item=card?.closest?.(".product")||card;
+  const rect=item?.getBoundingClientRect?.();
+  sessionStorage.setItem("souki-home-scroll-y",String(window.scrollY||window.pageYOffset||0));
+  if(item?.dataset?.adId&&rect)sessionStorage.setItem("souki-home-scroll-anchor",JSON.stringify({id:String(item.dataset.adId),top:Math.round(rect.top)}));
+  else sessionStorage.removeItem("souki-home-scroll-anchor");
+  sessionStorage.setItem("souki-home-scroll-pending","1");
+  sessionStorage.setItem("souki-home-feed-state",JSON.stringify({category:$("filterCategory").value,condition:$("filterCondition").value,city:$("city").value,search:$("search").value,minPrice:$("minPrice").value,maxPrice:$("maxPrice").value,sort:$("sort").value}));
+  sessionStorage.setItem("souki-home-feed-html",$("products").innerHTML);
+  const section=$("recommendations");
+  sessionStorage.setItem("souki-home-recommendations-html",section?.innerHTML||"");
+  sessionStorage.setItem("souki-home-recommendations-display",section?.style.display||"");
+ }catch(error){console.warn("SOUKI feed snapshot save:",error)}
+}
+function restoreHomeFeedSnapshot(){
+ try{
+  if(sessionStorage.getItem("souki-home-scroll-pending")!=="1")return false;
+  const html=sessionStorage.getItem("souki-home-feed-html");
+  if(!html)return false;
+  const products=$("products");
+  products.innerHTML=html;
+  const section=$("recommendations");
+  if(section){
+   section.innerHTML=sessionStorage.getItem("souki-home-recommendations-html")||"";
+   section.style.display=sessionStorage.getItem("souki-home-recommendations-display")||"";
+  }
+  listingsLoaded=true;homeFeedSnapshotRestored=true;
+  return true;
+ }catch(error){console.warn("SOUKI feed snapshot restore:",error);return false}
+}
+function restoreHomeFeedState(){
+ try{
+  if(sessionStorage.getItem("souki-home-scroll-pending")!=="1")return false;
+  const state=JSON.parse(sessionStorage.getItem("souki-home-feed-state")||"{}");
+  for(const [key,id] of [["category","filterCategory"],["condition","filterCondition"],["city","city"],["search","search"],["minPrice","minPrice"],["maxPrice","maxPrice"],["sort","sort"]]){
+   if(Object.prototype.hasOwnProperty.call(state,key))$(id).value=state[key];
+  }
+  return true;
+ }catch(error){console.warn("SOUKI feed state restore:",error);return false}
+}
+function clearHomeFeedReturnState(){
+ for(const key of ["souki-home-scroll-pending","souki-home-scroll-y","souki-home-scroll-anchor","souki-home-feed-state","souki-home-feed-html","souki-home-recommendations-html","souki-home-recommendations-display"]){
+  try{sessionStorage.removeItem(key)}catch(error){}
+ }
+ homeFeedSnapshotRestored=false;
+}
+async function restoreHomeFeedScroll(){
+ if(sessionStorage.getItem("souki-home-scroll-pending")!=="1")return false;
+ const products=$("products");
+ if(!products)return false;
+ const savedY=Math.max(0,Number(sessionStorage.getItem("souki-home-scroll-y")||0));
+ let anchor=null;
+ try{anchor=JSON.parse(sessionStorage.getItem("souki-home-scroll-anchor")||"null")}catch(error){}
+ const cards=Array.from(products.querySelectorAll(":scope > .product"));
+ const target=anchor?.id?cards.find(card=>String(card.dataset.adId)===String(anchor.id)):null;
+ if(target){
+  // In a row-based grid every card before the anchor contributes to its vertical offset.
+  // Force those images to load and decode before measuring the anchor.
+  const targetIndex=cards.indexOf(target);
+  const precedingImages=cards.slice(0,targetIndex).flatMap(card=>Array.from(card.querySelectorAll(".photo img")));
+  precedingImages.forEach(img=>{img.loading="eager"});
+  await Promise.all(precedingImages.map(img=>{
+   if(img.complete)return typeof img.decode==="function"?img.decode().catch(()=>{}):Promise.resolve();
+   return new Promise(resolve=>{
+    img.addEventListener("load",resolve,{once:true});
+    img.addEventListener("error",resolve,{once:true});
+   });
+  }));
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const delta=target.getBoundingClientRect().top-Number(anchor.top||0);
+  if(Math.abs(delta)>1)window.scrollBy(0,delta);
+ }else{
+  // Legacy fallback when the saved card no longer exists in the cached feed.
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  window.scrollTo(0,savedY);
+ }
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ const restored=target?Math.abs(target.getBoundingClientRect().top-Number(anchor.top||0))<4:Math.abs((window.scrollY||window.pageYOffset||0)-savedY)<4;
+ if(restored)clearHomeFeedReturnState();
+ else console.warn("SOUKI feed anchor could not be aligned; keeping saved state for retry");
+ return restored;
+}
+// When Chrome restores the frozen document from BFCache, its DOM and scroll are already exact.
+// Do not rebuild the feed or apply a second scroll correction.
+window.addEventListener("pageshow",event=>{
+ if(event.persisted&&sessionStorage.getItem("souki-home-scroll-pending")==="1"){
+  clearHomeFeedReturnState();
+  homeFeedRestoring=false;homeFeedReady=true;
+ }
+});
 function listingThumbnailUrl(originalUrl){try{const u=new URL(originalUrl);const marker="/storage/v1/object/public/listing-images/";const i=u.pathname.indexOf(marker);if(i<0||u.hostname!=="fvaffhfopoxgrofyilqx.supabase.co")return originalUrl;const path=decodeURIComponent(u.pathname.slice(i+marker.length));const slash=path.lastIndexOf("/");const file=path.slice(slash+1);const base=file.replace(/\.[^.]+$/,"");const thumbPath=path.slice(0,slash+1)+"thumbs/"+base+".webp";return SUPABASE_URL+marker+thumbPath.split("/").map(encodeURIComponent).join("/")}catch(e){return originalUrl}}
 function mapListingRows(rows){return (rows||[]).map(row=>{const original=row.image_urls?.[0]||"https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=700";return{id:row.id,sellerId:row.seller_id,title:row.title,price:Number(row.price),isNegotiable:!!row.is_negotiable,isFree:!!row.is_free,category:row.category,city:row.city,condition:row.product_condition||"",cat:Math.max(0,tr("categoriesList").findIndex(x=>x===row.category)),img:listingThumbnailUrl(original),originalImg:original,phone:row.whatsapp||"",communicationMode:row.communication_mode||"whatsapp",createdAt:row.created_at,isFeatured:!!row.is_featured,featuredAt:row.featured_at||null}})}
 function shuffleListingBucket(items){
@@ -796,73 +930,111 @@ function isNewListing(createdAt){const publishedAt=Date.parse(createdAt||"");ret
 // Let Chromium/WebView restore the previous document's scroll position natively.
 // Manual scrollTo after pageshow caused a visible jump from the top to the saved position.
 try{if("scrollRestoration" in history)history.scrollRestoration="auto"}catch(e){}
-function renderAds(){clearTimeout(newBadgeExpiryTimer);const nextExpiry=ads.reduce((next,a)=>{const publishedAt=Date.parse(a.createdAt||"");const expiry=publishedAt+24*60*60*1000;return Number.isFinite(publishedAt)&&expiry>Date.now()?Math.min(next,expiry):next},Infinity);if(Number.isFinite(nextExpiry))newBadgeExpiryTimer=setTimeout(()=>renderAds(),Math.max(50,nextExpiry-Date.now()+50));const selectedCategory=$("filterCategory").value,condition=$("filterCondition").value,minValue=$("minPrice").value.trim(),maxValue=$("maxPrice").value.trim(),min=minValue===""?null:Number(minValue),max=maxValue===""?null:Number(maxValue);if(!listingsLoaded){$("products").innerHTML="";return}let list=ads.filter(a=>!recommendationIds.has(String(a.id))&&(!selectedCategory||a.cat===Number(selectedCategory))&&(!condition||a.condition===condition)&&(! $("city").value||a.city===cities[+$("city").value])&&(! $("search").value||a.title.toLowerCase().includes($("search").value.toLowerCase()))&&(min===null||a.price>=min)&&(max===null||a.price<=max));const featured=list.filter(a=>a.isFeatured).sort((a,b)=>new Date(b.featuredAt||0)-new Date(a.featuredAt||0));const regular=list.filter(a=>!a.isFeatured);if($("sort").value==="low")regular.sort((a,b)=>a.price-b.price);else if($("sort").value==="high")regular.sort((a,b)=>b.price-a.price);const mixed=[];let fi=0,ri=0;if(regular.length){mixed.push(regular[ri++]);if(fi<featured.length)mixed.push(featured[fi++]);}while(ri<regular.length||fi<featured.length){for(let n=0;n<4&&ri<regular.length;n++)mixed.push(regular[ri++]);if(fi<featured.length)mixed.push(featured[fi++]);}list=mixed;const renderColumnCount=window.innerWidth<=600?2:window.innerWidth<=900?3:4;
-const renderContextSignature=JSON.stringify({columnCount:renderColumnCount,lang,preferredCurrency,rate:exchangeRates[preferredCurrency]||1});
-const itemSignatures=list.map(a=>JSON.stringify([a.id,a.title,a.price,a.img,a.isFeatured,a.featuredAt,a.createdAt,a.city,a.condition,a.communicationMode,a.phone,a.isFree,a.isNegotiable]));
-const renderSignature=JSON.stringify({context:renderContextSignature,items:itemSignatures});
-if(renderSignature===lastRenderedAdsSignature){updateFavoriteButtons();updateListingViewLabels();return}
-const products=$("products");
-const existingColumns=Array.from(products.querySelectorAll(":scope > .souki-feed-column"));
-const existingCount=existingColumns.reduce((count,column)=>count+column.querySelectorAll(":scope > .product").length,0);
-const canAppend=existingCount>0&&existingColumns.length===renderColumnCount&&lastRenderedAdsContextSignature===renderContextSignature&&lastRenderedAdsItemSignatures.length===existingCount&&lastRenderedAdsItemSignatures.every((signature,index)=>signature===itemSignatures[index]);
-const appendStartIndex=canAppend?existingCount:0;
-const feedCardHtml=list.slice(appendStartIndex).map(a=>'<article class="product" data-ad-id="'+(a.id||"")+'" onclick="if(event.target.closest(\'a,button\'))return;saveHomeFeedPosition(this);location.href=\'listing.html?id=\'+encodeURIComponent(this.dataset.adId)" style="cursor:pointer"><div class="photo"><img loading="lazy" decoding="async" src="'+esc(a.img)+'" data-original-src="'+esc(a.originalImg||a.img)+'" onerror="if(this.dataset.originalSrc&&this.src!==this.dataset.originalSrc){this.src=this.dataset.originalSrc;this.onerror=null}" alt="'+esc(a.title)+'"><button type="button" class="favorite-btn '+(favoriteIds.has(a.id)?"active":"")+'" data-favorite-id="'+(a.id||"")+'" aria-label="إضافة إلى المفضلة" aria-pressed="'+favoriteIds.has(a.id)+'">'+(favoriteIds.has(a.id)?"♥":"♡")+'</button><div class="ad-actions"><button type="button" class="ad-menu-trigger" data-menu-id="'+(a.id||"") + '" aria-label="خيارات الإعلان" aria-expanded="false">⋮</button><div class="ad-menu" data-ad-menu="'+(a.id||"") + '"><button type="button" data-copy-ad="'+(a.id||"") + '">نسخ رابط الإعلان</button><button type="button" data-share-ad="'+(a.id||"") + '">مشاركة الإعلان</button></div></div>'+(isNewListing(a.createdAt)?'<span class="new-listing-tag">'+(lang==="ar"?"حديث":lang==="fr"?"Récent":"Recent")+'</span>':'')+'</div><div class="pbody">'+(a.isFeatured?'<span class="featured-tag">⭐ '+(lang==="ar"?"إعلان مميز":lang==="fr"?"Annonce en vedette":"Featured Ad")+'</span>':'')+'<h3><a href="listing.html?id='+encodeURIComponent(a.id)+'" style="color:inherit;text-decoration:none"> '+esc(a.title)+'</a></h3><div class="price">'+(a.isFree?(lang==="ar"?"مجاني":lang==="fr"?"Gratuit":"Free"):formatPrice(a.price))+'</div>'+(a.isNegotiable?'<div class="hint">'+(lang==="ar"?"السعر قابل للتفاوض":lang==="fr"?"Prix négociable":"Negotiable price")+'</div>':"")+'<div class="meta"><span>📍 '+esc(a.city)+'</span></div>'+listingViewsMarkup(a.id)+'</div></article>');
-const feedColumnCount=renderColumnCount;
-if(canAppend){
- feedCardHtml.forEach((html,offset)=>{
-  const column=existingColumns[(appendStartIndex+offset)%feedColumnCount];
-  if(column)column.insertAdjacentHTML("beforeend",html);
- });
-}else{
- const feedColumns=Array.from({length:feedColumnCount},()=>[]);
- feedCardHtml.forEach((html,index)=>feedColumns[index%feedColumnCount].push(html));
- products.innerHTML=list.length?feedColumns.map(column=>'<div class="souki-feed-column">'+column.join("")+'</div>').join(""):'<div class="empty">'+tr("noResults")+"</div>";
-}
-lastRenderedAdsSignature=renderSignature;
-lastRenderedAdsContextSignature=renderContextSignature;
-lastRenderedAdsItemSignatures=itemSignatures;
-
-// Delegate card actions once. Appending another page must not recreate old cards
-// or attach duplicate handlers to controls that are already on screen.
-if(!products.dataset.soukiInteractionsBound){
- products.dataset.soukiInteractionsBound="1";
- products.addEventListener("click",async event=>{
-  const target=event.target;
-  if(!target||typeof target.closest!=="function")return;
-  const favorite=target.closest("[data-favorite-id]");
-  if(favorite){event.stopPropagation();toggleFavorite(favorite.dataset.favoriteId,favorite);return}
-  const menuButton=target.closest("[data-menu-id]");
-  if(menuButton){
-   event.stopPropagation();
-   const menu=products.querySelector('[data-ad-menu="'+menuButton.dataset.menuId+'"]');
-   if(!menu)return;
-   const opening=!menu.classList.contains("open");
-   products.querySelectorAll(".ad-menu.open").forEach(openMenu=>openMenu.classList.remove("open"));
-   menu.classList.toggle("open",opening);
-   menuButton.setAttribute("aria-expanded",String(opening));
-   return;
-  }
-  const shareButton=target.closest("[data-copy-ad],[data-share-ad]");
-  if(!shareButton)return;
-  event.stopPropagation();
-  const adId=shareButton.dataset.copyAd||shareButton.dataset.shareAd;
-  const url=new URL("listing.html?id="+encodeURIComponent(adId),location.href).href;
-  shareButton.closest(".ad-menu")?.classList.remove("open");
-  try{
-   if(shareButton.hasAttribute("data-copy-ad")){
-    await navigator.clipboard.writeText(url);toast("تم نسخ رابط الإعلان");
-   }else if(window.SoukiNativeShare&&typeof window.SoukiNativeShare.share==="function"){
-    window.SoukiNativeShare.share("مشاركة إعلان من سوقي",url);
-   }else if(navigator.share){
-    await navigator.share({title:"إعلان من سوقي",text:"شاهد هذا الإعلان على سوقي",url});
-   }else{
-    await navigator.clipboard.writeText(url);toast("تم نسخ الرابط، يمكنك مشاركته الآن");
+function renderAds(){
+ clearTimeout(newBadgeExpiryTimer);
+ const nextExpiry=ads.reduce((next,a)=>{
+  const publishedAt=Date.parse(a.createdAt||"");
+  const expiry=publishedAt+24*60*60*1000;
+  return Number.isFinite(publishedAt)&&expiry>Date.now()?Math.min(next,expiry):next;
+ },Infinity);
+ if(Number.isFinite(nextExpiry))newBadgeExpiryTimer=setTimeout(()=>renderAds(),Math.max(50,nextExpiry-Date.now()+50));
+ const selectedCategory=$("filterCategory").value,condition=$("filterCondition").value;
+ const minValue=$("minPrice").value.trim(),maxValue=$("maxPrice").value.trim();
+ const min=minValue===""?null:Number(minValue),max=maxValue===""?null:Number(maxValue);
+ const products=$("products");
+ if(!listingsLoaded){products.innerHTML="";return}
+ let list=ads.filter(a=>
+  !recommendationIds.has(String(a.id))&&
+  (!selectedCategory||a.cat===Number(selectedCategory))&&
+  (!condition||a.condition===condition)&&
+  (!$("city").value||a.city===cities[+$("city").value])&&
+  (!$("search").value||a.title.toLowerCase().includes($("search").value.toLowerCase()))&&
+  (min===null||a.price>=min)&&(max===null||a.price<=max)
+ );
+ const featured=list.filter(a=>a.isFeatured).sort((a,b)=>new Date(b.featuredAt||0)-new Date(a.featuredAt||0));
+ const regular=list.filter(a=>!a.isFeatured);
+ if($("sort").value==="low")regular.sort((a,b)=>a.price-b.price);
+ else if($("sort").value==="high")regular.sort((a,b)=>b.price-a.price);
+ const mixed=[];let fi=0,ri=0;
+ if(regular.length){mixed.push(regular[ri++]);if(fi<featured.length)mixed.push(featured[fi++]);}
+ while(ri<regular.length||fi<featured.length){
+  for(let n=0;n<4&&ri<regular.length;n++)mixed.push(regular[ri++]);
+  if(fi<featured.length)mixed.push(featured[fi++]);
+ }
+ list=mixed;
+ const columnCount=window.innerWidth<=600?2:window.innerWidth<=900?3:4;
+ const renderContextSignature=JSON.stringify({columnCount,lang,preferredCurrency,rate:exchangeRates[preferredCurrency]||1});
+ const itemSignatures=list.map(a=>JSON.stringify([a.id,a.title,a.price,a.img,a.isFeatured,a.featuredAt,a.createdAt,a.city,a.condition,a.communicationMode,a.phone,a.isFree,a.isNegotiable]));
+ const renderSignature=JSON.stringify({context:renderContextSignature,items:itemSignatures});
+ if(renderSignature===lastRenderedAdsSignature){updateFavoriteButtons();updateListingViewLabels();return}
+ const existingCards=Array.from(products.querySelectorAll(":scope > .product"));
+ const existingCount=existingCards.length;
+ const canAppend=existingCount>0&&lastRenderedAdsContextSignature===renderContextSignature&&
+  lastRenderedAdsItemSignatures.length===existingCount&&
+  lastRenderedAdsItemSignatures.every((signature,index)=>signature===itemSignatures[index]);
+ const appendStartIndex=canAppend?existingCount:0;
+ const feedCardHtml=list.slice(appendStartIndex).map(a=>
+  '<article class="product" data-ad-id="'+(a.id||"")+'" onclick="if(event.target.closest(\'a,button\'))return;saveHomeFeedPosition(this);location.href=\'listing.html?id=\'+encodeURIComponent(this.dataset.adId)" style="cursor:pointer">'+
+   '<div class="photo"><img loading="lazy" decoding="async" src="'+esc(a.img)+'" data-original-src="'+esc(a.originalImg||a.img)+'" onerror="if(this.dataset.originalSrc&&this.src!==this.dataset.originalSrc){this.src=this.dataset.originalSrc;this.onerror=null}" alt="'+esc(a.title)+'">'+
+    '<button type="button" class="favorite-btn '+(favoriteIds.has(a.id)?"active":"")+'" data-favorite-id="'+(a.id||"")+'" aria-label="إضافة إلى المفضلة" aria-pressed="'+favoriteIds.has(a.id)+'">'+(favoriteIds.has(a.id)?"♥":"♡")+'</button>'+
+    '<div class="ad-actions"><button type="button" class="ad-menu-trigger" data-menu-id="'+(a.id||"")+'" aria-label="خيارات الإعلان" aria-expanded="false">⋮</button><div class="ad-menu" data-ad-menu="'+(a.id||"")+'"><button type="button" data-copy-ad="'+(a.id||"")+'">نسخ رابط الإعلان</button><button type="button" data-share-ad="'+(a.id||"")+'">مشاركة الإعلان</button></div></div>'+
+    (isNewListing(a.createdAt)?'<span class="new-listing-tag">'+(lang==="ar"?"حديث":lang==="fr"?"Récent":"Recent")+'</span>':'')+
+   '</div><div class="pbody">'+
+    (a.isFeatured?'<span class="featured-tag">⭐ '+(lang==="ar"?"إعلان مميز":lang==="fr"?"Annonce en vedette":"Featured Ad")+'</span>':'')+
+    '<h3><a href="listing.html?id='+encodeURIComponent(a.id)+'" onclick="saveHomeFeedPosition(this.closest(\'.product\'))" style="color:inherit;text-decoration:none"> '+esc(a.title)+'</a></h3>'+
+    '<div class="price">'+(a.isFree?(lang==="ar"?"مجاني":lang==="fr"?"Gratuit":"Free"):formatPrice(a.price))+'</div>'+
+    (a.isNegotiable?'<div class="hint">'+(lang==="ar"?"السعر قابل للتفاوض":lang==="fr"?"Prix négociable":"Negotiable price")+'</div>':'')+
+    '<div class="meta"><span>📍 '+esc(a.city)+'</span></div>'+listingViewsMarkup(a.id)+
+   '</div></article>'
+ );
+ if(canAppend){
+  products.insertAdjacentHTML("beforeend",feedCardHtml.join(""));
+ }else{
+  products.innerHTML=list.length?feedCardHtml.join(""):'<div class="empty">'+tr("noResults")+"</div>";
+ }
+ lastRenderedAdsSignature=renderSignature;
+ lastRenderedAdsContextSignature=renderContextSignature;
+ lastRenderedAdsItemSignatures=itemSignatures;
+ // Delegate interactions once; appending cards never replaces earlier card nodes.
+ if(!products.dataset.soukiInteractionsBound){
+  products.dataset.soukiInteractionsBound="1";
+  products.addEventListener("click",async event=>{
+   const target=event.target;
+   if(!target||typeof target.closest!=="function")return;
+   const favorite=target.closest("[data-favorite-id]");
+   if(favorite){event.stopPropagation();toggleFavorite(favorite.dataset.favoriteId,favorite);return}
+   const menuButton=target.closest("[data-menu-id]");
+   if(menuButton){
+    event.stopPropagation();
+    const menu=products.querySelector('[data-ad-menu="'+menuButton.dataset.menuId+'"]');
+    if(!menu)return;
+    const opening=!menu.classList.contains("open");
+    products.querySelectorAll(".ad-menu.open").forEach(openMenu=>openMenu.classList.remove("open"));
+    menu.classList.toggle("open",opening);
+    menuButton.setAttribute("aria-expanded",String(opening));
+    return;
    }
-  }catch(error){
-   if(error.name!=="AbortError")toast("تعذر مشاركة الرابط. حاول نسخ الرابط من المتصفح.");
-  }
- });
-}
+   const shareButton=target.closest("[data-copy-ad],[data-share-ad]");
+   if(!shareButton)return;
+   event.stopPropagation();
+   const adId=shareButton.dataset.copyAd||shareButton.dataset.shareAd;
+   const url=new URL("listing.html?id="+encodeURIComponent(adId),location.href).href;
+   shareButton.closest(".ad-menu")?.classList.remove("open");
+   try{
+    if(shareButton.hasAttribute("data-copy-ad")){
+     await navigator.clipboard.writeText(url);toast("تم نسخ رابط الإعلان");
+    }else if(window.SoukiNativeShare&&typeof window.SoukiNativeShare.share==="function"){
+     window.SoukiNativeShare.share("مشاركة إعلان من سوقي",url);
+    }else if(navigator.share){
+     await navigator.share({title:"إعلان من سوقي",text:"شاهد هذا الإعلان على سوقي",url});
+    }else{
+     await navigator.clipboard.writeText(url);toast("تم نسخ الرابط، يمكنك مشاركته الآن");
+    }
+   }catch(error){
+    if(error.name!=="AbortError")toast("تعذر مشاركة الرابط. حاول نسخ الرابط من المتصفح.");
+   }
+  });
+ }
 }
 async function loadFavorites(){const {data:{user}}=await supabaseClient.auth.getUser();favoriteIds=new Set();if(user){const {data,error}=await supabaseClient.from("favorites").select("listing_id").eq("user_id",user.id);if(error){console.error("SOUKI favorites:",error);return}favoriteIds=new Set((data||[]).map(x=>x.listing_id))}updateFavoriteButtons()}
 async function toggleFavorite(id,button){if(!id)return;const {data:{user}}=await supabaseClient.auth.getUser();if(!user){await loginWithGoogle();return}const exists=favoriteIds.has(id);button.disabled=true;try{if(exists){const {error}=await supabaseClient.from("favorites").delete().eq("user_id",user.id).eq("listing_id",id);if(error)throw error;favoriteIds.delete(id)}else{const {error}=await supabaseClient.from("favorites").insert({user_id:user.id,listing_id:id});if(error)throw error;favoriteIds.add(id)}button.classList.toggle("active",!exists);button.textContent=exists?"♡":"♥";button.setAttribute("aria-pressed",String(!exists));toast(exists?"تمت إزالة المنتج من المفضلة":"تمت إضافة المنتج إلى المفضلة")}catch(err){toast("تعذر تحديث المفضلة: "+err.message)}finally{button.disabled=false}}
