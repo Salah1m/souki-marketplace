@@ -80,6 +80,27 @@ document.documentElement.lang=lang;document.documentElement.dir=rtl?"rtl":"ltr";
 document.title=c.title;document.getElementById("heading").textContent=c.title;document.getElementById("description").textContent=c.desc;
 document.getElementById("homeLink").textContent=c.home;document.getElementById("count").textContent=c.count;document.getElementById("search").placeholder=c.search;
 const root=document.getElementById("listings"),state=document.getElementById("state"),search=document.getElementById("search");
+const scrollKey="souki-category-scroll:"+location.pathname+location.search;
+let savedScroll=null;
+try{savedScroll=JSON.parse(sessionStorage.getItem(scrollKey)||"null");}catch(_){}
+if("scrollRestoration" in history)history.scrollRestoration="manual";
+let restoreAttempts=0;
+function restoreCategoryPosition(){
+ if(!savedScroll||typeof savedScroll.y!=="number")return;
+ window.scrollTo(0,savedScroll.y);
+ restoreAttempts++;
+ if(restoreAttempts<12)requestAnimationFrame(restoreCategoryPosition);
+ else{sessionStorage.removeItem(scrollKey);savedScroll=null;}
+}
+function saveCategoryPosition(){
+ try{sessionStorage.setItem(scrollKey,JSON.stringify({y:window.scrollY,search:search.value}));}catch(_){}
+}
+root.addEventListener("click",event=>{
+ const link=event.target.closest('a.item');
+ if(link)saveCategoryPosition();
+});
+window.addEventListener("pagehide",saveCategoryPosition);
+
 const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 let all=[];
 function render(){
@@ -102,7 +123,10 @@ async function load(){
  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  const categories=["ملابس وأحذية","Vêtements & chaussures","Clothing & shoes"];
  const {data,error}=await db.from("listings").select("id,title,price,is_free,is_negotiable,city,image_urls,created_at").eq("status","active").in("category",categories).order("created_at",{ascending:false}).limit(100);
- if(error)throw error;all=data||[];render();
+ if(error)throw error;all=data||[];
+ if(savedScroll&&typeof savedScroll.search==="string")search.value=savedScroll.search;
+ render();
+ if(savedScroll){restoreAttempts=0;requestAnimationFrame(()=>requestAnimationFrame(restoreCategoryPosition));}
  }catch(e){console.error("SOUKI category page:",e);root.innerHTML='<div class="state">'+escapeHtml(c.error)+'</div>';}
 }
 search.addEventListener("input",render);
