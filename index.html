@@ -1188,7 +1188,7 @@ function renderAds(){
  if(useStableColumns){
   if(canAppend){
    feedCardHtml.forEach((html,offset)=>{
-    const column=existingColumns[(appendStartIndex+offset+alreadyShownRecommendations+insertedRecommendations)%columnCount];
+    const column=existingColumns[(appendStartIndex+alreadyShownRecommendations+offset)%columnCount];
     if(column)column.insertAdjacentHTML("beforeend",html);
    });
   }else{
