@@ -27,6 +27,7 @@ const button=document.getElementById("run"),resetButton=document.getElementById(
 let nextOffset=Number(localStorage.getItem("soukiThumbOffset")||"0");
 let nextImageIndex=Number(localStorage.getItem("soukiThumbImageIndex")||"0");
 let finished=false;
+resetButton.addEventListener("click",()=>{if(!confirm("سيبدأ الفحص من أول إعلان. الصور المصغّرة الموجودة سيتم تجاوزها ولن تُحذف. هل تريد المتابعة؟"))return;nextOffset=0;nextImageIndex=0;finished=false;localStorage.setItem("soukiThumbOffset","0");localStorage.setItem("soukiThumbImageIndex","0");button.disabled=false;button.textContent="معالجة 5 صور تالية";batch.textContent="تمت إعادة ضبط التقدم — الإعلان الأول";status.textContent="تمت إعادة ضبط التقدم. اضغط «معالجة 5 صور تالية» لبدء الفحص من البداية.";});
 button.addEventListener("click",async()=>{
  if(finished)return;
  button.disabled=true;
