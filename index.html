@@ -1176,13 +1176,13 @@ function renderAds(){
    '</div></article>'
  );
  const alreadyShownRecommendations=products.querySelectorAll("[data-recommend-id]").length;
- let nextRecommendationIndex=alreadyShownRecommendations;
  let insertedRecommendations=0;
  for(let i=feedCardHtml.length-1;i>=0;i--){
   const absoluteAdIndex=appendStartIndex+i+1;
-  if(absoluteAdIndex%8===0&&nextRecommendationIndex<recommendationItems.length){
-   feedCardHtml.splice(i+1,0,recommendationCardHtml(recommendationItems[nextRecommendationIndex]));
-   nextRecommendationIndex++;insertedRecommendations++;
+  const recommendationIndex=Math.floor(absoluteAdIndex/8)-1;
+  if(absoluteAdIndex%8===0&&recommendationIndex>=alreadyShownRecommendations&&recommendationIndex<recommendationItems.length){
+   feedCardHtml.splice(i+1,0,recommendationCardHtml(recommendationItems[recommendationIndex]));
+   insertedRecommendations++;
   }
  }
  if(useStableColumns){
