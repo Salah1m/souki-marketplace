@@ -17,13 +17,13 @@ a{background:#edf5ef;color:#087443;margin-inline-start:8px}
 <p>تتم معالجة صورة واحدة في كل طلب لتجنب انتهاء مهلة الخادم. كل ضغطة تعالج حتى 5 صور بطلبات منفصلة. الصور المصغّرة الموجودة مسبقاً يتم تجاوزها، والصور الأصلية تبقى محفوظة.</p>
 <div class="note">هذه العملية مخصصة لحساب المدير. اترك الصفحة مفتوحة أثناء المعالجة. يمكنك متابعة التقدم بالضغط على الزر بعد ظهور النتيجة.</div>
 <p><strong id="batch">جاهز لمعالجة الصور</strong></p>
-<button id="run">معالجة 5 صور تالية</button><a href="./">العودة إلى سوقي</a>
+<button id="run">معالجة 5 صور تالية</button><button id="reset" type="button" style="background:#6b7280;margin-inline-start:8px">إعادة الفحص من البداية</button><a href="./">العودة إلى سوقي</a>
 <div id="status" role="status">جاهز. لم تبدأ أي معالجة بعد.</div>
 </main>
 <script>
 const SUPABASE_URL="https://fvaffhfopoxgrofyilqx.supabase.co";
 const SUPABASE_KEY="sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX";
-const button=document.getElementById("run"),status=document.getElementById("status"),batch=document.getElementById("batch");
+const button=document.getElementById("run"),resetButton=document.getElementById("reset"),status=document.getElementById("status"),batch=document.getElementById("batch");
 let nextOffset=Number(localStorage.getItem("soukiThumbOffset")||"0");
 let nextImageIndex=Number(localStorage.getItem("soukiThumbImageIndex")||"0");
 let finished=false;
