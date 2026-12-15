@@ -342,7 +342,7 @@ try{const imageUrls=[];for(const file of files){
   const thumbnail=await createListingThumbnail(optimizedFile);
   if(thumbnail){
    const thumbPath=user.id+"/thumbs/"+base+".webp";
-   const {error:thumbError}=await withListingTimeout(()=>db.storage.from("listing-images").upload(thumbPath,thumbnail,{contentType:"image/webp",upsert:false}),15000,"تعذر رفع الصورة المصغّرة");
+   const {error:thumbError}=await withListingTimeout(()=>db.storage.from("listing-images").upload(thumbPath,thumbnail,{contentType:"image/webp",cacheControl:"31536000",upsert:false}),15000,"تعذر رفع الصورة المصغّرة");
    if(thumbError)throw thumbError;
   }
  }catch(thumbError){console.warn("Listing published without a thumbnail; original image remains available:",thumbError)}
