@@ -291,6 +291,25 @@ async function optimizeListingImage(file){
   return file;
  }finally{if(bitmap&&typeof bitmap.close==="function")bitmap.close();}
 }
+async function createListingThumbnail(file){
+ if(typeof createImageBitmap!=="function")return null;
+ let bitmap;
+ try{
+  bitmap=await createImageBitmap(file);
+  const maxSide=520,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+  const width=Math.max(1,Math.round(bitmap.width*scale));
+  const height=Math.max(1,Math.round(bitmap.height*scale));
+  const canvas=document.createElement("canvas");
+  canvas.width=width;canvas.height=height;
+  const context=canvas.getContext("2d",{alpha:true});
+  if(!context)return null;
+  context.drawImage(bitmap,0,0,width,height);
+  return await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.76));
+ }catch(error){
+  console.warn("Listing thumbnail generation skipped:",error);
+  return null;
+ }finally{if(bitmap&&typeof bitmap.close==="function")bitmap.close();}
+}
 function withListingTimeout(task,ms,label){let timer;return Promise.race([Promise.resolve().then(()=>typeof task==="function"?task():task),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" — تحقق من الاتصال ثم حاول مجدداً")),ms)})]).finally(()=>clearTimeout(timer))}
 async function currentUser(){const {data:{session},error}=await withListingTimeout(()=>db.auth.getSession(),12000,"تعذر التحقق من تسجيل الدخول");if(error)throw error;return session?.user||null}
 async function checkAuth(){try{const user=await currentUser();$("authNotice").classList.toggle("hidden",!!user);$("adForm").classList.toggle("hidden",!user);return user}catch(error){$("authNotice").classList.remove("hidden");$("adForm").classList.add("hidden");$("authNotice").firstChild.textContent="تعذر التحقق من جلسة الدخول. "+(error.message||"أعد المحاولة.");return null}}
@@ -310,7 +329,24 @@ $("adForm").onsubmit=async e=>{e.preventDefault();const btn=$("publishBtn");btn.
 const title=$("adTitle").value.trim(),isFree=$("adFree").checked,isNegotiable=$("adNegotiable").checked,price=isFree?0:Number($("adPrice").value),condition=$("adCondition").value,category=$("adCategory").value,city=$("adCity").value,files=[...$("adImages").files];
 const acceptsOrders=$("acceptsOrders").value==="true",selectedMode=$("communicationMode").value,mode=acceptsOrders?"chat":selectedMode,phone=acceptsOrders?"":$("adPhone").value.replace(/\D/g,"");if(!title||(!isFree&&(!Number.isFinite(price)||price<0))||!condition||!category||!city||!["chat","whatsapp","both"].includes(mode)||(!acceptsOrders&&(mode==="whatsapp"||mode==="both")&&!phone)||files.length<1||files.length>5){alert("يرجى إكمال الحقول المطلوبة واختيار صورة واحدة على الأقل، وإدخال رقم WhatsApp عند اختياره.");return}
 btn.disabled=true;btn.textContent="جارٍ نشر الإعلان...";
-try{const imageUrls=[];for(const file of files){const optimizedFile=await optimizeListingImage(file);const ext=optimizedFile.type==="image/webp"?"webp":(optimizedFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";const path=user.id+"/"+crypto.randomUUID()+"."+ext;const {error:upErr}=await withListingTimeout(()=>db.storage.from("listing-images").upload(path,optimizedFile,{contentType:optimizedFile.type||file.type,upsert:false}),30000,"تعذر رفع صورة الإعلان");if(upErr)throw upErr;const {data}=db.storage.from("listing-images").getPublicUrl(path);imageUrls.push(data.publicUrl)}
+try{const imageUrls=[];for(const file of files){
+ const optimizedFile=await optimizeListingImage(file);
+ const ext=optimizedFile.type==="image/webp"?"webp":(optimizedFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+ const base=crypto.randomUUID();
+ const path=user.id+"/"+base+"."+ext;
+ const {error:upErr}=await withListingTimeout(()=>db.storage.from("listing-images").upload(path,optimizedFile,{contentType:optimizedFile.type||file.type,upsert:false}),30000,"تعذر رفع صورة الإعلان");
+ if(upErr)throw upErr;
+ const {data}=db.storage.from("listing-images").getPublicUrl(path);
+ imageUrls.push(data.publicUrl);
+ try{
+  const thumbnail=await createListingThumbnail(optimizedFile);
+  if(thumbnail){
+   const thumbPath=user.id+"/thumbs/"+base+".webp";
+   const {error:thumbError}=await withListingTimeout(()=>db.storage.from("listing-images").upload(thumbPath,thumbnail,{contentType:"image/webp",upsert:false}),15000,"تعذر رفع الصورة المصغّرة");
+   if(thumbError)throw thumbError;
+  }
+ }catch(thumbError){console.warn("Listing published without a thumbnail; original image remains available:",thumbError)}
+}
 const payload={seller_id:user.id,title,description:$("adDescription").value.trim(),price,product_condition:condition,category,city,whatsapp:phone,communication_mode:mode,accepts_orders:acceptsOrders,is_negotiable:isFree?false:isNegotiable,is_free:isFree,image_urls:imageUrls};
 const {data:createdListing,error}=await withListingTimeout(()=>db.from("listings").insert(payload).select("id").single(),20000,"تعذر حفظ الإعلان");if(error)throw error;
 try{const {error:pushError}=await withListingTimeout(()=>db.functions.invoke("send-admin-listing-push",{body:{listing_id:createdListing.id}}),10000,"تعذر إرسال إشعار الإدارة");if(pushError)console.warn("Admin listing push failed:",pushError.message)}catch(pushError){console.warn("Admin listing push failed:",pushError)}
