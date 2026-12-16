@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+      - fix/beta-links-use-production-session
+      - fix/beta-short-profile-app-routing
     paths:
       - "android-app/**"
       - ".github/workflows/build-souki-apk.yml"
@@ -188,7 +190,22 @@ jobs:
                       return;
                   }
 
-                  String targetUrl = uri.toString();
+                  // Keep the signed-in production WebView origin. Short beta profile
+                  // URLs must become the explicit seller page because GitHub Pages
+                  // does not serve extensionless paths directly.
+                  Uri targetUri = uri;
+                  if ("beta.mysouki.com".equalsIgnoreCase(host)) {
+                      Uri.Builder target = uri.buildUpon().authority("mysouki.com");
+                      java.util.List<String> segments = uri.getPathSegments();
+                      if (segments.size() == 1
+                              && segments.get(0).matches("[A-Za-z0-9_]{3,24}")) {
+                          target.path("seller.html")
+                              .clearQuery()
+                              .appendQueryParameter("username", segments.get(0));
+                      }
+                      targetUri = target.build();
+                  }
+                  String targetUrl = targetUri.toString();
                   getBridge().getWebView().post(() ->
                       getBridge().getWebView().loadUrl(targetUrl)
                   );
