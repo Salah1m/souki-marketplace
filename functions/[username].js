@@ -28,7 +28,7 @@ export async function onRequest(context) {
     return context.next();
   }
 
-  const target = new URL("/seller", request.url);
+  const target = new URL("/seller.html", request.url);
   target.searchParams.set("username", username);
 
   // Internal rewrite: browser keeps /<username> in its address bar.
