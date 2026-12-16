@@ -251,6 +251,7 @@ jobs:
         run: cp android-app/android/app/build/outputs/apk/release/SOUKI.apk SOUKI.apk
 
       - name: Publish Android APK download
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-latest
