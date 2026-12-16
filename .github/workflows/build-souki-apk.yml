@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - fix/beta-links-use-production-session
     paths:
       - "android-app/**"
       - ".github/workflows/build-souki-apk.yml"
