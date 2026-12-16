@@ -29,9 +29,9 @@ export async function onRequest(context) {
     return context.next();
   }
 
-  const target = new URL("/seller.html", request.url);
+  const target = new URL("/seller", request.url);
   target.searchParams.set("username", username);
 
-  // ASSETS.fetch serves the internal page while the visitor remains on /<username>.
+  // ASSETS.fetch serves the pretty-path asset lookup serves seller.html internally while the visitor remains on /<username>.
   return context.env.ASSETS.fetch(new Request(target.toString(), request));
 }
