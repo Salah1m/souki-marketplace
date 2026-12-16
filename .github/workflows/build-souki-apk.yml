@@ -164,6 +164,34 @@ jobs:
                       new SoukiShareBridge(this),
                       "SoukiNativeShare"
                   );
+                  // Route the cold-start App Link to its exact HTTPS page after Capacitor initializes.
+                  openSoukiAppLink(getIntent());
+              }
+
+              @Override
+              protected void onNewIntent(Intent intent) {
+                  super.onNewIntent(intent);
+                  setIntent(intent);
+                  // Route links received while SOUKI is already running.
+                  openSoukiAppLink(intent);
+              }
+
+              private void openSoukiAppLink(Intent intent) {
+                  if (intent == null || intent.getData() == null) return;
+                  Uri uri = intent.getData();
+                  String host = uri.getHost();
+                  if (!"https".equalsIgnoreCase(uri.getScheme())
+                          || host == null
+                          || !("mysouki.com".equalsIgnoreCase(host)
+                              || "www.mysouki.com".equalsIgnoreCase(host)
+                              || "beta.mysouki.com".equalsIgnoreCase(host))) {
+                      return;
+                  }
+
+                  String targetUrl = uri.toString();
+                  getBridge().getWebView().post(() ->
+                      getBridge().getWebView().loadUrl(targetUrl)
+                  );
               }
 
               public static class SoukiShareBridge {
