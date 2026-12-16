@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.souki.marketplace",
+      "sha256_cert_fingerprints": [
+        "F4:FD:78:0B:65:C6:81:63:8B:CD:9C:72:D3:B1:83:F6:BC:60:E6:F9:20:A4:E6:DB:9D:C3:5A:F1:76:24:CF:C0"
+      ]
+    }
+  }
+]
