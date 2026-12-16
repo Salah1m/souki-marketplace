@@ -29,7 +29,7 @@ export async function onRequest(context) {
     return context.next();
   }
 
-  const target = new URL("/seller", request.url);
+  const target = new URL("/seller.html", request.url);
   target.searchParams.set("username", username);
 
   // ASSETS.fetch serves the internal page while the visitor remains on /<username>.
