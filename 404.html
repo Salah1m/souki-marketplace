@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found - Souki</title>
+  <script>
+    (function () {
+      "use strict";
+      var segment;
+      try {
+        segment = decodeURIComponent(window.location.pathname.split("/").filter(Boolean).join("/")).trim().toLowerCase();
+      } catch (_) {
+        return;
+      }
+
+      var reserved = new Set([
+        "account", "add-listing", "admin-announcements", "admin-new-listings",
+        "admin", "analytics", "announcements", "chat", "favorites", "followers",
+        "following", "index", "language", "listing", "messages", "native-auth",
+        "notifications", "pull-to-refresh", "seller", "service-worker", "settings",
+        "support-admin", "support", "terms", "theme", "thumbnail-admin", "users",
+        "profile", "login", "logout", "register", "signup", "auth", "api"
+      ]);
+
+      if (/^[a-z0-9_]{3,24}$/.test(segment) && !reserved.has(segment)) {
+        window.location.replace("/seller.html?username=" + encodeURIComponent(segment));
+      }
+    })();
+  </script>
+</head>
+<body>
+  <main>
+    <h1>Page not found</h1>
+    <p>The page you requested could not be found.</p>
+    <p><a href="/">Return to Souki</a></p>
+  </main>
+</body>
+</html>
