@@ -32,17 +32,23 @@ export async function onRequest(context) {
   const target = new URL("/seller", request.url);
   target.searchParams.set("username", username);
 
-  // Diagnostic mode reports the server response without changing normal visitor behavior.
+  // Fetch the internal seller asset, then create a fresh response so the
+  // internal ASSETS request URL is not propagated as the document response URL.
+  const assetResponse = await context.env.ASSETS.fetch(new Request(target.toString(), request));
   if (new URL(request.url).searchParams.get("__debug") === "1") {
-    const response = await context.env.ASSETS.fetch(new Request(target.toString(), request));
     return Response.json({
-      status: response.status,
-      redirected: response.redirected,
-      responseUrl: response.url || null,
-      location: response.headers.get("location"),
-      contentType: response.headers.get("content-type"),
-      cfRay: response.headers.get("cf-ray")
+      status: assetResponse.status,
+      redirected: assetResponse.redirected,
+      responseUrl: assetResponse.url || null,
+      location: assetResponse.headers.get("location"),
+      contentType: assetResponse.headers.get("content-type"),
+      cfRay: assetResponse.headers.get("cf-ray"),
+      wrappedResponseUrl: null
     }, { headers: { "Cache-Control": "no-store" } });
   }
-  return context.env.ASSETS.fetch(new Request(target.toString(), request));
+  return new Response(assetResponse.body, {
+    status: assetResponse.status,
+    statusText: assetResponse.statusText,
+    headers: assetResponse.headers
+  });
 }
