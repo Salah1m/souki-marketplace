@@ -188,7 +188,13 @@ jobs:
                       return;
                   }
 
-                  String targetUrl = uri.toString();
+                  // beta.mysouki.com has separate WebView storage from the signed-in
+                  // production origin. Normalize beta links to production while preserving
+                  // the exact path, query parameters, and fragment.
+                  Uri targetUri = "beta.mysouki.com".equalsIgnoreCase(host)
+                      ? uri.buildUpon().authority("mysouki.com").build()
+                      : uri;
+                  String targetUrl = targetUri.toString();
                   getBridge().getWebView().post(() ->
                       getBridge().getWebView().loadUrl(targetUrl)
                   );
