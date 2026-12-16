@@ -1254,6 +1254,7 @@ async function refreshAccountButton(){
  if(!user)return;
  let avatarUrl=(user.user_metadata||{}).avatar_url||(user.user_metadata||{}).picture||null;
  const {data:profile}=await supabaseClient.from("profiles").select("avatar_url,username").eq("id",user.id).maybeSingle();
+ if(accountNav&&profile?.username)accountNav.href=new URL("/"+encodeURIComponent(profile.username),"https://beta.mysouki.com").href;
  avatarUrl=profile?.avatar_url||avatarUrl;
  if(avatarUrl){
   const img=document.createElement("img");
