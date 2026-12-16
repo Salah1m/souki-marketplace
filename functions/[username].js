@@ -1,5 +1,6 @@
 // Resolve one-segment public seller URLs without changing the browser-visible URL.
-// Example: /salah_mart is served by seller.html while the address bar stays /salah_mart.
+// Pages serves seller.html at the clean path /seller; requesting /seller.html
+// triggers Pages' automatic .html-to-extensionless redirect and loses the short URL.
 const RESERVED_PATHS = new Set([
   "account", "add-listing", "admin-announcements", "admin-new-listings",
   "admin", "analytics", "announcements", "chat", "favorites", "followers",
@@ -28,9 +29,9 @@ export async function onRequest(context) {
     return context.next();
   }
 
-  const target = new URL("/seller.html", request.url);
+  // Use Pages' clean URL (/seller), not /seller.html: Pages redirects the latter
+  // to /seller, exposing the internal destination in the browser address bar.
+  const target = new URL("/seller", request.url);
   target.searchParams.set("username", username);
-
-  // Internal rewrite: browser keeps /<username> in its address bar.
   return context.next(new Request(target.toString(), request));
 }
