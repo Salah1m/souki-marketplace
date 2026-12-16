@@ -1253,7 +1253,7 @@ async function refreshAccountButton(){
  const {data:{user}}=await supabaseClient.auth.getUser();
  if(!user)return;
  let avatarUrl=(user.user_metadata||{}).avatar_url||(user.user_metadata||{}).picture||null;
- const {data:profile}=await supabaseClient.from("profiles").select("avatar_url").eq("id",user.id).maybeSingle();
+ const {data:profile}=await supabaseClient.from("profiles").select("avatar_url,username").eq("id",user.id).maybeSingle();
  avatarUrl=profile?.avatar_url||avatarUrl;
  if(avatarUrl){
   const img=document.createElement("img");
@@ -1262,11 +1262,11 @@ async function refreshAccountButton(){
  }
  mark.classList.add("profile-clickable");
  mark.setAttribute("role","link");mark.setAttribute("tabindex","0");
- mark.onclick=e=>{e.preventDefault();e.stopPropagation();saveHomeFeedPosition();location.href="seller.html?id="+encodeURIComponent(user.id)};
- mark.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();saveHomeFeedPosition();location.href="seller.html?id="+encodeURIComponent(user.id)}};
+ mark.onclick=e=>{e.preventDefault();e.stopPropagation();saveHomeFeedPosition();location.href=profile?.username?new URL("/"+encodeURIComponent(profile.username),"https://beta.mysouki.com").href:"seller.html?id="+encodeURIComponent(user.id)};
+ mark.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();saveHomeFeedPosition();location.href=profile?.username?new URL("/"+encodeURIComponent(profile.username),"https://beta.mysouki.com").href:"seller.html?id="+encodeURIComponent(user.id)}};
 }
 async function loginWithGoogle(){try{if(window.soukiNativeGoogleLogin){await window.soukiNativeGoogleLogin(supabaseClient);return}const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});if(error)toast("تعذر تسجيل الدخول: "+error.message)}catch(error){toast("تعذر تسجيل الدخول: "+(error.message||error))}}
-async function openProfile(){const {data:{user},error}=await supabaseClient.auth.getUser();if(error||!user){toast("يرجى تسجيل الدخول أولاً");return}saveHomeFeedPosition();location.href="seller.html?id="+encodeURIComponent(user.id)}
+async function openProfile(){const {data:{user},error}=await supabaseClient.auth.getUser();if(error||!user){toast("يرجى تسجيل الدخول أولاً");return}const {data:profile}=await supabaseClient.from("profiles").select("username").eq("id",user.id).maybeSingle();saveHomeFeedPosition();location.href=profile?.username?new URL("/"+encodeURIComponent(profile.username),"https://beta.mysouki.com").href:"seller.html?id="+encodeURIComponent(user.id)}
 $("login").onclick=loginWithGoogle;
 $("mobileHeaderLogin")?.addEventListener("click",loginWithGoogle);
 document.addEventListener("click",event=>{
