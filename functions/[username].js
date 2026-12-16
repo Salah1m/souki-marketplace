@@ -32,6 +32,17 @@ export async function onRequest(context) {
   const target = new URL("/seller", request.url);
   target.searchParams.set("username", username);
 
-  // ASSETS.fetch serves the pretty-path asset lookup serves seller.html internally while the visitor remains on /<username>.
+  // Diagnostic mode reports the server response without changing normal visitor behavior.
+  if (new URL(request.url).searchParams.get("__debug") === "1") {
+    const response = await context.env.ASSETS.fetch(new Request(target.toString(), request));
+    return Response.json({
+      status: response.status,
+      redirected: response.redirected,
+      responseUrl: response.url || null,
+      location: response.headers.get("location"),
+      contentType: response.headers.get("content-type"),
+      cfRay: response.headers.get("cf-ray")
+    }, { headers: { "Cache-Control": "no-store" } });
+  }
   return context.env.ASSETS.fetch(new Request(target.toString(), request));
 }
