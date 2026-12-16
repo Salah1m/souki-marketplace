@@ -117,6 +117,24 @@ jobs:
             if (activityStart < 0 || activityEnd < 0) throw new Error('Main Android activity not found');
             manifest = manifest.slice(0, activityEnd + 1) + filter + manifest.slice(activityEnd + 1);
           }
+          // Register verified HTTPS links for the production and beta hosts.
+          const appLinks = ['mysouki.com', 'beta.mysouki.com'];
+          for (const host of appLinks) {
+            const marker = `android:host="${host}"`;
+            if (!manifest.includes(marker)) {
+              const filter = `
+                  <intent-filter android:autoVerify="true">
+                      <action android:name="android.intent.action.VIEW" />
+                      <category android:name="android.intent.category.DEFAULT" />
+                      <category android:name="android.intent.category.BROWSABLE" />
+                      <data android:scheme="https" android:host="${host}" />
+                  </intent-filter>`;
+              const activityStart = manifest.indexOf('<activity');
+              const activityEnd = manifest.indexOf('>', activityStart);
+              if (activityStart < 0 || activityEnd < 0) throw new Error('Main Android activity not found for App Links');
+              manifest = manifest.slice(0, activityEnd + 1) + filter + manifest.slice(activityEnd + 1);
+            }
+          }
           fs.writeFileSync(manifestPath, manifest);
           NODE
 
@@ -187,22 +205,47 @@ jobs:
         working-directory: android-app
         run: npx cap sync android
 
-      - name: Build debug APK
+      - name: Decode stable Android signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "Missing ANDROID_KEYSTORE_BASE64 repository secret"
+            exit 1
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/souki-release.jks"
+
+      - name: Build signed release APK
         working-directory: android-app/android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/souki-release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          if [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
+            echo "Missing Android signing secrets"
+            exit 1
+          fi
+          ./gradlew assembleRelease
+          APK="app/build/outputs/apk/release/app-release-unsigned.apk"
+          if [ ! -f "$APK" ]; then APK="app/build/outputs/apk/release/app-release.apk"; fi
+          if [ ! -f "$APK" ]; then echo "Release APK not found"; exit 1; fi
+          cp "$APK" "$RUNNER_TEMP/SOUKI-unsigned.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks "$ANDROID_KEYSTORE_PATH" --ks-key-alias "$ANDROID_KEY_ALIAS" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD --out app/build/outputs/apk/release/SOUKI.apk "$RUNNER_TEMP/SOUKI-unsigned.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/release/SOUKI.apk
 
       - name: Upload test APK
         uses: actions/upload-artifact@v4
         with:
-          name: souki-debug-apk
-          path: android-app/android/app/build/outputs/apk/debug/app-debug.apk
+          name: souki-release-apk
+          path: android-app/android/app/build/outputs/apk/release/SOUKI.apk
           if-no-files-found: error
           retention-days: 14
 
       - name: Prepare branded APK filename
-        run: cp android-app/android/app/build/outputs/apk/debug/app-debug.apk SOUKI.apk
+        run: cp android-app/android/app/build/outputs/apk/release/SOUKI.apk SOUKI.apk
 
       - name: Publish Android APK download
         uses: softprops/action-gh-release@v2
