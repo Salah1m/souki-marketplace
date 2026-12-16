@@ -1,6 +1,6 @@
 // Resolve one-segment public seller URLs without changing the browser-visible URL.
-// Pages serves seller.html at the clean path /seller; requesting /seller.html
-// triggers Pages' automatic .html-to-extensionless redirect and loses the short URL.
+// Fetch the clean asset path through Pages' ASSETS binding so the internal
+// seller route is served as a rewrite rather than exposed as a navigation redirect.
 const RESERVED_PATHS = new Set([
   "account", "add-listing", "admin-announcements", "admin-new-listings",
   "admin", "analytics", "announcements", "chat", "favorites", "followers",
@@ -29,9 +29,9 @@ export async function onRequest(context) {
     return context.next();
   }
 
-  // Use Pages' clean URL (/seller), not /seller.html: Pages redirects the latter
-  // to /seller, exposing the internal destination in the browser address bar.
   const target = new URL("/seller", request.url);
   target.searchParams.set("username", username);
-  return context.next(new Request(target.toString(), request));
+
+  // ASSETS.fetch serves the internal page while the visitor remains on /<username>.
+  return context.env.ASSETS.fetch(new Request(target.toString(), request));
 }
