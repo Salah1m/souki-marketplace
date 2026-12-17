@@ -115,7 +115,8 @@ main{max-width:900px;margin:18px auto;padding:0 14px 42px}.hero{background:linea
  let orders=load("souki-payment-demo-orders",[]);
  let audit=load("souki-payment-demo-audit",[]);
  if(!Array.isArray(orders))orders=[];if(!Array.isArray(audit))audit=[];
- let selected=config.services.find(s=>s.active&&s.price>0)?.id||"";\n let selectedMethodId=config.methods.find(m=>m.active)?.id||"";
+ let selected=config.services.find(s=>s.active&&s.price>0)?.id||"";
+ let selectedMethodId=config.methods.find(m=>m.active)?.id||"";
  function persist(){localStorage.setItem("souki-payment-demo-config",JSON.stringify(config));localStorage.setItem("souki-payment-demo-orders",JSON.stringify(orders));localStorage.setItem("souki-payment-demo-audit",JSON.stringify(audit));}
  function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
  function toast(msg){$("toast").textContent=msg;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),2600);}
