@@ -46,11 +46,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mysouki.com/categories/beauty-cosmetics.html</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mysouki.com/equipment-tools.html</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
@@ -59,6 +54,115 @@
     <loc>https://mysouki.com/categories/other.html</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mysouki.com/categories/beauty-cosmetics.html</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mysouki.com/listing.html?id=b4fde755-906c-45d1-b53f-d252ebd533ae</loc>
+    <lastmod>2026-12-17T16:44:43.888Z</lastmod>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/de8572b7-ad6e-436d-a042-c5a30c026431/2e29452c-09ae-4c54-96a4-5c321d9afa70.jpg</image:loc>
+      <image:title>مونطو طويل</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/de8572b7-ad6e-436d-a042-c5a30c026431/2b16d43d-2ecf-4b63-8fbb-ce278b482fad.jpg</image:loc>
+      <image:title>مونطو طويل</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/de8572b7-ad6e-436d-a042-c5a30c026431/ac41042e-dc60-4b3b-adb1-06600cf1f869.jpg</image:loc>
+      <image:title>مونطو طويل</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/de8572b7-ad6e-436d-a042-c5a30c026431/8f4be4bb-50e3-49c3-aaed-1fe921db8502.jpg</image:loc>
+      <image:title>مونطو طويل</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/de8572b7-ad6e-436d-a042-c5a30c026431/df52d0ed-3274-4334-b4a1-da2b6a9c21b5.jpg</image:loc>
+      <image:title>مونطو طويل</image:title>
+    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://mysouki.com/listing.html?id=4568a3b1-6965-4423-b593-7f0eed88429e</loc>
+    <lastmod>2026-12-17T16:42:37.965Z</lastmod>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/de8572b7-ad6e-436d-a042-c5a30c026431/86661d00-658f-4162-b3ee-291f3536a3f2.jpg</image:loc>
+      <image:title>مونطو طويل</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/de8572b7-ad6e-436d-a042-c5a30c026431/f89215d2-b397-4161-bdd6-7e5daf454c3f.jpg</image:loc>
+      <image:title>مونطو طويل</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/de8572b7-ad6e-436d-a042-c5a30c026431/e58010df-9b8e-467b-b2ea-7c645dfcef2c.jpg</image:loc>
+      <image:title>مونطو طويل</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/de8572b7-ad6e-436d-a042-c5a30c026431/8306a7c9-a32e-4562-b673-61b43e59e9c0.jpg</image:loc>
+      <image:title>مونطو طويل</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/de8572b7-ad6e-436d-a042-c5a30c026431/e5aa36cd-d7a4-40d0-83bd-1fef3add631b.jpg</image:loc>
+      <image:title>مونطو طويل</image:title>
+    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://mysouki.com/listing.html?id=72b5def2-e428-4831-93bd-9d3a5342dcc8</loc>
+    <lastmod>2026-12-17T16:41:05.806Z</lastmod>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/de8572b7-ad6e-436d-a042-c5a30c026431/80365de7-4a08-41f4-9d21-14568758344f.jpg</image:loc>
+      <image:title>مونطو طويل</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/de8572b7-ad6e-436d-a042-c5a30c026431/fc18f4ce-2be7-46c1-ab93-b4099390258c.jpg</image:loc>
+      <image:title>مونطو طويل</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/de8572b7-ad6e-436d-a042-c5a30c026431/9e1ada9b-e0ab-46d2-af3b-d6d90df3e19d.jpg</image:loc>
+      <image:title>مونطو طويل</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/de8572b7-ad6e-436d-a042-c5a30c026431/925e0ce0-7418-44b7-a332-46a0e978cba1.jpg</image:loc>
+      <image:title>مونطو طويل</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/de8572b7-ad6e-436d-a042-c5a30c026431/397e3dda-4812-4cab-b7dc-fdcdd99ffa4b.jpg</image:loc>
+      <image:title>مونطو طويل</image:title>
+    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://mysouki.com/listing.html?id=9d0133d8-e6f5-4c52-8776-7b2a36b264f3</loc>
+    <lastmod>2026-12-17T16:39:14.122Z</lastmod>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/de8572b7-ad6e-436d-a042-c5a30c026431/618d84ca-a084-4881-932e-339d2b48dba1.jpg</image:loc>
+      <image:title>مونطو طويل</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/de8572b7-ad6e-436d-a042-c5a30c026431/3658ba6d-070b-439f-84b0-9463eafb19cd.jpg</image:loc>
+      <image:title>مونطو طويل</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/de8572b7-ad6e-436d-a042-c5a30c026431/d91ff3b6-ee34-48a0-a3bd-576e1842a202.jpg</image:loc>
+      <image:title>مونطو طويل</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/de8572b7-ad6e-436d-a042-c5a30c026431/b8a7ce66-ede6-4b1c-83f2-48498f779d4b.jpg</image:loc>
+      <image:title>مونطو طويل</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/de8572b7-ad6e-436d-a042-c5a30c026431/c065b7f3-8158-4ff6-98c9-74d97333acbf.jpg</image:loc>
+      <image:title>مونطو طويل</image:title>
+    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://mysouki.com/listing.html?id=a28fc0bb-e665-49ad-a35a-9a03748ac13b</loc>
@@ -1941,6 +2045,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://mysouki.com/seller.html?id=de8572b7-ad6e-436d-a042-c5a30c026431</loc>
+    <lastmod>2026-12-17T16:44:43.888Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://mysouki.com/seller.html?id=4bfcfab5-c29c-43a3-9fd6-7da2cb0af85d</loc>
     <lastmod>2026-12-15T20:44:46.034Z</lastmod>
     <changefreq>weekly</changefreq>
@@ -1949,12 +2059,6 @@
   <url>
     <loc>https://mysouki.com/seller.html?id=4984b4bd-7aff-4c41-9285-44b909b073f5</loc>
     <lastmod>2026-12-15T18:49:12.096Z</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://mysouki.com/seller.html?id=de8572b7-ad6e-436d-a042-c5a30c026431</loc>
-    <lastmod>2026-12-13T17:28:17.938Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
