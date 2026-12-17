@@ -11,7 +11,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mysouki.com/cars.html</loc>
+    <loc>https://mysouki.com/categories/cars.html</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
@@ -41,7 +41,12 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mysouki.com/pets.html</loc>
+    <loc>https://mysouki.com/categories/pets.html</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mysouki.com/categories/beauty-cosmetics.html</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
@@ -51,7 +56,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mysouki.com/other.html</loc>
+    <loc>https://mysouki.com/categories/other.html</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
