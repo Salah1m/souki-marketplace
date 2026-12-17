@@ -5,7 +5,8 @@ const RESERVED = new Set([
   "index", "language", "listing", "login", "logout", "messages",
   "native-auth", "notifications", "profile", "register", "seller",
   "service-worker", "settings", "signup", "support", "support-admin",
-  "terms", "theme", "thumbnail-admin", "users"
+  "terms", "theme", "thumbnail-admin", "users",
+  "cars", "pets", "other"
 ]);
 
 export async function onRequest(context) {
