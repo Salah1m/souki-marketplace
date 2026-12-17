@@ -189,7 +189,7 @@ main{width:min(680px,calc(100% - 24px));margin:24px auto 50px}
 }
 
 /* Native Android select replacement: fully scrollable category picker */
-#adCategory.native-category-source{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;inset-inline-start:-10000px!important}
+.native-category-source{position:absolute!important;width:1px!important;height:1px!important;min-height:1px!important;padding:0!important;margin:0!important;border:0!important;opacity:0!important;pointer-events:none!important;inset-inline-start:-10000px!important;overflow:hidden!important}
 .category-picker-trigger{width:100%;min-height:64px;padding:16px 17px;border:1px solid #344b3e;border-radius:17px;background:#1b3025;color:#f1f5f2;font:inherit;font-size:17px;text-align:start;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
 .category-picker-trigger:after{content:"⌄";font-size:23px;color:#a7c4b2;line-height:1}
 .category-picker-trigger:not(.selected){color:#9aa79f}
