@@ -142,8 +142,9 @@ function shuffleCategoryRows(rows){
  return result;
 }
 async function load(options={}){
+ const categories=["سيارات","Voitures","Cars"];
  const cacheKey=location.pathname;
- const cached=window.SoukiCategoryCache?.read(cacheKey);
+ const cached=window.SoukiCategoryCache?.read(cacheKey)||window.SoukiCategoryCache?.readHome(categories);
  const hasCache=Array.isArray(cached);
  if(hasCache){
    all=options.shuffle?shuffleCategoryRows(cached):cached;
@@ -152,7 +153,6 @@ async function load(options={}){
  }
  try{
  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
- const categories=["سيارات","Voitures","Cars"];
  const {data,error}=await db.from("listings").select("id,title,price,is_free,is_negotiable,city,image_urls,created_at").eq("status","active").in("category",categories).order("created_at",{ascending:false}).limit(100);
  if(error)throw error;
  const freshRows=data||[];
