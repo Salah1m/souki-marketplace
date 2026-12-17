@@ -487,6 +487,25 @@ html.souki-native-app #products .product .listing-views{font-size:10px;margin-to
 .home-category-option:last-child{border-bottom:0}
 body.home-category-picker-open{overflow:hidden}
 
+
+/* Keep category tiles neutral gray in light mode, while preserving the dark theme. */
+html[data-souki-theme="light"] .cat{
+ background:#e9ecea!important;
+ border-color:#d7ddda!important;
+ color:#26332c!important;
+ box-shadow:none!important;
+}
+html[data-souki-theme="light"] .cat:hover,
+html[data-souki-theme="light"] .cat.active{
+ background:#dfe5e1!important;
+ border-color:#b9c7be!important;
+ box-shadow:0 4px 14px rgba(24,37,30,.08)!important;
+}
+html[data-souki-theme="dark"] .cat{
+ background:var(--souki-surface)!important;
+ border-color:var(--souki-line)!important;
+ color:var(--souki-ink)!important;
+}
 </style>
 </head>
 <body>
