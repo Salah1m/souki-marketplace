@@ -16,6 +16,8 @@ main{max-width:1050px;margin:22px auto;padding:0 16px 50px}.hero{background:line
 .panel{margin-top:15px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:grid;gap:6px}.field.full{grid-column:1/-1}label{font-size:13px;font-weight:850}input,select,textarea{width:100%;padding:12px;border:1px solid #dce5de;border-radius:11px;background:#fff;font:inherit;color:var(--ink)}input[type=file]{padding:9px;font-size:13px}textarea{min-height:75px;resize:vertical}.transfer{background:#f7faf8;border:1px dashed #b9cdbf;border-radius:13px;padding:14px;line-height:1.8;font-size:13px}.transfer strong{color:var(--dark)}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}button.primary,button.secondary,button.danger{border:0;border-radius:11px;padding:12px 17px;font:inherit;font-weight:900;cursor:pointer}.primary{background:var(--green);color:white}.secondary{background:#edf3ef;color:var(--dark)}.danger{background:#fff0ef;color:var(--red)}button:disabled{opacity:.45;cursor:not-allowed}
 .orders{display:grid;gap:10px}.order{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}.order-top{display:flex;justify-content:space-between;gap:10px;align-items:center}.order h3{margin:0;font-size:15px}.status{font-size:11px;font-weight:900;padding:5px 9px;border-radius:20px;white-space:nowrap}.pending{background:#fff4d9;color:#885d0a}.approved{background:#e6f6eb;color:#087443}.rejected{background:#fff0ef;color:#b42318}.order p{margin:7px 0;color:var(--muted);font-size:13px;line-height:1.6}.review-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.empty{padding:24px;text-align:center;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:14px}.hidden{display:none!important}.preview{max-width:130px;max-height:100px;border-radius:9px;display:block;margin-top:7px;object-fit:cover}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#123d2b;color:white;padding:12px 17px;border-radius:12px;box-shadow:0 8px 25px #0003;z-index:10;font-weight:800;font-size:13px;max-width:90%;text-align:center}.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.hero h1{font-size:21px}.section-head{align-items:start;flex-direction:column}.nav{padding:11px 14px}}
+
+.owner-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.owner-actions button{border:0;border-radius:9px;padding:8px 11px;font:inherit;font-size:12px;font-weight:850;cursor:pointer}.mini-toggle{background:#edf5ef;color:#17613a}.mini-danger{background:#fff0ef;color:#b42318}.mini-edit{background:#edf3ff;color:#2856a6}.order small{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -23,7 +25,7 @@ main{max-width:1050px;margin:22px auto;padding:0 16px 50px}.hero{background:line
 <main>
 <section class="hero">
  <div><h1>تجربة شراء خدمات Souki</h1><p>جرّب طلب الخدمة، إرسال وصل التحويل، ومراجعة الطلب خطوة بخطوة.</p></div>
- <div class="role" aria-label="تبديل الدور"><button id="customerTab" class="active" type="button">حساب العميل</button><button id="reviewerTab" type="button">مشرف الدفع</button></div>
+ <div class="role" aria-label="تبديل الدور"><button id="customerTab" class="active" type="button">حساب العميل</button><button id="reviewerTab" type="button">مشرف الدفع</button><button id="ownerTab" type="button">المالك</button></div>
 </section>
 <div class="notice">⚠️ هذه محاكاة محلية ببيانات وهمية. لا يوجد تحويل مالي حقيقي، ولا اتصال بقاعدة بيانات Souki أو حسابات بنكية. الطلبات محفوظة في هذا المتصفح فقط.</div>
 
@@ -54,42 +56,123 @@ main{max-width:1050px;margin:22px auto;padding:0 16px 50px}.hero{background:line
  <div class="notice">في النظام الحقيقي ستُحمى هذه الصفحة بتفويض خادمي. هنا يمكنك فقط تجربة قبول ورفض الطلبات الوهمية.</div>
  <div id="reviewOrders" class="orders"></div>
 </section>
+
+<section id="ownerView" class="hidden">
+ <div class="section-head"><div><h2>مركز تحكم المالك</h2><div class="muted">إدارة تجريبية للخدمات ووسائل التحويل ومشرفي الدفع وسجل العمليات.</div></div></div>
+ <div class="notice">هذه صلاحيات محاكاة فقط داخل المتصفح. لا تغيّر إعدادات Souki الحقيقية ولا تعيّن مشرفين فعليين.</div>
+ <div class="card panel">
+  <h3>إدارة الخدمات والأسعار</h3><div class="muted">يمكنك تعديل اسم الخدمة وسعرها ووصفها وتفعيلها أو إيقافها.</div>
+  <div id="ownerServices" class="orders" style="margin-top:12px"></div>
+  <div class="form-grid" style="margin-top:14px">
+   <div class="field"><label for="newServiceName">اسم خدمة جديدة</label><input id="newServiceName" placeholder="مثال: تمييز الإعلان"></div>
+   <div class="field"><label for="newServicePrice">السعر بالدرهم</label><input id="newServicePrice" type="number" min="1" step="1" placeholder="مثال: 30"></div>
+   <div class="field full"><label for="newServiceDesc">وصف الخدمة</label><input id="newServiceDesc" placeholder="وصف مختصر يظهر للعميل"></div>
+  </div><div class="actions"><button class="primary" id="addService" type="button">إضافة خدمة تجريبية</button></div>
+ </div>
+ <div class="card panel">
+  <h3>إدارة وسائل التحويل</h3><div id="ownerMethods" class="orders" style="margin-top:12px"></div>
+  <div class="form-grid" style="margin-top:14px">
+   <div class="field"><label for="methodName">اسم وسيلة التحويل</label><input id="methodName" placeholder="مثال: تحويل بنكي"></div>
+   <div class="field"><label for="methodBeneficiary">اسم المستفيد</label><input id="methodBeneficiary" placeholder="اسم تجريبي"></div>
+   <div class="field"><label for="methodAccount">رقم الحساب التجريبي</label><input id="methodAccount" placeholder="بيانات وهمية فقط"></div>
+   <div class="field"><label for="methodInstructions">تعليمات التحويل</label><input id="methodInstructions" placeholder="تعليمات للعميل"></div>
+  </div><div class="actions"><button class="primary" id="addMethod" type="button">إضافة وسيلة تحويل</button></div>
+ </div>
+ <div class="card panel">
+  <h3>إدارة مشرفي الدفع</h3><div class="muted">أضف أو أوقف حسابات تجريبية لمراجعي الدفع. لا تمنح هذه القائمة أي صلاحية حقيقية.</div>
+  <div id="ownerReviewers" class="orders" style="margin-top:12px"></div>
+  <div class="form-grid" style="margin-top:14px"><div class="field"><label for="reviewerEmail">بريد المشرف التجريبي</label><input id="reviewerEmail" type="email" placeholder="reviewer@example.test"></div></div>
+  <div class="actions"><button class="primary" id="addReviewer" type="button">إضافة مشرف تجريبي</button></div>
+ </div>
+ <div class="card panel">
+  <h3>جميع طلبات الدفع وسجل العمليات</h3><div id="ownerOrders" class="orders" style="margin-top:12px"></div>
+  <h3 style="margin-top:20px">سجل التدقيق التجريبي</h3><div id="auditLog" class="orders" style="margin-top:12px"></div>
+ </div>
+</section>
+
 <div class="footer">Souki • تجربة واجهة الدفع اليدوي • لا تستخدم بيانات أو إيصالات حقيقية</div>
 </main>
 <div id="toast" class="toast hidden" role="status"></div>
 <script>
 (function(){
  const $=id=>document.getElementById(id);
- const prices={verify:50,feature:20};
- const names={verify:"توثيق البائع",feature:"تثبيت إعلان"};
- let selected="verify",orders=[];
- try{orders=JSON.parse(localStorage.getItem("souki-payment-demo-orders")||"[]");if(!Array.isArray(orders))orders=[];}catch(e){orders=[];}
- function save(){try{localStorage.setItem("souki-payment-demo-orders",JSON.stringify(orders));}catch(e){}}
+ const defaults={
+  services:[
+   {id:"verify",name:"توثيق البائع",desc:"إظهار علامة التوثيق على ملفك الشخصي بعد مراجعة الطلب.",price:50,active:true,icon:"🛡️"},
+   {id:"feature",name:"تثبيت إعلان",desc:"إبراز إعلانك في أعلى نتائج التصفح لمدة تجريبية.",price:20,active:true,icon:"📌"},
+   {id:"subscription",name:"اشتراك مميز",desc:"خدمة توضيحية فقط، غير متاحة للطلب حالياً.",price:0,active:false,icon:"⭐"}
+  ],
+  methods:[{id:"demo-bank",name:"تحويل بنكي تجريبي",beneficiary:"Souki Demo",account:"0000 0000 0000 0000",instructions:"اكتب مرجعاً تجريبياً من اختيارك.",active:true}],
+  reviewers:[{email:"reviewer@example.test",active:true}]
+ };
+ function load(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v??fallback}catch(e){return fallback}}
+ let config=load("souki-payment-demo-config",defaults);
+ if(!config.services)config.services=defaults.services;
+ if(!config.methods)config.methods=defaults.methods;
+ if(!config.reviewers)config.reviewers=defaults.reviewers;
+ let orders=load("souki-payment-demo-orders",[]);
+ let audit=load("souki-payment-demo-audit",[]);
+ if(!Array.isArray(orders))orders=[];if(!Array.isArray(audit))audit=[];
+ let selected=config.services.find(s=>s.active&&s.price>0)?.id||"";
+ function persist(){localStorage.setItem("souki-payment-demo-config",JSON.stringify(config));localStorage.setItem("souki-payment-demo-orders",JSON.stringify(orders));localStorage.setItem("souki-payment-demo-audit",JSON.stringify(audit));}
+ function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
  function toast(msg){$("toast").textContent=msg;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),2600);}
+ function log(action,detail){audit.unshift({at:new Date().toLocaleString("ar-MA"),action,detail});audit=audit.slice(0,100);persist();}
  function status(o){return o.status==="approved"?'<span class="status approved">تمت الموافقة</span>':o.status==="rejected"?'<span class="status rejected">مرفوض</span>':'<span class="status pending">قيد المراجعة</span>';}
- function choose(id){selected=id;document.querySelectorAll(".service").forEach(el=>el.classList.toggle("selected",el.dataset.service===id));$("amountLabel").textContent=prices[id]+" د.م";}
- document.querySelectorAll(".service").forEach(el=>el.addEventListener("click",()=>{if(el.dataset.service==="subscription"){toast("الاشتراك غير متاح في هذه التجربة.");return;}choose(el.dataset.service);}));
+ function selectedService(){return config.services.find(s=>s.id===selected&&s.active&&s.price>0)||config.services.find(s=>s.active&&s.price>0)}
+ function activeMethod(){return config.methods.find(m=>m.active)}
+ function renderServices(){
+  const available=config.services.filter(s=>s.active&&s.price>0);
+  if(!available.some(s=>s.id===selected))selected=available[0]?.id||"";
+  $("services").innerHTML=available.length?available.map(s=>'<article class="card service '+(s.id===selected?'selected':'')+'" data-service="'+esc(s.id)+'"><span class="emoji">'+esc(s.icon||"🛍️")+'</span><h3>'+esc(s.name)+'</h3><p>'+esc(s.desc)+'</p><div class="price">'+s.price+' د.م <span class="tag">تجريبي</span></div></article>').join(""):'<div class="empty">لا توجد خدمات متاحة حالياً.</div>';
+  document.querySelectorAll("[data-service]").forEach(el=>el.addEventListener("click",()=>{selected=el.dataset.service;renderCustomer();}));
+  const method=activeMethod();
+  $("transferDetails").innerHTML=method?'<strong>وسيلة التحويل:</strong> '+esc(method.name)+'<br><strong>المستفيد:</strong> '+esc(method.beneficiary)+'<br><strong>رقم الحساب:</strong> '+esc(method.account)+'<br><strong>التعليمات:</strong> '+esc(method.instructions)+'<br><strong>المبلغ:</strong> <span id="amountLabel">'+(selectedService()?.price||"—")+' د.م</span>':'لا توجد وسيلة تحويل نشطة حالياً. يرجى العودة لاحقاً.';
+  $("submitOrder").disabled=!method||!selectedService();
+ }
+ function renderCustomer(){
+  renderServices();
+  $("customerOrders").innerHTML=orders.length?orders.map(o=>'<article class="order"><div class="order-top"><h3>'+esc(o.name)+' • '+esc(o.id)+'</h3>'+status(o)+'</div><p>المبلغ: '+o.amount+' '+esc(o.currency||"د.م")+' · المرجع: '+esc(o.ref)+'<br>وسيلة التحويل: '+esc(o.methodName||"—")+'<br>تاريخ الطلب: '+esc(o.created)+(o.fileName?'<br>الملف المرفق: '+esc(o.fileName):"")+(o.reason?'<br><strong>سبب الرفض:</strong> '+esc(o.reason):"")+'</p></article>').join(""):'<div class="empty">لم ترسل أي طلب بعد. اختر خدمة وجرّب إرسال طلب.</div>';
+  const approved=orders.filter(o=>o.status==="approved");
+  $("entitlements").classList.toggle("hidden",!approved.length);
+  $("entitlements").innerHTML=approved.length?'<h3 style="margin:0 0 8px">الخدمات المفعّلة في المحاكاة</h3><p class="muted" style="margin:0">'+approved.map(o=>esc(o.name)+" ("+esc(o.id)+")").join("، ")+'</p><div class="tag" style="margin-top:10px">تفعيل وهمي داخل هذه الصفحة فقط</div>':"";
+ }
+ function renderReviewer(){
+  $("reviewOrders").innerHTML=orders.length?orders.map(o=>'<article class="order"><div class="order-top"><h3>'+esc(o.name)+' • '+esc(o.id)+'</h3>'+status(o)+'</div><p>المبلغ: '+o.amount+' د.م · صاحب الطلب: عميل تجريبي<br>مرجع التحويل: '+esc(o.ref)+'<br>وسيلة التحويل: '+esc(o.methodName||"—")+'<br>المرفق: '+(o.fileName?esc(o.fileName):"لا يوجد")+(o.note?'<br>ملاحظة: '+esc(o.note):"")+(o.reason?'<br>سبب الرفض: '+esc(o.reason):"")+'</p>'+(o.status==="pending"?'<div class="review-actions"><button class="primary" data-approve="'+esc(o.id)+'">قبول وتفعيل تجريبي</button><button class="danger" data-reject="'+esc(o.id)+'">رفض الطلب</button></div>':"")+'</article>').join(""):'<div class="empty">لا توجد طلبات للمراجعة. أرسل طلباً من تبويب العميل أولاً.</div>';
+  document.querySelectorAll("[data-approve]").forEach(b=>b.addEventListener("click",()=>decide(b.dataset.approve,"approved")));
+  document.querySelectorAll("[data-reject]").forEach(b=>b.addEventListener("click",()=>{const reason=prompt("اكتب سبب الرفض التجريبي:");if(reason===null)return;if(!reason.trim()){toast("سبب الرفض مطلوب.");return;}decide(b.dataset.reject,"rejected",reason.trim());}));
+ }
+ function renderOwner(){
+  $("ownerServices").innerHTML=config.services.map(s=>'<article class="order"><div class="order-top"><h3>'+esc(s.icon||"🛍️")+' '+esc(s.name)+'</h3><span class="tag">'+(s.active?"نشطة":"متوقفة")+'</span></div><p>'+esc(s.desc)+'<br>السعر: '+s.price+' د.م</p><div class="owner-actions"><button class="mini-edit" data-service-edit="'+esc(s.id)+'">تعديل</button><button class="mini-toggle" data-service-toggle="'+esc(s.id)+'">'+(s.active?"إيقاف":"تفعيل")+'</button></div></article>').join("");
+  $("ownerMethods").innerHTML=config.methods.map(m=>'<article class="order"><div class="order-top"><h3>'+esc(m.name)+'</h3><span class="tag">'+(m.active?"نشطة":"متوقفة")+'</span></div><p>المستفيد: '+esc(m.beneficiary)+'<br>الحساب: '+esc(m.account)+'<br>التعليمات: '+esc(m.instructions)+'</p><div class="owner-actions"><button class="mini-edit" data-method-edit="'+esc(m.id)+'">تعديل</button><button class="mini-toggle" data-method-toggle="'+esc(m.id)+'">'+(m.active?"إيقاف":"تفعيل")+'</button></div></article>').join("")||'<div class="empty">لم تضف وسيلة تحويل بعد.</div>';
+  $("ownerReviewers").innerHTML=config.reviewers.map((r,i)=>'<article class="order"><div class="order-top"><h3>'+esc(r.email)+'</h3><span class="tag">'+(r.active?"مفعّل":"موقوف")+'</span></div><div class="owner-actions"><button class="mini-toggle" data-reviewer-toggle="'+i+'">'+(r.active?"إيقاف الصلاحية التجريبية":"إعادة التفعيل")+'</button></div></article>').join("")||'<div class="empty">لا يوجد مشرفون تجريبيون.</div>';
+  $("ownerOrders").innerHTML=orders.length?orders.map(o=>'<article class="order"><div class="order-top"><h3>'+esc(o.name)+' • '+esc(o.id)+'</h3>'+status(o)+'</div><p>المبلغ: '+o.amount+' د.م · المرجع: '+esc(o.ref)+'<br>طريقة التحويل: '+esc(o.methodName||"—")+'<br>الحالة: '+(o.status==="approved"?"مقبول":o.status==="rejected"?"مرفوض":"قيد المراجعة")+(o.reason?'<br>سبب الرفض: '+esc(o.reason):"")+'</p></article>').join(""):'<div class="empty">لا توجد طلبات حتى الآن.</div>';
+  $("auditLog").innerHTML=audit.length?audit.map(a=>'<article class="order"><strong>'+esc(a.action)+'</strong><p>'+esc(a.detail)+'<br><small>'+esc(a.at)+'</small></p></article>').join(""):'<div class="empty">لا توجد عمليات مسجلة بعد.</div>';
+  document.querySelectorAll("[data-service-toggle]").forEach(b=>b.addEventListener("click",()=>{const s=config.services.find(x=>x.id===b.dataset.serviceToggle);if(s){s.active=!s.active;log("تغيير حالة خدمة",s.name+" — "+(s.active?"تفعيل":"إيقاف"));renderAll();}}));
+  document.querySelectorAll("[data-service-edit]").forEach(b=>b.addEventListener("click",()=>{const s=config.services.find(x=>x.id===b.dataset.serviceEdit);if(!s)return;const name=prompt("اسم الخدمة:",s.name);if(name===null)return;const price=prompt("السعر بالدرهم:",String(s.price));if(price===null)return;const desc=prompt("وصف الخدمة:",s.desc);if(desc===null)return;const n=Number(price);if(!name.trim()||!Number.isFinite(n)||n<0){toast("تحقق من الاسم والسعر.");return;}Object.assign(s,{name:name.trim(),price:n,desc:desc.trim()});log("تعديل خدمة",s.name+" — "+n+" د.م");renderAll();}));
+  document.querySelectorAll("[data-method-toggle]").forEach(b=>b.addEventListener("click",()=>{const m=config.methods.find(x=>x.id===b.dataset.methodToggle);if(m){m.active=!m.active;log("تغيير وسيلة تحويل",m.name+" — "+(m.active?"تفعيل":"إيقاف"));renderAll();}}));
+  document.querySelectorAll("[data-method-edit]").forEach(b=>b.addEventListener("click",()=>{const m=config.methods.find(x=>x.id===b.dataset.methodEdit);if(!m)return;const name=prompt("اسم الوسيلة:",m.name);if(name===null)return;const beneficiary=prompt("اسم المستفيد:",m.beneficiary);if(beneficiary===null)return;const account=prompt("رقم الحساب التجريبي:",m.account);if(account===null)return;const instructions=prompt("التعليمات:",m.instructions);if(instructions===null)return;Object.assign(m,{name,beneficiary,account,instructions});log("تعديل وسيلة تحويل",name);renderAll();}));
+  document.querySelectorAll("[data-reviewer-toggle]").forEach(b=>b.addEventListener("click",()=>{const r=config.reviewers[Number(b.dataset.reviewerToggle)];if(r){r.active=!r.active;log("تغيير حالة مشرف دفع",r.email+" — "+(r.active?"تفعيل":"إيقاف"));renderAll();}}));
+ }
+ function renderAll(){renderCustomer();renderReviewer();renderOwner();}
+ function decide(id,newStatus,reason=""){const o=orders.find(x=>x.id===id);if(!o||o.status!=="pending"){toast("تمت مراجعة هذا الطلب مسبقاً.");return;}o.status=newStatus;o.reason=reason;log(newStatus==="approved"?"قبول طلب دفع":"رفض طلب دفع",o.id+" — "+o.name+(reason?" — "+reason:""));renderAll();toast(newStatus==="approved"?"تم قبول الطلب وتفعيل الخدمة تجريبياً.":"تم رفض الطلب التجريبي.");}
  $("receipt").addEventListener("change",()=>{const f=$("receipt").files[0],img=$("receiptPreview");if(f&&f.type.startsWith("image/")){img.src=URL.createObjectURL(f);img.classList.remove("hidden");}else{img.removeAttribute("src");img.classList.add("hidden");}});
  $("submitOrder").addEventListener("click",()=>{
-  const ref=$("transferRef").value.trim();if(!ref){toast("أدخل مرجع التحويل التجريبي أولاً.");$("transferRef").focus();return;}
+  const ref=$("transferRef").value.trim(),service=selectedService(),method=activeMethod();
+  if(!service||!method){toast("لا توجد خدمة أو وسيلة تحويل متاحة.");return;}
+  if(!ref){toast("أدخل مرجع التحويل التجريبي أولاً.");$("transferRef").focus();return;}
   const file=$("receipt").files[0];if(file&&file.size>5*1024*1024){toast("حجم الملف التجريبي يجب ألا يتجاوز 5MB.");return;}
   if(file&&!(/image\/(jpeg|png|webp)/.test(file.type)||file.type==="application/pdf")){toast("اختر صورة أو ملف PDF فقط.");return;}
-  orders.unshift({id:"DEMO-"+Date.now().toString().slice(-7),service:selected,name:names[selected],amount:prices[selected],ref,note:$("note").value.trim(),fileName:file?.name||"",status:"pending",created:new Date().toLocaleString("ar-MA"),reason:""});
-  save();render();$("transferRef").value="";$("note").value="";$("receipt").value="";$("receiptPreview").classList.add("hidden");toast("تم إرسال الطلب التجريبي للمراجعة.");
+  orders.unshift({id:"DEMO-"+Date.now().toString().slice(-7),service:service.id,name:service.name,amount:service.price,currency:"د.م",methodId:method.id,methodName:method.name,ref,note:$("note").value.trim(),fileName:file?.name||"",status:"pending",created:new Date().toLocaleString("ar-MA"),reason:""});
+  log("إنشاء طلب دفع",service.name+" — "+ref);renderAll();$("transferRef").value="";$("note").value="";$("receipt").value="";$("receiptPreview").classList.add("hidden");toast("تم إرسال الطلب التجريبي للمراجعة.");
  });
- $("resetDemo").addEventListener("click",()=>{if(!confirm("هل تريد حذف جميع الطلبات التجريبية من هذا المتصفح؟"))return;orders=[];save();render();$("entitlements").classList.add("hidden");toast("تمت إعادة ضبط بيانات التجربة.");});
- function render(){
-  $("customerOrders").innerHTML=orders.length?orders.map(o=>'<article class="order"><div class="order-top"><h3>'+o.name+' • '+o.id+'</h3>'+status(o)+'</div><p>المبلغ: '+o.amount+' د.م · المرجع: '+esc(o.ref)+'<br>تاريخ الطلب: '+o.created+(o.fileName?'<br>الملف المرفق: '+esc(o.fileName):'')+(o.reason?'<br><strong>سبب الرفض:</strong> '+esc(o.reason):'')+'</p></article>').join(""):'<div class="empty">لم ترسل أي طلب بعد. اختر خدمة وجرّب إرسال طلب.</div>';
-  $("reviewOrders").innerHTML=orders.length?orders.map(o=>'<article class="order"><div class="order-top"><h3>'+o.name+' • '+o.id+'</h3>'+status(o)+'</div><p>المبلغ: '+o.amount+' د.م · صاحب الطلب: عميل تجريبي<br>مرجع التحويل: '+esc(o.ref)+'<br>المرفق: '+(o.fileName?esc(o.fileName):'لا يوجد')+(o.note?'<br>ملاحظة: '+esc(o.note):'')+(o.reason?'<br>سبب الرفض: '+esc(o.reason):'')+'</p>'+(o.status==="pending"?'<div class="review-actions"><button class="primary" data-approve="'+o.id+'">قبول وتفعيل تجريبي</button><button class="danger" data-reject="'+o.id+'">رفض الطلب</button></div>':'')+'</article>').join(""):'<div class="empty">لا توجد طلبات للمراجعة. أرسل طلباً من تبويب العميل أولاً.</div>';
-  document.querySelectorAll("[data-approve]").forEach(b=>b.addEventListener("click",()=>decide(b.dataset.approve,"approved")));
-  document.querySelectorAll("[data-reject]").forEach(b=>b.addEventListener("click",()=>{const reason=prompt("اكتب سبب الرفض التجريبي:");if(reason===null)return;if(!reason.trim()){toast("سبب الرفض مطلوب.");return;}const o=orders.find(x=>x.id===b.dataset.reject);if(o&&o.status==="pending"){o.status="rejected";o.reason=reason.trim();save();render();toast("تم رفض الطلب التجريبي.");}}));
-  const approved=orders.filter(o=>o.status==="approved");if(approved.length){$("entitlements").classList.remove("hidden");$("entitlements").innerHTML='<h3 style="margin:0 0 8px">الخدمات المفعّلة في المحاكاة</h3><p class="muted" style="margin:0">'+approved.map(o=>esc(o.name)+" ("+esc(o.id)+")").join("، ")+'</p><div class="tag" style="margin-top:10px">تفعيل وهمي داخل هذه الصفحة فقط</div>';}else $("entitlements").classList.add("hidden");
- }
- function decide(id,statusValue){const o=orders.find(x=>x.id===id);if(!o||o.status!=="pending"){toast("تمت مراجعة هذا الطلب مسبقاً.");return;}o.status=statusValue;save();render();toast("تم قبول الطلب وتفعيل الخدمة تجريبياً.");}
- function esc(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
- function role(which){const customer=which==="customer";$("customerView").classList.toggle("hidden",!customer);$("reviewerView").classList.toggle("hidden",customer);$("customerTab").classList.toggle("active",customer);$("reviewerTab").classList.toggle("active",!customer);}
- $("customerTab").addEventListener("click",()=>role("customer"));$("reviewerTab").addEventListener("click",()=>role("reviewer"));
- render();
+ $("resetDemo").addEventListener("click",()=>{if(!confirm("هل تريد حذف جميع الطلبات والإعدادات التجريبية من هذا المتصفح؟"))return;orders=[];audit=[];config=JSON.parse(JSON.stringify(defaults));selected="verify";persist();renderAll();toast("تمت إعادة ضبط بيانات التجربة.");});
+ $("addService").addEventListener("click",()=>{const name=$("newServiceName").value.trim(),price=Number($("newServicePrice").value),desc=$("newServiceDesc").value.trim();if(!name||!Number.isFinite(price)||price<=0){toast("أدخل اسم الخدمة وسعراً صحيحاً.");return;}config.services.push({id:"custom-"+Date.now(),name,desc,price,active:true,icon:"🛍️"});log("إضافة خدمة",name+" — "+price+" د.م");$("newServiceName").value="";$("newServicePrice").value="";$("newServiceDesc").value="";renderAll();toast("تمت إضافة الخدمة التجريبية.");});
+ $("addMethod").addEventListener("click",()=>{const name=$("methodName").value.trim(),beneficiary=$("methodBeneficiary").value.trim(),account=$("methodAccount").value.trim(),instructions=$("methodInstructions").value.trim();if(!name||!beneficiary||!account){toast("أكمل اسم الوسيلة والمستفيد ورقم الحساب.");return;}config.methods.push({id:"method-"+Date.now(),name,beneficiary,account,instructions,active:true});log("إضافة وسيلة تحويل",name);["methodName","methodBeneficiary","methodAccount","methodInstructions"].forEach(id=>$(id).value="");renderAll();toast("تمت إضافة وسيلة التحويل التجريبية.");});
+ $("addReviewer").addEventListener("click",()=>{const email=$("reviewerEmail").value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast("أدخل بريداً تجريبياً صحيحاً.");return;}if(config.reviewers.some(r=>r.email.toLowerCase()===email.toLowerCase())){toast("هذا المشرف موجود بالفعل.");return;}config.reviewers.push({email,active:true});log("إضافة مشرف دفع تجريبي",email);$("reviewerEmail").value="";renderAll();toast("تمت إضافة المشرف التجريبي.");});
+ function role(which){const ids={customer:"customerView",reviewer:"reviewerView",owner:"ownerView"};Object.entries(ids).forEach(([k,id])=>$(id).classList.toggle("hidden",k!==which));["customer","reviewer","owner"].forEach(k=>$(k+"Tab").classList.toggle("active",k===which));}
+ $("customerTab").addEventListener("click",()=>role("customer"));$("reviewerTab").addEventListener("click",()=>role("reviewer"));$("ownerTab").addEventListener("click",()=>role("owner"));
+ renderAll();
 })();
 </script>
 </body></html>
