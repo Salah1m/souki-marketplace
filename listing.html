@@ -12,7 +12,7 @@
 <meta property="og:title" content="إعلان للبيع | SOUKI سوقي">
 <meta property="og:description" content="اكتشف تفاصيل الإعلان وتواصل مباشرة مع البائع عبر سوقي.">
 <meta property="og:url" content="https://mysouki.com/">
-<script id="souki-listing-canonical-bootstrap">(()=>{try{const u=new URL(location.href);u.hash="";const canonical=document.querySelector('link[rel="canonical"]');if(canonical)canonical.href=u.href;const ogUrl=document.querySelector('meta[property="og:url"]');if(ogUrl)ogUrl.content=u.href;}catch(e){}})();</script>
+<script id="souki-listing-canonical-bootstrap">(()=>{try{const u=new URL(location.pathname,location.origin);const id=new URLSearchParams(location.search).get("id");if(id)u.searchParams.set("id",id);const url=u.href;const canonical=document.querySelector('link[rel="canonical"]');if(canonical)canonical.href=url;const ogUrl=document.querySelector('meta[property="og:url"]');if(ogUrl)ogUrl.content=url;}catch(e){}})();</script>
 <meta property="og:image" content="https://mysouki.com/icons/souki.svg">
 <title>إعلان للبيع | SOUKI سوقي</title>
 <style>
@@ -272,9 +272,21 @@ async function load(){
  const buyerSaleButton="";
  const sellerPendingHtml=myPending.length?'<div class="seller-reviews"><h3>طلبات الشراء ('+myPending.length+')</h3>'+myPending.map(s=>'<div class="review-item"><strong>طلب شراء جديد</strong><div class="sale-actions"><button class="edit-save" data-sale-confirm="'+s.id+'" type="button">تأكيد البيع</button><button class="delete-ad" data-sale-reject="'+s.id+'" type="button">رفض الطلب</button></div></div>').join("")+'</div>':"";
 
- const pageUrl=window.location.href;
- const seoDescription=(data.description||("إعلان "+data.title+" للبيع في "+data.city+" على سوقي SOUKI. تواصل مباشرة مع البائع.")).replace(/\\s+/g," ").slice(0,300);
- document.title=data.title+" | "+data.city+" | SOUKI سوقي";
+ const canonicalUrl=new URL(window.location.pathname,window.location.origin);
+ canonicalUrl.searchParams.set("id",String(data.id));
+ const pageUrl=canonicalUrl.href;
+ const cleanSeoText=value=>String(value??"").replace(/<[^>]*>/g," ").replace(/&nbsp;/gi," ").replace(/&amp;/gi,"&").replace(/\\s+/g," ").trim();
+ const seoTitle=cleanSeoText(data.title)||"إعلان على سوقي";
+ const seoCity=cleanSeoText(data.city);
+ const seoCategory=cleanSeoText(data.category);
+ const seoPrice=data.is_free?"مجاني":(Number(data.price)>0?Number(data.price).toLocaleString("fr-FR")+" درهم":"");
+ const seoCondition=data.product_condition==="new"?"جديد":data.product_condition==="used"?"مستعمل":"";
+ const seoDetails=cleanSeoText(data.description);
+ const seoParts=[seoTitle,seoCity,seoCategory,seoPrice,seoCondition,seoDetails].filter(Boolean);
+ let seoDescription=seoParts.join(" · ");
+ if(seoDescription.length>160){seoDescription=seoDescription.slice(0,157).replace(/\\s+\\S*$/,"").trim()+"...";}
+ if(!seoDescription)seoDescription="اكتشف "+seoTitle+" على سوقي SOUKI وتواصل مباشرة مع البائع.";
+ document.title=seoTitle+(seoCity?" في "+seoCity:"")+" | SOUKI سوقي";
  document.querySelector('meta[name="description"]').content=seoDescription;
  document.querySelector('link[rel="canonical"]').href=pageUrl;
  document.querySelector('meta[property="og:title"]').content=document.title;
