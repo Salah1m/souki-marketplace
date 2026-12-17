@@ -106,7 +106,7 @@ main{max-width:1050px;margin:22px auto;padding:0 16px 50px}.hero{background:line
   reviewers:[{email:"reviewer@example.test",active:true}]
  };
  function load(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v??fallback}catch(e){return fallback}}
- let config=load("souki-payment-demo-config",defaults);
+ let config=load("souki-payment-demo-config",JSON.parse(JSON.stringify(defaults)));
  if(!config.services)config.services=defaults.services;
  if(!config.methods)config.methods=defaults.methods;
  if(!config.reviewers)config.reviewers=defaults.reviewers;
