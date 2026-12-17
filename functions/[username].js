@@ -6,7 +6,8 @@ const RESERVED_PATHS = new Set([
   "following", "index", "language", "listing", "messages", "native-auth",
   "notifications", "pull-to-refresh", "seller", "service-worker", "settings",
   "support-admin", "support", "terms", "theme", "thumbnail-admin", "users",
-  "profile", "login", "logout", "register", "signup", "auth", "api"
+  "profile", "login", "logout", "register", "signup", "auth", "api",
+  "cars", "pets", "other"
 ]);
 
 export async function onRequest(context) {
