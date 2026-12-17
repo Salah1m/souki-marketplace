@@ -16,6 +16,13 @@ export async function onRequest(context) {
     return context.next();
   }
 
+  // Static files such as /cars.html must never be treated as seller usernames.
+  // Cloudflare's dynamic [username] route can otherwise receive the basename.
+  const pathname = new URL(request.url).pathname;
+  if (pathname.includes(".")) {
+    return context.next();
+  }
+
   const rawSegment = String(params.username || "");
   let username = rawSegment;
   try {
