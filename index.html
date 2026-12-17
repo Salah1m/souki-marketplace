@@ -1102,7 +1102,7 @@ function fillVisibleCategorySelect(el,names,first){
 }
 function renderCats(){
  const names=tr("categoriesList");
- const seoPages={0:"cars.html",1:"real-estate.html",2:"phones-electronics.html",3:"computers-gaming.html",4:"clothing-shoes.html",5:"furniture-home.html",6:"home-appliances.html",7:"pets.html",9:"equipment-tools.html",10:"other.html"};
+ const seoPages={0:"categories/cars.html",1:"real-estate.html",2:"phones-electronics.html",3:"computers-gaming.html",4:"clothing-shoes.html",5:"furniture-home.html",6:"home-appliances.html",7:"categories/pets.html",9:"equipment-tools.html",10:"categories/other.html"};
  $("cats").innerHTML=names.map((n,i)=>i===8?"":seoPages[i]
   ?'<a class="cat" href="/'+seoPages[i]+'" aria-label="'+esc(n)+'"><span>'+catIcons[i]+'</span>'+esc(n)+'</a>'
   :'<button class="cat '+(activeCat===i?'active':'')+'" data-cat="'+i+'"><span>'+catIcons[i]+'</span>'+esc(n)+'</button>'
