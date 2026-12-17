@@ -76,7 +76,8 @@ async function main() {
     "  <url>\n    <loc>" + SITE + "/home-appliances.html</loc>\n    <changefreq>daily</changefreq>\n    <priority>0.8</priority>\n  </url>",
     "  <url>\n    <loc>" + SITE + "/categories/pets.html</loc>\n    <changefreq>daily</changefreq>\n    <priority>0.8</priority>\n  </url>",
     "  <url>\n    <loc>" + SITE + "/equipment-tools.html</loc>\n    <changefreq>daily</changefreq>\n    <priority>0.8</priority>\n  </url>",
-    "  <url>\n    <loc>" + SITE + "/categories/other.html</loc>\n    <changefreq>daily</changefreq>\n    <priority>0.8</priority>\n  </url>"
+    "  <url>\n    <loc>" + SITE + "/categories/other.html</loc>\n    <changefreq>daily</changefreq>\n    <priority>0.8</priority>\n  </url>",
+    "  <url>\n    <loc>" + SITE + "/categories/beauty-cosmetics.html</loc>\n    <changefreq>daily</changefreq>\n    <priority>0.8</priority>\n  </url>"
   ];
 
   for (const item of listings) {
