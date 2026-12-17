@@ -46,6 +46,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://mysouki.com/categories/beauty-cosmetics.html</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://mysouki.com/equipment-tools.html</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
