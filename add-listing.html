@@ -299,10 +299,39 @@ categoryDialog.addEventListener("click",event=>{if(event.target===categoryDialog
 document.addEventListener("keydown",event=>{if(event.key==="Escape")closeCategoryPicker()});
 
 fill("adCity",cities,localizedForm?.cities,localizedForm?.cityPlaceholder||"اختر المدينة");
+function attachStyledPicker(selectId,placeholder){
+ const select=$(selectId);if(!select)return;
+ select.required=false;select.classList.add("native-category-source");
+ const trigger=document.createElement("button");trigger.type="button";trigger.className="category-picker-trigger";trigger.textContent=placeholder;trigger.setAttribute("aria-haspopup","dialog");trigger.setAttribute("aria-expanded","false");select.insertAdjacentElement("afterend",trigger);
+ const overlay=document.createElement("div");overlay.className="category-picker-overlay";
+ const title=placeholder;
+ overlay.innerHTML='<div class="category-picker-panel" role="dialog" aria-modal="true"><div class="category-picker-head"><strong></strong><button type="button" class="category-picker-close" aria-label="إغلاق">×</button></div><div class="category-picker-options"></div></div>';
+ overlay.querySelector(".category-picker-head strong").textContent=title;document.body.appendChild(overlay);
+ const list=overlay.querySelector(".category-picker-options");
+ function close(){overlay.classList.remove("open");trigger.setAttribute("aria-expanded","false");document.body.classList.remove("category-picker-open")}
+ function open(){
+  list.replaceChildren();
+  [...select.options].forEach(option=>{
+   if(option.value==="")return;
+   const item=document.createElement("button");item.type="button";item.className="category-picker-option";item.textContent=option.textContent;item.setAttribute("aria-pressed",String(select.value===option.value));
+   item.addEventListener("click",()=>{select.value=option.value;trigger.textContent=option.textContent;trigger.classList.add("selected");select.dispatchEvent(new Event("change",{bubbles:true}));close()});
+   list.appendChild(item);
+  });
+  overlay.classList.add("open");trigger.setAttribute("aria-expanded","true");document.body.classList.add("category-picker-open");
+ }
+ trigger.addEventListener("click",open);overlay.querySelector(".category-picker-close").addEventListener("click",close);overlay.addEventListener("click",e=>{if(e.target===overlay)close()});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+ select.addEventListener("change",()=>{const option=select.options[select.selectedIndex];trigger.textContent=option?.value?option.textContent:placeholder;trigger.classList.toggle("selected",!!option?.value)});
+}
+attachStyledPicker("adCity",localizedForm?.cityPlaceholder||"اختر المدينة");
+
 const conditionSelect=$("adCondition");
 conditionSelect.options[0].textContent=localizedForm?.conditionPlaceholder||"اختر حالة المنتج";
 conditionSelect.options[1].textContent=localizedForm?.conditions.new||"✨ جديد";
 conditionSelect.options[2].textContent=localizedForm?.conditions.used||"♻️ مستعمل";
+attachStyledPicker("adCondition",localizedForm?.conditionPlaceholder||"اختر حالة المنتج");
+attachStyledPicker("communicationMode","طريقة التواصل معك");
+attachStyledPicker("acceptsOrders","طريقة استقبال المشتريات");
 function updateContactFields(){
  const acceptsOrders=$("acceptsOrders").value==="true";
  const mode=$("communicationMode").value;
