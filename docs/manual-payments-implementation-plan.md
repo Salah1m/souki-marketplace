@@ -59,6 +59,8 @@ Use a private Storage bucket for receipts. Object paths must be scoped to the or
 - The current branch is `feature/manual-payments-beta`.
 - The existing `public.admins` table currently grants broad administrator capabilities and must not be reused for payment reviewers.
 - Existing listing promotion fields include `listings.is_featured` and `listings.featured_at`.
-- Existing seller verification uses `profiles.is_verified` and an existing `admin_set_seller_verified` RPC; its authorization and behavior must be inspected before integrating paid verification.
-- No manual-payment tables or provider configuration were found in the repository search.
-- No schema changes, Edge Function deployments, or production writes have been made as part of this plan.
+- Existing seller verification uses `profiles.is_verified` and `admin_set_seller_verified`; inspection confirms that RPC is `SECURITY DEFINER` and authorizes only users in `public.admins`. Do not broaden or reuse it for reviewers. Paid fulfillment needs a separate, narrowly scoped server-side path.
+- Existing Storage buckets are `chat-media` (private) and `listing-images` (public). Neither is suitable for payment receipts as-is; create a dedicated private receipt bucket with explicit owner/customer/reviewer read policies.
+- Existing Edge Functions include `admin-users` and notification functions. `admin-users` is a broad admin function and must not be reused for reviewer actions.
+- No manual-payment tables, reviewer assignments, or transfer-provider configuration were found.
+- No schema changes, Edge Function deployments, Storage changes, or production writes have been made as part of this plan.
