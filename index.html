@@ -1125,7 +1125,7 @@ if(isSoukiAndroidApp){
  });
 }
 function fillVisibleCategorySelect(el,names,first){
- el.innerHTML=(first?'<option value="">'+first+'</option>':'')+names.map((name,index)=>({name,index})).filter(item=>item.index!==8).map(item=>'<option value="'+item.index+'">'+item.name+'</option>').join("");
+ el.innerHTML=(first?'<option value="">'+first+'</option>':'')+names.map((name,index)=>({name,index})).filter(item=>item.index!==8).map(item=>{const label=item.index===10?(lang==="fr"?"Cosmétiques":lang==="en"?"Beauty":"مستحضرات التجميل"):item.name;return '<option value="'+item.index+'">'+label+'</option>'}).join("");
 }
 function renderCats(){
  const names=tr("categoriesList");
