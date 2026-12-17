@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#087443">
 <title>حيوانات أليفة للبيع في المغرب | SOUKI سوقي</title>
-<meta name="description" content="اكتشف إعلانات الحيوانات في المغرب.">
+<meta name="description" content="تصفح إعلانات الحيوانات الأليفة ومستلزماتها المعروضة في مختلف مدن المغرب. تعرّف على تفاصيل كل إعلان ومكان العرض، وتواصل مع صاحب الإعلان للاستفسار عن الرعاية والتسليم قبل الاتفاق.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://mysouki.com/pets.html">
 <link rel="alternate" hreflang="ar" href="https://mysouki.com/pets.html?lang=ar">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SOUKI | سوقي">
 <meta property="og:title" content="حيوانات أليفة للبيع في المغرب | SOUKI سوقي">
-<meta property="og:description" content="اكتشف إعلانات الحيوانات في المغرب.">
+<meta property="og:description" content="تصفح إعلانات الحيوانات الأليفة ومستلزماتها المعروضة في مختلف مدن المغرب. تعرّف على تفاصيل كل إعلان ومكان العرض، وتواصل مع صاحب الإعلان للاستفسار عن الرعاية والتسليم قبل الاتفاق.">
 <meta property="og:url" content="https://mysouki.com/pets.html">
 <meta property="og:image" content="https://mysouki.com/icons/souki.svg">
 <style>
@@ -27,7 +27,7 @@ nav{height:64px;display:flex;align-items:center;justify-content:space-between;ga
 .brand{font-size:22px;font-weight:900;color:var(--green);text-decoration:none}
 .home{color:var(--green);font-weight:800;text-decoration:none;border:1px solid #dce9df;background:#f7faf7;border-radius:20px;padding:8px 14px}
 main{padding:22px 0 48px}.intro{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px}
-h1{font-size:clamp(19px,3vw,25px);line-height:1.3;margin:0}.intro p{display:none}
+h1{font-size:clamp(19px,3vw,25px);line-height:1.3;margin:0}.intro p{display:block;margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.9;max-width:900px}
 .tools{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0}
 .tools strong{font-size:15px}.tools input{width:min(420px,100%);padding:11px 14px;border:1px solid #dce5de;border-radius:24px;font:inherit;background:#fff;outline:none}
 .tools input:focus{border-color:var(--green);box-shadow:0 0 0 3px #08744318}
@@ -79,7 +79,7 @@ html[data-souki-theme="dark"] .item img{background:#1c2d22!important}
 <body>
 <header><div class="wrap"><nav><a class="brand" href="/">SOUKI · سوقي</a><a class="home" href="/" id="homeLink">الرئيسية</a></nav></div></header>
 <main class="wrap">
-<section class="intro"><h1 id="heading">حيوانات</h1><p id="description">اكتشف إعلانات الحيوانات في المغرب.</p></section>
+<section class="intro"><h1 id="heading">حيوانات</h1><p id="description">تصفح إعلانات الحيوانات الأليفة ومستلزماتها المعروضة في مختلف مدن المغرب. تعرّف على تفاصيل كل إعلان ومكان العرض، وتواصل مع صاحب الإعلان للاستفسار عن الرعاية والتسليم قبل الاتفاق.</p></section>
 <div class="tools"><strong id="count">الإعلانات المتاحة</strong><input id="search" type="search" placeholder="ابحث داخل هذه الفئة..." aria-label="Search listings"></div>
 <section class="grid" id="listings" aria-live="polite"><div class="state" id="state">جارٍ تحميل الإعلانات...</div></section>
 </main>
@@ -88,7 +88,7 @@ html[data-souki-theme="dark"] .item img{background:#1c2d22!important}
 const SUPABASE_URL="https://fvaffhfopoxgrofyilqx.supabase.co";
 const SUPABASE_KEY="sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX";
 const lang=new URLSearchParams(location.search).get("lang")||localStorage.getItem("souki-language")||"ar";
-const copy={"ar":{"heading":"حيوانات","desc":"اكتشف إعلانات الحيوانات في المغرب.","title":"حيوانات أليفة للبيع في المغرب | SOUKI سوقي","description":"اكتشف إعلانات الحيوانات في المغرب.","home":"الرئيسية","count":"الإعلانات المتاحة","search":"ابحث داخل هذه الفئة...","loading":"جارٍ تحميل الإعلانات...","empty":"لا توجد إعلانات نشطة في هذه الفئة حالياً.","error":"تعذر تحميل الإعلانات حالياً. حاول مرة أخرى لاحقاً.","free":"مجاني","neg":"قابل للتفاوض","mad":"درهم"},"fr":{"heading":"Animaux","desc":"Découvrez les annonces d’animaux au Maroc.","title":"Animaux à vendre au Maroc | SOUKI","description":"Découvrez les annonces d’animaux au Maroc.","home":"Accueil","count":"Annonces disponibles","search":"Rechercher dans cette catégorie...","loading":"Chargement des annonces...","empty":"Aucune annonce active dans cette catégorie pour le moment.","error":"Impossible de charger les annonces. Réessayez plus tard.","free":"Gratuit","neg":"Négociable","mad":"DH"},"en":{"heading":"Pets","desc":"Explore animal listings across Morocco.","title":"Pets for sale in Morocco | SOUKI","description":"Explore animal listings across Morocco.","home":"Home","count":"Available listings","search":"Search this category...","loading":"Loading listings...","empty":"There are no active listings in this category right now.","error":"Could not load listings. Please try again later.","free":"Free","neg":"Negotiable","mad":"MAD"}};
+const copy={"ar":{"heading":"حيوانات","desc":"تصفح إعلانات الحيوانات الأليفة ومستلزماتها المعروضة في مختلف مدن المغرب. تعرّف على تفاصيل كل إعلان ومكان العرض، وتواصل مع صاحب الإعلان للاستفسار عن الرعاية والتسليم قبل الاتفاق.","title":"حيوانات أليفة للبيع في المغرب | SOUKI سوقي","description":"تصفح إعلانات الحيوانات الأليفة ومستلزماتها المعروضة في مختلف مدن المغرب. تعرّف على تفاصيل كل إعلان ومكان العرض، وتواصل مع صاحب الإعلان للاستفسار عن الرعاية والتسليم قبل الاتفاق.","home":"الرئيسية","count":"الإعلانات المتاحة","search":"ابحث داخل هذه الفئة...","loading":"جارٍ تحميل الإعلانات...","empty":"لا توجد إعلانات نشطة في هذه الفئة حالياً.","error":"تعذر تحميل الإعلانات حالياً. حاول مرة أخرى لاحقاً.","free":"مجاني","neg":"قابل للتفاوض","mad":"درهم"},"fr":{"heading":"Animaux","desc":"Parcourez les annonces d’animaux de compagnie et d’accessoires disponibles dans les villes du Maroc. Consultez les détails et le lieu de l’annonce, puis contactez le vendeur pour vous renseigner sur les soins et les modalités avant tout accord.","title":"Animaux à vendre au Maroc | SOUKI","description":"Parcourez les annonces d’animaux de compagnie et d’accessoires disponibles dans les villes du Maroc. Consultez les détails et le lieu de l’annonce, puis contactez le vendeur pour vous renseigner sur les soins et les modalités avant tout accord.","home":"Accueil","count":"Annonces disponibles","search":"Rechercher dans cette catégorie...","loading":"Chargement des annonces...","empty":"Aucune annonce active dans cette catégorie pour le moment.","error":"Impossible de charger les annonces. Réessayez plus tard.","free":"Gratuit","neg":"Négociable","mad":"DH"},"en":{"heading":"Pets","desc":"Browse pet listings and related accessories available in cities across Morocco. Read each listing’s details and location, then contact the advertiser to ask about care and handover arrangements before making an agreement.","title":"Pets for sale in Morocco | SOUKI","description":"Browse pet listings and related accessories available in cities across Morocco. Read each listing’s details and location, then contact the advertiser to ask about care and handover arrangements before making an agreement.","home":"Home","count":"Available listings","search":"Search this category...","loading":"Loading listings...","empty":"There are no active listings in this category right now.","error":"Could not load listings. Please try again later.","free":"Free","neg":"Negotiable","mad":"MAD"}};
 const c=copy[lang]||copy.ar;const rtl=lang!=="en"&&lang!=="fr";
 document.documentElement.lang=lang;document.documentElement.dir=rtl?"rtl":"ltr";
 document.title=c.title;document.getElementById("heading").textContent=c.heading;document.getElementById("description").textContent=c.desc;
