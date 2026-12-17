@@ -470,6 +470,23 @@ html.souki-native-app #products .product .listing-views{font-size:10px;margin-to
   border-color:#65bd8a!important;box-shadow:0 0 0 2px rgba(101,189,138,.16),0 5px 14px rgba(0,0,0,.16)!important;
  }
 }
+
+/* Scrollable category picker for the homepage post-ad modal */
+#adCategory.home-category-native{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;inset-inline-start:-10000px!important}
+.home-category-trigger{width:100%;min-height:48px;padding:12px 14px;border:1px solid rgba(120,150,130,.35);border-radius:12px;background:#fff;color:#26352b;font:inherit;font-size:15px;text-align:start;display:flex;align-items:center;justify-content:space-between}
+.home-category-trigger:after{content:"⌄";font-size:22px;color:#087b4d}
+.home-category-trigger:not(.selected){color:#87918a}
+.home-category-overlay{display:none;position:fixed;inset:0;z-index:12000;background:rgba(0,0,0,.62);align-items:center;justify-content:center;padding:18px}
+.home-category-overlay.open{display:flex}
+.home-category-panel{width:min(100%,520px);max-height:78dvh;background:#192820;border:1px solid rgba(160,200,170,.22);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 55px rgba(0,0,0,.4)}
+.home-category-header{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:13px 16px;color:#fff;border-bottom:1px solid rgba(255,255,255,.12)}
+.home-category-header button{width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:26px}
+.home-category-options{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;flex:1 1 auto;min-height:0;padding:5px 12px 12px}
+.home-category-option{display:block;width:100%;min-height:52px;padding:12px 14px;border:0;border-bottom:1px solid rgba(255,255,255,.1);background:transparent;color:#f3f7f4;text-align:start;font:inherit;font-size:15px;touch-action:pan-y}
+.home-category-option[aria-pressed="true"]{color:#8ce0ad;font-weight:800}
+.home-category-option:last-child{border-bottom:0}
+body.home-category-picker-open{overflow:hidden}
+
 </style>
 </head>
 <body>
@@ -1127,6 +1144,43 @@ if(isSoukiAndroidApp){
 function fillVisibleCategorySelect(el,names,first){
  el.innerHTML=(first?'<option value="">'+first+'</option>':'')+names.map((name,index)=>({name,index})).filter(item=>item.index!==8).map(item=>{const label=item.index===10?(lang==="fr"?"Cosmétiques":lang==="en"?"Beauty":"مستحضرات التجميل"):item.name;return '<option value="'+item.index+'">'+label+'</option>'}).join("");
 }
+let homeCategoryPickerReady=false;
+function setupHomeCategoryPicker(){
+ const select=$("adCategory");if(!select)return;
+ let trigger=document.getElementById("homeCategoryTrigger");
+ if(!trigger){
+  trigger=document.createElement("button");trigger.type="button";trigger.id="homeCategoryTrigger";trigger.className="home-category-trigger";trigger.textContent=tr("category");
+  select.insertAdjacentElement("afterend",trigger);
+ }
+ select.classList.add("home-category-native");
+ let overlay=document.getElementById("homeCategoryOverlay");
+ if(!overlay){
+  overlay=document.createElement("div");overlay.id="homeCategoryOverlay";overlay.className="home-category-overlay";
+  overlay.innerHTML='<section class="home-category-panel" role="dialog" aria-modal="true" aria-label="اختر الفئة"><header class="home-category-header"><strong></strong><button type="button" aria-label="إغلاق">×</button></header><div class="home-category-options"></div></section>';
+  document.body.appendChild(overlay);
+  overlay.querySelector("header button").addEventListener("click",closeHomeCategoryPicker);
+  overlay.addEventListener("click",event=>{if(event.target===overlay)closeHomeCategoryPicker()});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape")closeHomeCategoryPicker()});
+ }
+ overlay.querySelector("header strong").textContent=tr("category");
+ trigger.textContent=select.selectedIndex>0?select.options[select.selectedIndex].textContent:tr("category");
+ trigger.classList.toggle("selected",select.selectedIndex>0);
+ if(!homeCategoryPickerReady){trigger.addEventListener("click",openHomeCategoryPicker);homeCategoryPickerReady=true}
+}
+function closeHomeCategoryPicker(){
+ const overlay=document.getElementById("homeCategoryOverlay");if(overlay)overlay.classList.remove("open");
+ document.body.classList.remove("home-category-picker-open");
+}
+function openHomeCategoryPicker(){
+ const select=$("adCategory"),overlay=document.getElementById("homeCategoryOverlay"),list=overlay.querySelector(".home-category-options"),trigger=$("homeCategoryTrigger");
+ list.replaceChildren();
+ [...select.options].filter(option=>option.value!=="").forEach(option=>{
+  const item=document.createElement("button");item.type="button";item.className="home-category-option";item.textContent=option.textContent;item.setAttribute("aria-pressed",String(select.value===option.value));
+  item.addEventListener("click",()=>{select.value=option.value;select.dispatchEvent(new Event("change",{bubbles:true}));trigger.textContent=option.textContent;trigger.classList.add("selected");closeHomeCategoryPicker()});
+  list.appendChild(item);
+ });
+ overlay.classList.add("open");document.body.classList.add("home-category-picker-open");
+}
 function renderCats(){
  const names=tr("categoriesList");
  const seoPages={0:"categories/cars.html",1:"real-estate.html",2:"phones-electronics.html",3:"computers-gaming.html",4:"clothing-shoes.html",5:"furniture-home.html",6:"home-appliances.html",7:"categories/pets.html",9:"equipment-tools.html",10:"categories/beauty-cosmetics.html",11:"categories/other.html"};
@@ -1139,7 +1193,7 @@ function renderCats(){
    :'<button class="cat '+(activeCat===i?'active':'')+'" data-cat="'+i+'" aria-label="'+esc(n)+'" title="'+esc(n)+'"><span aria-hidden="true">'+catIcons[i]+'</span><b>'+esc(label)+'</b></button>';
  }).join("");
  $("cats").querySelectorAll("button").forEach(b=>b.onclick=()=>{activeCat=activeCat===+b.dataset.cat?-1:+b.dataset.cat;$("filterCategory").value=activeCat<0?"":String(activeCat);if(activeCat>=0)rememberCategory(activeCat);renderCats();renderAds()});
- fillVisibleCategorySelect($("adCategory"),names,tr("category"));fillVisibleCategorySelect($("filterCategory"),names,"كل الفئات");$("filterCategory").value=activeCat===8||activeCat<0?"":String(activeCat)
+ fillVisibleCategorySelect($("adCategory"),names,tr("category"));fillVisibleCategorySelect($("filterCategory"),names,"كل الفئات");setupHomeCategoryPicker();$("filterCategory").value=activeCat===8||activeCat<0?"":String(activeCat)
 }
 function conditionLabel(value){if(value==="new")return lang==="ar"?"جديد":lang==="fr"?"Neuf":"New";if(value==="used")return lang==="ar"?"مستعمل":lang==="fr"?"Occasion":"Used";return ""}
 let newBadgeExpiryTimer=null,lastRenderedAdsSignature="",lastRenderedAdsContextSignature="",lastRenderedAdsItemSignatures=[];
