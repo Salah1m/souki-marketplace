@@ -190,9 +190,9 @@ main{width:min(680px,calc(100% - 24px));margin:24px auto 50px}
 
 /* Native Android select replacement: fully scrollable category picker */
 #adCategory.native-category-source{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;inset-inline-start:-10000px!important}
-.category-picker-trigger{width:100%;min-height:56px;padding:13px 15px;border:1px solid #d9dfdb;border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:15px;text-align:start;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.category-picker-trigger:after{content:"⌄";font-size:23px;color:var(--green);line-height:1}
-.category-picker-trigger:not(.selected){color:#8a918c}
+.category-picker-trigger{width:100%;min-height:64px;padding:16px 17px;border:1px solid #344b3e;border-radius:17px;background:#1b3025;color:#f1f5f2;font:inherit;font-size:17px;text-align:start;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
+.category-picker-trigger:after{content:"⌄";font-size:23px;color:#a7c4b2;line-height:1}
+.category-picker-trigger:not(.selected){color:#9aa79f}
 .category-picker-overlay{display:none;position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.58);align-items:center;justify-content:center;padding:18px}
 .category-picker-overlay.open{display:flex}
 .category-picker-panel{width:min(100%,520px);max-height:78dvh;background:#18271f;border:1px solid rgba(150,190,160,.25);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 55px rgba(0,0,0,.35)}
