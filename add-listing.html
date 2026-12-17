@@ -265,7 +265,7 @@ function applyListingLanguage(){
  document.title=formLanguage==="fr"?"Publier une annonce | SOUKI":"Post an ad | SOUKI";
 }
 applyListingLanguage();
-function fill(id,items,labels,placeholder){const select=$(id);select.replaceChildren();const first=document.createElement("option");first.value="";first.textContent=placeholder;select.add(first);items.forEach((value,index)=>{const option=document.createElement("option");option.value=value;option.textContent=(id==="adCategory"&&value==="مستحضرات التجميل والعناية بالبشرة والشعر"&&lang==="ar")?"مستحضرات التجميل":(labels?.[index]||value);select.add(option)});select.selectedIndex=0;select.disabled=false}
+function fill(id,items,labels,placeholder){const select=$(id);select.replaceChildren();const first=document.createElement("option");first.value="";first.textContent=placeholder;select.add(first);items.forEach((value,index)=>{const option=document.createElement("option");option.value=value;option.textContent=(id==="adCategory"&&value==="مستحضرات التجميل والعناية بالبشرة والشعر"&&formLanguage==="ar")?"مستحضرات التجميل":(labels?.[index]||value);select.add(option)});select.selectedIndex=0;select.disabled=false}
 fill("adCategory",categories,localizedForm?.categories,localizedForm?.categoryPlaceholder||"اختر الفئة");
 const categorySelect=$("adCategory");
 categorySelect.required=false;
