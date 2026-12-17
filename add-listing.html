@@ -190,18 +190,26 @@ main{width:min(680px,calc(100% - 24px));margin:24px auto 50px}
 
 /* Native Android select replacement: fully scrollable category picker */
 .native-category-source{position:absolute!important;width:1px!important;height:1px!important;min-height:1px!important;padding:0!important;margin:0!important;border:0!important;opacity:0!important;pointer-events:none!important;inset-inline-start:-10000px!important;overflow:hidden!important}
-.category-picker-trigger{width:100%;min-height:64px;padding:16px 17px;border:1px solid #344b3e;border-radius:17px;background:#1b3025;color:#f1f5f2;font:inherit;font-size:17px;text-align:start;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
-.category-picker-trigger:after{content:"⌄";font-size:23px;color:#a7c4b2;line-height:1}
-.category-picker-trigger:not(.selected){color:#9aa79f}
+.category-picker-trigger{width:100%;min-height:64px;padding:16px 17px;border:1px solid #d9dfdb;border-radius:17px;background:#fff;color:#18251e;font:inherit;font-size:17px;text-align:start;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
+.category-picker-trigger:after{content:"⌄";font-size:23px;color:#087443;line-height:1}
+.category-picker-trigger:not(.selected){color:#8a918c}
+html[data-souki-theme="dark"] .category-picker-trigger{border-color:#344b3e;background:#1b3025;color:#f1f5f2}
+html[data-souki-theme="dark"] .category-picker-trigger:after{color:#a7c4b2}
+html[data-souki-theme="dark"] .category-picker-trigger:not(.selected){color:#9aa79f}
 .category-picker-overlay{display:none;position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.58);align-items:center;justify-content:center;padding:18px}
 .category-picker-overlay.open{display:flex}
-.category-picker-panel{width:min(100%,520px);max-height:78dvh;background:#18271f;border:1px solid rgba(150,190,160,.25);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 55px rgba(0,0,0,.35)}
-.category-picker-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:15px 18px;color:#fff;border-bottom:1px solid rgba(255,255,255,.12);font-size:17px}
-.category-picker-close{width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:27px;line-height:1}
+.category-picker-panel{width:min(100%,520px);max-height:78dvh;background:#fff;border:1px solid #dfe5e1;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 55px rgba(0,0,0,.22)}
+.category-picker-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:15px 18px;color:#18251e;border-bottom:1px solid #e5e9e6;font-size:17px}
+.category-picker-close{width:38px;height:38px;border:0;border-radius:50%;background:#edf2ee;color:#24543a;font-size:27px;line-height:1}
 .category-picker-options{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;flex:1 1 auto;min-height:0;padding:6px 12px 12px}
-.category-picker-option{display:block;width:100%;min-height:54px;padding:12px 14px;border:0;border-bottom:1px solid rgba(255,255,255,.1);background:transparent;color:#f4f7f4;text-align:start;font:inherit;font-size:15px;touch-action:pan-y}
-.category-picker-option[aria-pressed="true"]{color:#8ce0ad;font-weight:800}
+.category-picker-option{display:block;width:100%;min-height:54px;padding:12px 14px;border:0;border-bottom:1px solid #e8ede9;background:transparent;color:#18251e;text-align:start;font:inherit;font-size:15px;touch-action:pan-y}
+.category-picker-option[aria-pressed="true"]{color:#087443;font-weight:800}
 .category-picker-option:last-child{border-bottom:0}
+html[data-souki-theme="dark"] .category-picker-panel{background:#18271f;border-color:rgba(150,190,160,.25);box-shadow:0 18px 55px rgba(0,0,0,.35)}
+html[data-souki-theme="dark"] .category-picker-head{color:#fff;border-bottom-color:rgba(255,255,255,.12)}
+html[data-souki-theme="dark"] .category-picker-close{background:rgba(255,255,255,.1);color:#fff}
+html[data-souki-theme="dark"] .category-picker-option{border-bottom-color:rgba(255,255,255,.1);color:#f4f7f4}
+html[data-souki-theme="dark"] .category-picker-option[aria-pressed="true"]{color:#8ce0ad}
 body.category-picker-open{overflow:hidden}
 @media(max-width:560px){.category-picker-panel{max-height:76dvh;border-radius:18px}.category-picker-head{padding:12px 15px}.category-picker-option{min-height:52px;font-size:14px}}
 
