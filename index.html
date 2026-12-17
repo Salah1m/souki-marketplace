@@ -506,6 +506,29 @@ html[data-souki-theme="dark"] .cat{
  border-color:var(--souki-line)!important;
  color:var(--souki-ink)!important;
 }
+/* Higher-specificity theme overrides for mobile category cards. */
+html[data-souki-theme="light"] #categories .cat{
+ background:#e5e8e6!important;
+ background-image:none!important;
+ border-color:#cbd2ce!important;
+ color:#26332c!important;
+ box-shadow:0 2px 8px rgba(24,37,30,.07)!important;
+}
+html[data-souki-theme="light"] #categories .cat span{
+ background:#d8ddda!important;
+}
+html[data-souki-theme="light"] #categories .cat:hover,
+html[data-souki-theme="light"] #categories .cat:focus-visible,
+html[data-souki-theme="light"] #categories .cat.active{
+ background:#d9dfdb!important;
+ background-image:none!important;
+ border-color:#b8c4bd!important;
+ color:#1d2d23!important;
+}
+html[data-souki-theme="dark"] #categories .cat{
+ background:linear-gradient(155deg,#1b3025,#14251c)!important;
+ color:#f1f7f2!important;
+}
 </style>
 </head>
 <body>
