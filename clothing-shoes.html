@@ -74,6 +74,7 @@ html[data-souki-theme="dark"] .tools input::placeholder{color:#91a399!important}
 html[data-souki-theme="dark"] .item img{background:#1c2d22!important}
 </style>
 <script src="/theme.js?v=1"></script>
+<script src="/category-cache.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -141,15 +142,29 @@ function shuffleCategoryRows(rows){
  return result;
 }
 async function load(options={}){
+ const cacheKey=location.pathname;
+ const cached=window.SoukiCategoryCache?.read(cacheKey);
+ const hasCache=Array.isArray(cached);
+ if(hasCache){
+   all=options.shuffle?shuffleCategoryRows(cached):cached;
+   if(savedScroll&&typeof savedScroll.search==="string")search.value=savedScroll.search;
+   render();
+ }
  try{
  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  const categories=["ملابس وأحذية","Vêtements & chaussures","Clothing & shoes"];
  const {data,error}=await db.from("listings").select("id,title,price,is_free,is_negotiable,city,image_urls,created_at").eq("status","active").in("category",categories).order("created_at",{ascending:false}).limit(100);
- if(error)throw error;all=options.shuffle?shuffleCategoryRows(data||[]):(data||[]);
+ if(error)throw error;
+ const freshRows=data||[];
+ window.SoukiCategoryCache?.write(cacheKey,freshRows);
+ all=options.shuffle?shuffleCategoryRows(freshRows):freshRows;
  if(savedScroll&&typeof savedScroll.search==="string")search.value=savedScroll.search;
  render();
  if(savedScroll){restoreAttempts=0;requestAnimationFrame(()=>requestAnimationFrame(restoreCategoryPosition));}
- }catch(e){console.error("SOUKI category page:",e);root.innerHTML='<div class="state">'+escapeHtml(c.error)+'</div>';}
+ }catch(e){
+ console.error("SOUKI category page:",e);
+ if(!hasCache)root.innerHTML='<div class="state">'+escapeHtml(c.error)+'</div>';
+ }
 }
 window.soukiRefreshPage=()=>load({shuffle:true});
 search.addEventListener("input",render);
