@@ -424,6 +424,7 @@ function render(){
  }).join("");
 }
 $("search").addEventListener("input",render);$("filter").addEventListener("change",render);
+setInterval(()=>{if(!$("dashboard").classList.contains("hidden"))render()},60000);
 $("list").addEventListener("click",async e=>{
  const edit=e.target.closest("[data-edit]"),toggle=e.target.closest("[data-toggle]"),del=e.target.closest("[data-delete]"),feature=e.target.closest("[data-feature]");
  if(feature){
