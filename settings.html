@@ -15,7 +15,6 @@ select,input:not([type=checkbox]){width:100%;min-width:0;padding:10px 11px;borde
 .toggle{display:flex;justify-content:flex-end}.toggle input{width:20px;height:20px;accent-color:var(--green)}.save{width:100%;padding:13px 16px;border:0;border-radius:13px;background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 5px 14px rgba(8,116,67,.16);transition:transform .15s,opacity .15s}.save:active{transform:scale(.99)}.save:disabled{opacity:.65;cursor:wait}.status{text-align:center;color:var(--muted);font-size:11px;min-height:18px;margin:8px 0}
 .note{display:flex;gap:8px;align-items:flex-start;background:var(--soft);border:1px solid var(--line);border-radius:13px;padding:11px 13px;color:var(--muted);font-size:11px;line-height:1.65;margin-top:11px}body.dark header,body.dark select,body.dark input:not([type=checkbox]){background:var(--card);color:var(--ink);border-color:var(--line)}body.dark .back{background:var(--soft)}
 @media(max-width:520px){.nav{height:54px}main{width:calc(100% - 22px);margin:15px auto 32px}h1{font-size:20px}.intro{font-size:11px;margin-bottom:13px}.group{padding:14px;border-radius:16px;margin:10px 0}.group h2{font-size:14px;margin-bottom:8px}.field{grid-template-columns:minmax(0,1fr) minmax(125px,42%);gap:9px;padding:10px 0}.field label{font-size:12px}.field small{font-size:10px}select,input:not([type=checkbox]){font-size:12px;padding:9px 10px}.save{font-size:13px;padding:12px}}
-
 </style><link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script></head>
 <body>
 <header><div class="nav"><a class="brand" href="./">سوقي · SOUKI</a><a class="back" href="account.html">← حسابي</a></div></header>
@@ -40,9 +39,7 @@ select,input:not([type=checkbox]){width:100%;min-width:0;padding:10px 11px;borde
 </div>
 </section>
 
-
-
-\n<button class="save" id="save">حفظ إعداداتي</button><div class="status" id="status" role="status"></div>
+<button class="save" id="save">حفظ إعداداتي</button><div class="status" id="status" role="status"></div>
 <div class="note">🔒 خصوصيتك مهمة: كل مستخدم يستطيع قراءة وتعديل إعداداته الخاصة فقط، ولا يستطيع المستخدمون الآخرون الاطلاع عليها.</div>
 </div>
 </main>
@@ -141,9 +138,7 @@ $("save").onclick=async()=>{
  else{settingsDirty=false;$("status").textContent="✅ تم حفظ إعدادات العرض بنجاح.";applyTheme(values.theme);localStorage.setItem("souki-language",values.language);localStorage.setItem("souki-currency",values.currency)}
  btn.disabled=false;btn.textContent="حفظ إعداداتي";
 };
-
-
-.catch(e=>{$("loading").textContent="حدث خطأ أثناء تحميل الصفحة. أعد المحاولة."});
+init().catch(e=>{$("loading").textContent="حدث خطأ أثناء تحميل الصفحة. أعد المحاولة."});
 window.soukiRefreshPage=async()=>{if(settingsDirty)return;await init();};
 </script><script type="module" src="native-auth.js?v=6"></script><script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script>
   <script src="pull-to-refresh.js?v=3"></script>
