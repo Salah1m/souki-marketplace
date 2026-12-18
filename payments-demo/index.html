@@ -178,9 +178,9 @@ main{max-width:900px;margin:18px auto;padding:0 14px 42px}.hero{background:linea
  if(!config.reviewers)config.reviewers=defaults.reviewers;
  // Migration for the demo: previously disabled reviewers should no longer remain in the active list.
  config.reviewers=config.reviewers.filter(r=>r&&r.active!==false);
- persist();
  let orders=load("souki-payment-demo-orders",[]);
  let audit=load("souki-payment-demo-audit",[]);
+ persist();
  if(!Array.isArray(orders))orders=[];if(!Array.isArray(audit))audit=[];
  let selected=config.services.find(s=>s.active&&s.price>0)?.id||"";
  let selectedMethodId=config.methods.find(m=>m.active)?.id||"";
