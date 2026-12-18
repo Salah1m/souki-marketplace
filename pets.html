@@ -139,9 +139,11 @@ function render(){
  const thumb=img?categoryThumbnailUrl(img):"/icons/souki.svg";
  const loading=index<4?"eager":"lazy";
  const priority=index===0?"high":"auto";
+ const safeOriginal=escapeHtml(img);
+ const fallback=img?' onerror="if(this.dataset.originalSrc&&this.src!==this.dataset.originalSrc){this.onerror=null;this.src=this.dataset.originalSrc}" data-original-src="'+safeOriginal+'"':"";
  const price=x.is_free?c.free:(x.price==null?"":Number(x.price).toLocaleString()+(rtl?" ":" ")+c.mad);
  const title=escapeHtml(x.title||"");
- const card='<a class="item" href="/listing.html?id='+encodeURIComponent(x.id)+'"><img loading="'+loading+'" fetchpriority="'+priority+'" decoding="async" src="'+escapeHtml(thumb)+'" alt="'+title+'"><div class="info"><div class="name">'+title+'</div><div class="price">'+escapeHtml(price)+(x.is_negotiable?" · "+escapeHtml(c.neg):"")+'</div><div class="meta">'+escapeHtml(x.city||"")+'</div></div></a>';
+ const card='<a class="item" href="/listing.html?id='+encodeURIComponent(x.id)+'"><img loading="'+loading+'" fetchpriority="'+priority+'" decoding="async" src="'+escapeHtml(thumb)+'"'+fallback+'" alt="'+title+'"><div class="info"><div class="name">'+title+'</div><div class="price">'+escapeHtml(price)+(x.is_negotiable?" · "+escapeHtml(c.neg):"")+'</div><div class="meta">'+escapeHtml(x.city||"")+'</div></div></a>';
  columns[index%columnCount].push(card);
  });
  root.innerHTML=columns.map(column=>'<div class="feed-column">'+column.join("")+'</div>').join("");
