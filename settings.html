@@ -179,8 +179,9 @@ const serviceCopy={
 };
 function serviceLanguage(){const lang=localStorage.getItem("souki-language")||document.documentElement.lang||"ar";return serviceCopy[lang]?lang:"ar"}
 function setServiceText(){const c=serviceCopy[serviceLanguage()];for(const [id,key] of [["serviceHeading","heading"],["serviceIntro","intro"],["verifyTitle","verifyTitle"],["verifyDesc","verifyDesc"],["requestVerification","verifyBtn"],["featureTitle","featureTitle"],["featureDesc","featureDesc"],["requestFeature","featureBtn"],["serviceNote","note"]])$(id).textContent=c[key];$("featureDuration").options[0].textContent=c.duration7;$("featureDuration").options[1].textContent=c.duration14;$("featureDuration").options[2].textContent=c.duration30;$("serviceListing").setAttribute("aria-label",c.listingPlaceholder)}
-function sellerProfileUrl(){if(serviceProfile?.username)return "https://mysouki.com/"+encodeURIComponent(serviceProfile.username);return "https://mysouki.com/seller.html?id="+encodeURIComponent(user.id)}
+function sellerProfileUrl(){if(serviceProfile?.username)return "https://mysouki.com/seller.html?username="+encodeURIComponent(serviceProfile.username);return "https://mysouki.com/seller.html?id="+encodeURIComponent(user.id)}
 function openServiceWhatsApp(message){const url="https://wa.me/"+SERVICE_WHATSAPP_NUMBER+"?text="+encodeURIComponent(message);window.open(url,"_blank","noopener,noreferrer")}
+$("language").addEventListener("change",()=>setServiceText());
 async function loadSellerServices(){
  $("sellerServices").hidden=false;setServiceText();
  const c=serviceCopy[serviceLanguage()];$("serviceListing").innerHTML='<option value="">'+c.loading+'</option>';
