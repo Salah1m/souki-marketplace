@@ -8,6 +8,37 @@ main{width:min(700px,calc(100% - 24px));margin:14px auto 40px}
 .group{padding:18px}.group h2{font-size:19px;margin:0 0 7px;color:#eff8f1}.desc{color:var(--muted);font-size:14px;line-height:1.8;margin:0 0 13px}.offer{border:1px solid var(--line);background:var(--soft);border-radius:15px;padding:16px;margin-top:12px}.price{font-size:20px;font-weight:900;color:#7fe0a8;margin:8px 0 12px}
 button,select{font:inherit}.service-picker{position:relative;margin:10px 0;z-index:2}.picker-trigger{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:13px 15px;border:1px solid #355844;border-radius:15px;background:linear-gradient(145deg,#1d3b2b,#173323);color:#f2fff5;text-align:start;font:inherit;box-shadow:inset 0 1px 0 #ffffff0b;transition:border-color .18s,background .18s}.picker-trigger[aria-expanded="true"]{border-color:#42b87a;background:#214632}.picker-leading{width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:#ffffff0d;display:grid;place-items:center;font-size:17px}.picker-value{flex:1;min-width:0;font-size:14px;font-weight:750;line-height:1.55}.picker-chevron{font-size:23px;color:#8fe0ae;line-height:1;transition:transform .18s}.picker-trigger[aria-expanded="true"] .picker-chevron{transform:rotate(180deg)}.picker-menu{position:absolute;inset-inline:0;top:calc(100% + 7px);padding:6px;border:1px solid #42634e;border-radius:16px;background:#14291d;box-shadow:0 16px 36px #0008;z-index:20;max-height:250px;overflow:auto}.picker-menu[hidden]{display:none}.picker-option{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 12px;border:0;border-radius:11px;background:transparent;color:#edf8f0;text-align:start;font:inherit;font-size:13px;font-weight:650}.picker-option+.picker-option{border-top:1px solid #ffffff12}.picker-option:active,.picker-option.selected{background:#245239}.option-main{flex:1;line-height:1.5}.option-price{color:#8fe0ae;font-weight:900;white-space:nowrap}.picker-option.selected:after{content:"✓";color:#8fe0ae;font-weight:900;margin-inline-start:6px}.service-picker:has(.picker-menu:not([hidden])){z-index:30}button{border:0;border-radius:12px;background:#087443;color:white;font-weight:850;padding:12px 15px;width:100%;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}select{width:100%;padding:13px;border:1px solid #42624f;border-radius:12px;background:#1b3526;color:#f2fff5;margin:8px 0;color-scheme:dark}select option{background:#1b3526;color:#f2fff5}.status{font-size:13px;color:var(--muted);line-height:1.7;margin-top:12px;text-align:center}.loading{padding:17px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;color:#b8c8bd}[hidden]{display:none!important}
 @media(max-width:520px){main{margin:10px auto}.group{padding:15px}.services-cover{height:92px;min-height:92px}.cover-brand b{font-size:27px;line-height:1.05}.cover-brand small{font-size:8px;letter-spacing:4px}.cover-decor{left:12px;top:15px;font-size:18px}.services-hero-body{padding:13px 17px 8px}.services-kicker{font-size:9px;padding:4px 8px}.services-hero h1{font-size:20px;margin:9px 0 3px}.intro{font-size:12px;line-height:1.6}}
+
+/* Respect Souki's saved light/dark appearance on the services page. */
+html[data-souki-theme="light"]{
+ color-scheme:light;
+ --ink:#183326;--muted:#66786d;--bg:#f4f8f5;--line:#dce8df;--card:#ffffff;--soft:#edf5ef;
+}
+html[data-souki-theme="light"] body{background:var(--bg)!important;color:var(--ink)!important;color-scheme:light}
+html[data-souki-theme="light"] header{background:#ffffff;border-bottom-color:var(--line)}
+html[data-souki-theme="light"] .services-hero,
+html[data-souki-theme="light"] .group,
+html[data-souki-theme="light"] .loading{background:var(--card);border-color:var(--line);color:var(--ink)}
+html[data-souki-theme="light"] .services-hero h1,
+html[data-souki-theme="light"] .group h2{color:var(--ink)}
+html[data-souki-theme="light"] .intro,
+html[data-souki-theme="light"] .desc,
+html[data-souki-theme="light"] .status{color:var(--muted)}
+html[data-souki-theme="light"] .services-kicker{background:#e5f4e9;color:#087443}
+html[data-souki-theme="light"] .offer{background:var(--soft);border-color:var(--line)}
+html[data-souki-theme="light"] .picker-trigger{background:linear-gradient(145deg,#f3faf5,#eaf5ed);border-color:#cfe2d4;color:#183326;box-shadow:inset 0 1px 0 #ffffff}
+html[data-souki-theme="light"] .picker-trigger[aria-expanded="true"]{background:#e4f4e9;border-color:#42a873}
+html[data-souki-theme="light"] .picker-leading{background:#dcefe2}
+html[data-souki-theme="light"] .picker-chevron,
+html[data-souki-theme="light"] .option-price{color:#087443}
+html[data-souki-theme="light"] .picker-menu{background:#ffffff;border-color:#d3e3d8;box-shadow:0 16px 36px #18332620}
+html[data-souki-theme="light"] .picker-option{color:#183326}
+html[data-souki-theme="light"] .picker-option+.picker-option{border-top-color:#e7eee9}
+html[data-souki-theme="light"] .picker-option:active,
+html[data-souki-theme="light"] .picker-option.selected{background:#e7f5eb}
+html[data-souki-theme="light"] .duration-note{background:#f0f7f2;border-color:#d6e7db;color:#607a69}
+html[data-souki-theme="light"] select{background:#ffffff;color:#183326;border-color:#d3e3d8;color-scheme:light}
+html[data-souki-theme="light"] select option{background:#ffffff;color:#183326}
 </style></head><body><header><div class="nav"><a class="brand" href="./">سوقي · SOUKI</a><a class="back" href="account.html">← حسابي</a></div></header><main><section class="services-hero" id="servicesHero"><div class="services-cover"><span class="cover-decor">⌚　🎧　📱</span><span class="cover-brand"><b>SOUKI</b><small>SHOPPING</small></span></div><div class="services-hero-body"><span class="services-kicker">SOUKI ACCOUNT SERVICES</span><h1 id="pageTitle">⭐ الخدمات المميزة</h1><p class="intro" id="pageIntro">خدمات اختيارية لتعزيز حسابك وإبراز إعلاناتك على سوقي.</p></div></section><div class="loading" id="loading">جارٍ التحقق من تسجيل الدخول...</div><section id="services" hidden>
 <article class="group" id="verifyServiceCard"><h2 id="verifyTitle">🛡️ توثيق الحساب</h2><p class="desc" id="verifyDesc">شارة توثيق بجانب اسمك لتعزيز ثقة المشترين بحسابك.</p><div class="price" id="verifyPrice">29 DH</div><button id="verifyButton" type="button">طلب توثيق الحساب عبر WhatsApp</button></article>
 <article class="group" id="featureServiceCard"><h2 id="featureTitle">📌 تثبيت الإعلان</h2><p class="desc" id="featureDesc">اختر إعلاناً نشطاً ومدة التثبيت المناسبة.</p><div class="service-picker" id="listingPicker">
