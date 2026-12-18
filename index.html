@@ -32,7 +32,7 @@
   }
 }
 </script>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="https://mysouki.com/icons/souki.svg" sizes="any"><link rel="icon" type="image/svg+xml" href="https://mysouki.com/favicon.svg" sizes="any"><link rel="apple-touch-icon" href="https://mysouki.com/icons/souki.svg"><meta name="msapplication-TileColor" content="#087443"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SOUKI">
+<link rel="preconnect" href="https://fvaffhfopoxgrofyilqx.supabase.co" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="dns-prefetch" href="//fvaffhfopoxgrofyilqx.supabase.co"><link rel="dns-prefetch" href="//cdn.jsdelivr.net"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="https://mysouki.com/icons/souki.svg" sizes="any"><link rel="icon" type="image/svg+xml" href="https://mysouki.com/favicon.svg" sizes="any"><link rel="apple-touch-icon" href="https://mysouki.com/icons/souki.svg"><meta name="msapplication-TileColor" content="#087443"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SOUKI">
 <title>سوقي | SOUKI</title>
 <script>if(/SOUKIAndroidApp\/2/i.test(navigator.userAgent))document.documentElement.classList.add("souki-native-app");else document.documentElement.classList.add("souki-web-feed");try{if(sessionStorage.getItem("souki-home-scroll-pending")==="1"){history.scrollRestoration="manual";document.documentElement.classList.add("souki-home-feed-returning")}}catch(e){}</script>
 <style>
@@ -1304,9 +1304,9 @@ function renderAds(){
   lastRenderedAdsItemSignatures.length===existingCount&&
   lastRenderedAdsItemSignatures.every((signature,index)=>signature===itemSignatures[index]);
  const appendStartIndex=canAppend?existingCount:0;
- const feedCardHtml=list.slice(appendStartIndex).map(a=>
+ const feedCardHtml=list.slice(appendStartIndex).map((a,index)=>
   '<article class="product" data-ad-id="'+(a.id||"")+'" onclick="if(event.target.closest(\'a,button\'))return;saveHomeFeedPosition(this);location.href=\'listing.html?id=\'+encodeURIComponent(this.dataset.adId)" style="cursor:pointer">'+
-   '<div class="photo"><img loading="lazy" decoding="async" src="'+esc(a.img)+'" data-original-src="'+esc(a.originalImg||a.img)+'" onerror="if(this.dataset.originalSrc&&this.src!==this.dataset.originalSrc){this.src=this.dataset.originalSrc;this.onerror=null}" alt="'+esc(a.title)+'">'+
+   '<div class="photo"><img loading="'+(appendStartIndex+index===0?"eager":"lazy")+'" fetchpriority="'+(appendStartIndex+index===0?"high":"auto")+'" decoding="async" src="'+esc(a.img)+'" data-original-src="'+esc(a.originalImg||a.img)+'" onerror="if(this.dataset.originalSrc&&this.src!==this.dataset.originalSrc){this.src=this.dataset.originalSrc;this.onerror=null}" alt="'+esc(a.title)+'">'+
     '<button type="button" class="favorite-btn '+(favoriteIds.has(a.id)?"active":"")+'" data-favorite-id="'+(a.id||"")+'" aria-label="إضافة إلى المفضلة" aria-pressed="'+favoriteIds.has(a.id)+'">'+(favoriteIds.has(a.id)?"♥":"♡")+'</button>'+
     '<div class="ad-actions"><button type="button" class="ad-menu-trigger" data-menu-id="'+(a.id||"")+'" aria-label="خيارات الإعلان" aria-expanded="false">⋮</button><div class="ad-menu" data-ad-menu="'+(a.id||"")+'"><button type="button" data-copy-ad="'+(a.id||"")+'">نسخ رابط الإعلان</button><button type="button" data-share-ad="'+(a.id||"")+'">مشاركة الإعلان</button></div></div>'+
     (isNewListing(a.createdAt)?'<span class="new-listing-tag">'+(lang==="ar"?"حديث":lang==="fr"?"Récent":"Recent")+'</span>':'')+
