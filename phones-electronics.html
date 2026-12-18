@@ -121,6 +121,20 @@ root.addEventListener("click",event=>{
 
 const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 let all=[];
+function categoryThumbnailUrl(originalUrl){
+ try{
+  const u=new URL(originalUrl);
+  const marker="/storage/v1/object/public/listing-images/";
+  const i=u.pathname.indexOf(marker);
+  if(i<0||u.hostname!=="fvaffhfopoxgrofyilqx.supabase.co")return originalUrl;
+  const path=decodeURIComponent(u.pathname.slice(i+marker.length));
+  const slash=path.lastIndexOf("/");
+  const file=path.slice(slash+1);
+  const base=file.replace(/\.[^.]+$/,"");
+  const thumbPath=path.slice(0,slash+1)+"thumbs/"+base+".webp";
+  return SUPABASE_URL+marker+thumbPath.split("/").map(encodeURIComponent).join("/");
+ }catch(_){return originalUrl;}
+}
 function render(){
  const q=search.value.trim().toLocaleLowerCase();
  const rows=all.filter(x=>!q||String(x.title||"").toLocaleLowerCase().includes(q)||String(x.city||"").toLocaleLowerCase().includes(q));
@@ -129,9 +143,15 @@ function render(){
  const columns=Array.from({length:columnCount},()=>[]);
  rows.forEach((x,index)=>{
  const img=Array.isArray(x.image_urls)?x.image_urls[0]:"";
+ const thumb=img?categoryThumbnailUrl(img):"/icons/souki.svg";
+ const loading=index<4?"eager":"lazy";
+ const priority=index===0?"high":"auto";
  const price=x.is_free?c.free:(x.price==null?"":Number(x.price).toLocaleString("en-US")+(rtl?" ":" ")+c.mad);
  const title=escapeHtml(x.title||"");
- const card='<a class="item" href="/listing.html?id='+encodeURIComponent(x.id)+'"><img loading="lazy" decoding="async" src="'+escapeHtml(img||"/icons/souki.svg")+'" alt="'+title+'"><div class="info"><div class="name">'+title+'</div><div class="price">'+escapeHtml(price)+(x.is_negotiable?" · "+escapeHtml(c.neg):"")+'</div><div class="meta">'+escapeHtml(x.city||"")+'</div></div></a>';
+ const safeThumb=escapeHtml(thumb);
+ const safeOriginal=escapeHtml(img);
+ const fallback=img?' onerror="if(this.dataset.originalSrc&&this.src!==this.dataset.originalSrc){this.onerror=null;this.src=this.dataset.originalSrc}" data-original-src="'+safeOriginal+'"':"";
+ const card='<a class="item" href="/listing.html?id='+encodeURIComponent(x.id)+'"><img loading="'+loading+'" fetchpriority="'+priority+'" decoding="async" width="640" height="480" src="'+safeThumb+'"'+fallback+' alt="'+title+'"><div class="info"><div class="name">'+title+'</div><div class="price">'+escapeHtml(price)+(x.is_negotiable?" · "+escapeHtml(c.neg):"")+'</div><div class="meta">'+escapeHtml(x.city||"")+'</div></div></a>';
  columns[index%columnCount].push(card);
  });
  root.innerHTML=columns.map(column=>'<div class="feed-column">'+column.join("")+'</div>').join("");
