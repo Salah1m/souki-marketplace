@@ -65,7 +65,7 @@ main{max-width:900px;margin:18px auto;padding:0 14px 42px}.hero{background:linea
 .file-picker-name{flex:1;min-width:110px;color:var(--muted);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 .file-hint{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
 .file-picker:focus-within{border-color:var(--green);box-shadow:0 0 0 3px #08744316}
-</style>
+.required-mark{display:inline-flex;align-items:center;margin-inline-start:6px;padding:3px 7px;border-radius:20px;background:#fff0ef;color:#b42318;font-size:10px;font-weight:900;vertical-align:middle}</style>
 </head>
 <body>
 <header><div class="nav"><div class="brand">Souki</div><div class="demo">نسخة تجريبية فقط</div></div></header>
@@ -88,7 +88,7 @@ main{max-width:900px;margin:18px auto;padding:0 14px 42px}.hero{background:linea
   <div class="transfer" id="transferDetails">جارٍ تحميل بيانات وسيلة التحويل التجريبية...</div>
   <div class="form-grid" style="margin-top:14px">
    <div class="field"><label for="transferRef">مرجع التحويل التجريبي</label><input id="transferRef" placeholder="مثال: DEMO-12345"></div>
-   <div class="field"><label>صورة وصل التحويل (اختياري)</label><div class="file-picker"><input class="file-input-hidden" id="receipt" type="file" accept="image/png,image/jpeg,image/webp,application/pdf"><label class="file-picker-button" for="receipt"><span class="file-picker-icon">↑</span><span>اختيار صورة أو PDF</span></label><span class="file-picker-name" id="receiptFileName">لم يتم اختيار أي ملف</span></div><p class="file-hint">PNG أو JPG أو WebP أو PDF · بحد أقصى 5MB</p><img id="receiptPreview" class="preview hidden" alt="معاينة الوصل"></div>
+   <div class="field"><label>صورة وصل التحويل <span class="required-mark">* إلزامي</span></label><div class="file-picker"><input class="file-input-hidden" id="receipt" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" required aria-required="true"><label class="file-picker-button" for="receipt"><span class="file-picker-icon">↑</span><span>إرفاق صورة أو PDF للوصل</span></label><span class="file-picker-name" id="receiptFileName">يجب إرفاق وصل التحويل</span></div><p class="file-hint">إرفاق الوصل ضروري لإرسال الطلب · PNG أو JPG أو WebP أو PDF · بحد أقصى 5MB</p><img id="receiptPreview" class="preview hidden" alt="معاينة الوصل"></div>
    <div class="field full"><label for="note">ملاحظة (اختياري)</label><textarea id="note" placeholder="أي معلومة تريد إضافتها..."></textarea></div>
   </div>
   <div class="actions"><button class="primary" id="submitOrder" type="button">إرسال طلب تجريبي</button><button class="secondary" id="resetDemo" type="button">إعادة ضبط التجربة</button></div>
@@ -270,10 +270,10 @@ main{max-width:900px;margin:18px auto;padding:0 14px 42px}.hero{background:linea
   const ref=$("transferRef").value.trim(),service=selectedService(),method=activeMethod();
   if(!service||!method){toast("لا توجد خدمة أو وسيلة تحويل متاحة.");return;}
   if(!ref){toast("أدخل مرجع التحويل التجريبي أولاً.");$("transferRef").focus();return;}
-  const file=$("receipt").files[0];if(file&&file.size>5*1024*1024){toast("حجم الملف التجريبي يجب ألا يتجاوز 5MB.");return;}
-  if(file&&!(/image\/(jpeg|png|webp)/.test(file.type)||file.type==="application/pdf")){toast("اختر صورة أو ملف PDF فقط.");return;}
+  const file=$("receipt").files[0];if(!file){toast("إرفاق صورة وصل التحويل إلزامي لإرسال الطلب.");$("receipt").focus();return;}if(file.size>5*1024*1024){toast("حجم الملف يجب ألا يتجاوز 5MB.");return;}
+  if(!(/image\/(jpeg|png|webp)/.test(file.type)||file.type==="application/pdf")){toast("اختر صورة أو ملف PDF فقط.");return;}
   orders.unshift({id:"DEMO-"+Date.now().toString().slice(-7),service:service.id,name:service.name,amount:service.price,currency:"د.م",methodId:method.id,methodName:method.name,ref,note:$("note").value.trim(),fileName:file?.name||"",status:"pending",created:new Date().toLocaleString("ar-MA"),reason:""});
-  log("إنشاء طلب دفع",service.name+" — "+ref);renderAll();$("transferRef").value="";$("note").value="";$("receipt").value="";$("receiptPreview").classList.add("hidden");toast("تم إرسال الطلب التجريبي للمراجعة.");
+  log("إنشاء طلب دفع",service.name+" — "+ref);renderAll();$("transferRef").value="";$("note").value="";$("receipt").value="";$("receiptFileName").textContent="يجب إرفاق وصل التحويل";$("receiptPreview").classList.add("hidden");$("receiptPreview").removeAttribute("src");toast("تم إرسال الطلب التجريبي للمراجعة.");
  });
  $("resetDemo").addEventListener("click",async()=>{const result=await appDialog({title:"إعادة ضبط التجربة",message:"سيتم حذف جميع الطلبات والإعدادات التجريبية المحفوظة في هذا المتصفح.",confirmText:"إعادة الضبط",danger:true});if(!result)return;orders=[];audit=[];config=JSON.parse(JSON.stringify(defaults));selected="verify";persist();renderAll();toast("تمت إعادة ضبط بيانات التجربة.");});
  $("addService").addEventListener("click",()=>{const name=$("newServiceName").value.trim(),price=Number($("newServicePrice").value),desc=$("newServiceDesc").value.trim();if(!name||!Number.isFinite(price)||price<=0){toast("أدخل اسم الخدمة وسعراً صحيحاً.");return;}config.services.push({id:"custom-"+Date.now(),name,desc,price,active:true,icon:"🛍️"});log("إضافة خدمة",name+" — "+price+" د.م");$("newServiceName").value="";$("newServicePrice").value="";$("newServiceDesc").value="";renderAll();toast("تمت إضافة الخدمة التجريبية.");});
