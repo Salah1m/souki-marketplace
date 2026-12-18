@@ -178,11 +178,11 @@ function listingThumbnailUrl(originalUrl){
   return SUPABASE_URL+marker+thumbPath.split("/").map(encodeURIComponent).join("/");
  }catch(e){return originalUrl}
 }
-function sellerAdCard(ad,owner){
+function sellerAdCard(ad,owner,cardIndex=0){
  const images=Array.isArray(ad.image_urls)?ad.image_urls.filter(url=>typeof url==="string"&&/^https?:\/\//i.test(url)):[];
  const original=images[0]||"https://www.gravatar.com/avatar/?d=mp";
  const backup=images.find(url=>url!==original)||"";
- return '<article class="product" data-ad-id="'+esc(ad.id)+'"><a class="product-link" href="listing.html?id='+encodeURIComponent(ad.id)+'"><div class="photo"><img loading="lazy" fetchpriority="auto" decoding="async" src="'+esc(listingThumbnailUrl(original))+'" data-original-src="'+esc(original)+'" data-fallback-src="'+esc(backup)+'" alt="'+esc(ad.title)+'"></div><div class="body"><div class="title">'+esc(ad.title)+'</div><div class="price">'+sellerPrice(ad)+(ad.is_negotiable?' <small>· '+(isFr?"Prix négociable":isEn?"Negotiable price":"السعر قابل للتفاوض")+'</small>':"")+'</div><div class="meta">📍 '+esc(sellerCity(ad.city))+'</div></div></a>'+(owner?'<button class="listing-share" type="button" data-listing-id="'+esc(ad.id)+'">↗ '+esc(tr.shareAd)+'</button>':'')+'</article>';
+ return '<article class="product" data-ad-id="'+esc(ad.id)+'"><a class="product-link" href="listing.html?id='+encodeURIComponent(ad.id)+'"><div class="photo"><img loading="'+(cardIndex<4?"eager":"lazy")+'" fetchpriority="'+(cardIndex===0?"high":"auto")+'" decoding="async" src="'+esc(listingThumbnailUrl(original))+'" data-original-src="'+esc(original)+'" data-fallback-src="'+esc(backup)+'" alt="'+esc(ad.title)+'"></div><div class="body"><div class="title">'+esc(ad.title)+'</div><div class="price">'+sellerPrice(ad)+(ad.is_negotiable?' <small>· '+(isFr?"Prix négociable":isEn?"Negotiable price":"السعر قابل للتفاوض")+'</small>':"")+'</div><div class="meta">📍 '+esc(sellerCity(ad.city))+'</div></div></a>'+(owner?'<button class="listing-share" type="button" data-listing-id="'+esc(ad.id)+'">↗ '+esc(tr.shareAd)+'</button>':'')+'</article>';
 }
 function bindSellerImageFallback(root){
  root.querySelectorAll(".product .photo img[data-original-src]").forEach(img=>{
@@ -219,8 +219,8 @@ function distributeSellerFeedCards(cards){
 function renderSellerAds(items,owner,append=false){
  if(!items.length&&!append){$("ads").innerHTML='<div class="state">'+esc(tr.noAds)+'</div>';return}
  const existing=append?Array.from($("ads").querySelectorAll(".product")):[];
- const allCards=existing.concat(items.map(ad=>{
-  const holder=document.createElement("div");holder.innerHTML=sellerAdCard(ad,owner);return holder.firstElementChild;
+ const allCards=existing.concat(items.map((ad,index)=>{
+  const holder=document.createElement("div");holder.innerHTML=sellerAdCard(ad,owner,existing.length+index);return holder.firstElementChild;
  }));
  distributeSellerFeedCards(allCards);
  bindSellerImageFallback($("ads"));
@@ -369,7 +369,7 @@ async function init(){
  // ونحمّل بيانات البائع والإعلانات بشكل مستقل عن حالة تسجيل الدخول.
  const sessionPromise=Promise.race([
   db.auth.getSession(),
-  new Promise(resolve=>setTimeout(()=>resolve({data:{session:null}}),1800))
+  new Promise(resolve=>setTimeout(()=>resolve({data:{session:null}}),900))
  ]).catch(error=>{console.warn("Seller session check:",error);return {data:{session:null}}});
  const profileQuery=pub.from("profiles").select("id,username,display_name,avatar_url,bio,cover_url,is_verified");
  const profilePromise=timeout((sellerUsername?profileQuery.eq("username",sellerUsername):profileQuery.eq("id",sellerId)).maybeSingle(),"الملف الشخصي");
