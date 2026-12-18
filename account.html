@@ -355,6 +355,7 @@ const [adminResult,profileResult]=await Promise.all([
  withAccountTimeout(db.from("profiles").select("display_name,avatar_url,bio,username").eq("id",user.id).maybeSingle()).catch(error=>({data:null,error}))
 ]);
 if(adminResult.data)$("adminEntry").classList.remove("hidden");
+try{const {data:serviceControl}=await withAccountTimeout(db.from("service_controls").select("services_enabled").eq("id",true).maybeSingle(),7000);if(serviceControl?.services_enabled===false)$("premiumServicesEntry").classList.add("hidden")}catch(e){console.warn("Premium services visibility:",e)}
 if(profileResult.error){console.warn("Account profile:",profileResult.error)}else{const profile=profileResult.data;$("displayName").value=profile?.display_name||meta.full_name||meta.name||"";$("profileDisplayName").textContent=$("displayName").value||"مرحباً بك";currentAvatarUrl=profile?.avatar_url||meta.avatar_url||meta.picture||fallback;$("avatar").src=currentAvatarUrl;$("profileBio").value=profile?.bio||"";savedBioValue=$("profileBio").value;$("bioCount").textContent=$("profileBio").value.length+" / 240";renderBioSummary();$("profileUsername").value=profile?.username||"";renderUsernameSummary();if(profile?.username)showUsernameLink(profile.username)}
 
 loadMyAds().catch(err=>{console.warn("Account ads:",err);$("myAdsList").innerHTML='<div class="empty-ads">تعذر تحميل إعلاناتك. أعد المحاولة.</div>'})
