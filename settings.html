@@ -16,17 +16,6 @@ select,input:not([type=checkbox]){width:100%;min-width:0;padding:10px 11px;borde
 .note{display:flex;gap:8px;align-items:flex-start;background:var(--soft);border:1px solid var(--line);border-radius:13px;padding:11px 13px;color:var(--muted);font-size:11px;line-height:1.65;margin-top:11px}body.dark header,body.dark select,body.dark input:not([type=checkbox]){background:var(--card);color:var(--ink);border-color:var(--line)}body.dark .back{background:var(--soft)}
 @media(max-width:520px){.nav{height:54px}main{width:calc(100% - 22px);margin:15px auto 32px}h1{font-size:20px}.intro{font-size:11px;margin-bottom:13px}.group{padding:14px;border-radius:16px;margin:10px 0}.group h2{font-size:14px;margin-bottom:8px}.field{grid-template-columns:minmax(0,1fr) minmax(125px,42%);gap:9px;padding:10px 0}.field label{font-size:12px}.field small{font-size:10px}select,input:not([type=checkbox]){font-size:12px;padding:9px 10px}.save{font-size:13px;padding:12px}}
 
-/* Featured seller services */
-.service-shop{border-color:#d8e9dd;background:linear-gradient(145deg,var(--card),var(--soft))}
-.service-shop-intro{color:var(--muted);font-size:12px;margin:-3px 0 13px;line-height:1.7}
-.service-offer{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:13px;margin-top:10px}
-.service-offer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.service-offer-title{font-weight:850;font-size:14px}.service-offer-desc{font-size:11px;color:var(--muted);line-height:1.65;margin:5px 0 10px}
-.service-price{font-weight:900;color:var(--green);font-size:19px;white-space:nowrap}.service-action{width:100%;padding:11px 13px;border:0;border-radius:11px;background:var(--green);color:#fff;font:inherit;font-size:13px;font-weight:850;cursor:pointer}
-.service-action:disabled{opacity:.6;cursor:wait}.service-controls{display:grid;grid-template-columns:1fr;gap:8px;margin:10px 0}
-.service-controls select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font:inherit}
-.service-note{font-size:10px;color:var(--muted);line-height:1.6;margin-top:10px}
-@media(max-width:520px){.service-offer{padding:11px}.service-offer-title{font-size:13px}}
 </style><link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script></head>
 <body>
 <header><div class="nav"><a class="brand" href="./">سوقي · SOUKI</a><a class="back" href="account.html">← حسابي</a></div></header>
@@ -52,21 +41,7 @@ select,input:not([type=checkbox]){width:100%;min-width:0;padding:10px 11px;borde
 </section>
 
 
-<section class="group service-shop" id="sellerServices" hidden>
- <h2 id="serviceHeading">⭐ خدمات البائع المميزة</h2>
- <p class="service-shop-intro" id="serviceIntro">اختر الخدمة التي تناسبك، تعرّف على السعر، ثم أرسل طلبك إلينا عبر WhatsApp. يتم التفعيل بعد تأكيد التحويل.</p>
- <article class="service-offer">
-  <div class="service-offer-head"><div><div class="service-offer-title" id="verifyTitle">🛡️ توثيق الحساب</div><p class="service-offer-desc" id="verifyDesc">شارة توثيق بجانب اسمك لتعزيز ثقة المشترين بحسابك.</p></div><div class="service-price">29 DH</div></div>
-  <button class="service-action" type="button" id="requestVerification">اطلب توثيق الحساب عبر WhatsApp</button>
- </article>
- <article class="service-offer">
-  <div class="service-offer-head"><div><div class="service-offer-title" id="featureTitle">📌 تثبيت الإعلان</div><p class="service-offer-desc" id="featureDesc">اختر إعلاناً ومدة التثبيت المناسبة ليحصل على إبراز أكبر.</p></div></div>
-  <div class="service-controls"><select id="serviceListing" aria-label="اختر الإعلان"><option value="">جارٍ تحميل إعلاناتك...</option></select><select id="featureDuration" aria-label="مدة التثبيت"><option value="7">7 أيام — 10 DH</option><option value="14">14 يوماً — 15 DH</option><option value="30">30 يوماً — 25 DH</option></select></div>
-  <button class="service-action" type="button" id="requestFeature">اطلب تثبيت الإعلان عبر WhatsApp</button>
- </article>
- <p class="service-note" id="serviceNote">الدفع يتم بالاتفاق مع إدارة Souki عبر WhatsApp. لا يتم خصم أي مبلغ تلقائياً من حسابك.</p>
- <div class="status" id="serviceStatus" role="status"></div>
-</section>
+
 \n<button class="save" id="save">حفظ إعداداتي</button><div class="status" id="status" role="status"></div>
 <div class="note">🔒 خصوصيتك مهمة: كل مستخدم يستطيع قراءة وتعديل إعداداته الخاصة فقط، ولا يستطيع المستخدمون الآخرون الاطلاع عليها.</div>
 </div>
@@ -168,37 +143,7 @@ $("save").onclick=async()=>{
 };
 
 
-// Seller premium services: WhatsApp requests only; activation remains owner-managed.
-const SERVICE_WHATSAPP_NUMBER="212648815665";
-const SERVICE_PRICES={verify:29,feature:{7:10,14:15,30:25}};
-let serviceProfile=null,serviceListings=[];
-const serviceCopy={
- ar:{heading:"⭐ خدمات البائع المميزة",intro:"اختر الخدمة التي تناسبك، تعرّف على السعر، ثم أرسل طلبك إلينا عبر WhatsApp. يتم التفعيل بعد تأكيد التحويل.",verifyTitle:"🛡️ توثيق الحساب",verifyDesc:"شارة توثيق بجانب اسمك لتعزيز ثقة المشترين بحسابك.",verifyBtn:"اطلب توثيق الحساب عبر WhatsApp",featureTitle:"📌 تثبيت الإعلان",featureDesc:"اختر إعلاناً ومدة التثبيت المناسبة ليحصل على إبراز أكبر.",listingPlaceholder:"اختر الإعلان الذي تريد تثبيته",duration7:"7 أيام — 10 DH",duration14:"14 يوماً — 15 DH",duration30:"30 يوماً — 25 DH",featureBtn:"اطلب تثبيت الإعلان عبر WhatsApp",note:"الدفع يتم بالاتفاق مع إدارة Souki عبر WhatsApp. لا يتم خصم أي مبلغ تلقائياً من حسابك.",loading:"جارٍ تحميل إعلاناتك...",empty:"ليس لديك إعلانات نشطة لتثبيتها حالياً.",select:"اختر إعلاناً أولاً.",verifyMessage:"مرحباً، أريد طلب توثيق حسابي في Souki. السعر: 29 درهماً. رابط حسابي: ",featureMessage:"مرحباً، أريد طلب تثبيت إعلاني في Souki. الإعلان: ",duration:"المدة: ",price:"السعر: ",days:"أيام",error:"تعذر تحميل إعلاناتك حالياً."},
- fr:{heading:"⭐ Services premium vendeur",intro:"Choisissez un service, consultez son prix puis envoyez votre demande sur WhatsApp. L’activation se fait après confirmation du transfert.",verifyTitle:"🛡️ Vérification du compte",verifyDesc:"Un badge à côté de votre nom pour renforcer la confiance des acheteurs.",verifyBtn:"Demander la vérification sur WhatsApp",featureTitle:"📌 Mise en avant d’une annonce",featureDesc:"Choisissez une annonce et une durée pour la mettre en avant.",listingPlaceholder:"Choisissez l’annonce à mettre en avant",duration7:"7 jours — 10 DH",duration14:"14 jours — 15 DH",duration30:"30 jours — 25 DH",featureBtn:"Demander la mise en avant sur WhatsApp",note:"Le paiement est convenu avec l’équipe Souki sur WhatsApp. Aucun montant n’est prélevé automatiquement.",loading:"Chargement de vos annonces…",empty:"Aucune annonce active à mettre en avant.",select:"Choisissez d’abord une annonce.",verifyMessage:"Bonjour, je souhaite demander la vérification de mon compte Souki. Prix : 29 DH. Mon profil : ",featureMessage:"Bonjour, je souhaite mettre en avant mon annonce Souki : ",duration:"Durée : ",price:"Prix : ",days:"jours",error:"Impossible de charger vos annonces."},
- en:{heading:"⭐ Seller premium services",intro:"Choose a service, review its price, then send your request through WhatsApp. The service is activated after the transfer is confirmed.",verifyTitle:"🛡️ Account verification",verifyDesc:"A verification badge beside your name to help buyers trust your account.",verifyBtn:"Request verification on WhatsApp",featureTitle:"📌 Feature an ad",featureDesc:"Choose an ad and a duration to give it extra visibility.",listingPlaceholder:"Choose the ad to feature",duration7:"7 days — 10 DH",duration14:"14 days — 15 DH",duration30:"30 days — 25 DH",featureBtn:"Request featured placement on WhatsApp",note:"Payment is arranged with the Souki team through WhatsApp. No money is charged automatically.",loading:"Loading your ads…",empty:"You have no active ads to feature right now.",select:"Please choose an ad first.",verifyMessage:"Hello, I would like to request verification for my Souki account. Price: 29 DH. My profile: ",featureMessage:"Hello, I would like to feature my Souki listing: ",duration:"Duration: ",price:"Price: ",days:"days",error:"Could not load your ads right now."}
-};
-function serviceLanguage(){const lang=localStorage.getItem("souki-language")||document.documentElement.lang||"ar";return serviceCopy[lang]?lang:"ar"}
-function setServiceText(){const c=serviceCopy[serviceLanguage()];for(const [id,key] of [["serviceHeading","heading"],["serviceIntro","intro"],["verifyTitle","verifyTitle"],["verifyDesc","verifyDesc"],["requestVerification","verifyBtn"],["featureTitle","featureTitle"],["featureDesc","featureDesc"],["requestFeature","featureBtn"],["serviceNote","note"]])$(id).textContent=c[key];$("featureDuration").options[0].textContent=c.duration7;$("featureDuration").options[1].textContent=c.duration14;$("featureDuration").options[2].textContent=c.duration30;$("serviceListing").setAttribute("aria-label",c.listingPlaceholder)}
-function sellerProfileUrl(){if(serviceProfile?.username)return "https://mysouki.com/seller.html?username="+encodeURIComponent(serviceProfile.username);return "https://mysouki.com/seller.html?id="+encodeURIComponent(user.id)}
-function openServiceWhatsApp(message){const url="https://wa.me/"+SERVICE_WHATSAPP_NUMBER+"?text="+encodeURIComponent(message);window.open(url,"_blank","noopener,noreferrer")}
-$("language").addEventListener("change",()=>setServiceText());
-async function loadSellerServices(){
- $("sellerServices").hidden=false;setServiceText();
- const c=serviceCopy[serviceLanguage()];$("serviceListing").innerHTML='<option value="">'+c.loading+'</option>';
- const [profileResult,adsResult]=await Promise.all([
-  db.from("profiles").select("username,display_name").eq("id",user.id).maybeSingle(),
-  db.from("listings").select("id,title,status").eq("seller_id",user.id).eq("status","active").order("created_at",{ascending:false})
- ]);
- if(profileResult.error)console.warn("Seller services profile:",profileResult.error);else serviceProfile=profileResult.data;
- if(adsResult.error){console.warn("Seller services listings:",adsResult.error);$("serviceListing").innerHTML='<option value="">'+c.error+'</option>';$("requestFeature").disabled=true;return}
- serviceListings=adsResult.data||[];
- if(!serviceListings.length){$("serviceListing").innerHTML='<option value="">'+c.empty+'</option>';$("requestFeature").disabled=true;return}
- $("serviceListing").innerHTML='<option value="">'+c.listingPlaceholder+'</option>'+serviceListings.map(ad=>'<option value="'+String(ad.id).replace(/[&<>"']/g," ")+'">'+String(ad.title||"Souki listing").replace(/[&<>"']/g," ")+'</option>').join("");
- $("requestFeature").disabled=false;
-}
-$("requestVerification").addEventListener("click",()=>{const c=serviceCopy[serviceLanguage()];openServiceWhatsApp(c.verifyMessage+sellerProfileUrl())});
-$("requestFeature").addEventListener("click",()=>{const c=serviceCopy[serviceLanguage()],id=$("serviceListing").value,ad=serviceListings.find(item=>String(item.id)===id);if(!ad){$("serviceStatus").textContent=c.select;return}const days=Number($("featureDuration").value),price=SERVICE_PRICES.feature[days],url="https://mysouki.com/listing.html?id="+encodeURIComponent(ad.id);openServiceWhatsApp(c.featureMessage+ad.title+" — "+url+". "+c.duration+days+" "+c.days+". "+c.price+price+" DH.")});
-\ninit().then(()=>loadSellerServices()).catch(e=>{$("loading").textContent="حدث خطأ أثناء تحميل الصفحة. أعد المحاولة."});
+.catch(e=>{$("loading").textContent="حدث خطأ أثناء تحميل الصفحة. أعد المحاولة."});
 window.soukiRefreshPage=async()=>{if(settingsDirty)return;await init();};
 </script><script type="module" src="native-auth.js?v=6"></script><script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script>
   <script src="pull-to-refresh.js?v=3"></script>
