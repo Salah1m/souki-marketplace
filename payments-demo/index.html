@@ -20,6 +20,27 @@ main{max-width:900px;margin:18px auto;padding:0 14px 42px}.hero{background:linea
 .owner-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.owner-actions button{border:0;border-radius:9px;padding:8px 11px;font:inherit;font-size:12px;font-weight:850;cursor:pointer}.mini-toggle{background:#edf5ef;color:#17613a}.mini-danger{background:#fff0ef;color:#b42318}.mini-edit{background:#edf3ff;color:#2856a6}.order small{color:var(--muted)}
 .method-choice{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;text-align:right}.method-choice.selected{border:2px solid var(--green);background:#f3faf5}.method-choice strong{font-size:14px}.method-choice small{display:block;color:var(--muted);margin-top:3px}.copy-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid #e8eee9}.copy-row:last-child{border-bottom:0}.copy-btn{border:0;border-radius:8px;padding:6px 10px;background:#e8f4ec;color:#087443;font:inherit;font-size:12px;font-weight:850;cursor:pointer;white-space:nowrap}.method-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
 @media(max-width:420px){.method-list{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.role{gap:3px}.role button{padding:8px 9px;font-size:12px}}
+
+.owner-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.owner-stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:11px 8px;text-align:center;min-width:0}
+.owner-stat strong{display:block;font-size:22px;color:var(--green);font-weight:950;line-height:1.3}
+.owner-stat span{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.owner-section{background:#fff;border:1px solid var(--line);border-radius:16px;margin:10px 0;overflow:hidden}
+.owner-section summary{list-style:none;display:flex;align-items:center;gap:9px;padding:15px;cursor:pointer;font-weight:900}
+.owner-section summary::-webkit-details-marker{display:none}
+.owner-section summary:after{content:"＋";margin-right:auto;color:var(--green);font-size:18px;font-weight:700}
+.owner-section[open] summary:after{content:"−"}
+.owner-section-icon{font-size:21px}
+.owner-section-title{font-size:15px}
+.owner-section-meta{font-size:11px;color:var(--muted);font-weight:500;margin-right:auto}
+.owner-section-body{padding:0 12px 14px;border-top:1px solid #edf1ee}
+.owner-section-body>.orders{margin-top:11px}
+.owner-add-form{background:#f7faf8;border:1px solid var(--line);border-radius:13px;padding:12px;margin-top:12px}
+.owner-add-form h4{margin:0 0 11px;font-size:14px}
+.owner-section .order{padding:12px}
+.owner-section .order p{font-size:13px}
+.owner-section .actions{margin-top:10px}
+@media(max-width:520px){.owner-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.owner-section summary{padding:13px 11px}.owner-section-meta{font-size:10px}.owner-section-title{font-size:14px}}
 </style>
 </head>
 <body>
@@ -60,36 +81,63 @@ main{max-width:900px;margin:18px auto;padding:0 14px 42px}.hero{background:linea
 </section>
 
 <section id="ownerView" class="hidden">
- <div class="section-head"><div><h2>مركز تحكم المالك</h2><div class="muted">إدارة تجريبية للخدمات ووسائل التحويل ومشرفي الدفع وسجل العمليات.</div></div></div>
- <div class="notice">هذه صلاحيات محاكاة فقط داخل المتصفح. لا تغيّر إعدادات Souki الحقيقية ولا تعيّن مشرفين فعليين.</div>
- <div class="card panel">
-  <h3>إدارة الخدمات والأسعار</h3><div class="muted">يمكنك تعديل اسم الخدمة وسعرها ووصفها وتفعيلها أو إيقافها.</div>
-  <div id="ownerServices" class="orders" style="margin-top:12px"></div>
-  <div class="form-grid" style="margin-top:14px">
-   <div class="field"><label for="newServiceName">اسم خدمة جديدة</label><input id="newServiceName" placeholder="مثال: تمييز الإعلان"></div>
-   <div class="field"><label for="newServicePrice">السعر بالدرهم</label><input id="newServicePrice" type="number" min="1" step="1" placeholder="مثال: 30"></div>
-   <div class="field full"><label for="newServiceDesc">وصف الخدمة</label><input id="newServiceDesc" placeholder="وصف مختصر يظهر للعميل"></div>
-  </div><div class="actions"><button class="primary" id="addService" type="button">إضافة خدمة تجريبية</button></div>
+ <div class="section-head"><div><h2>مركز تحكم المالك</h2><div class="muted">إدارة مختصرة ومنظمة لجميع إعدادات الدفع.</div></div></div>
+ <div class="notice">هذه صلاحيات محاكاة داخل المتصفح فقط. لا تغيّر إعدادات Souki الحقيقية ولا تعيّن مشرفين فعليين.</div>
+ <div class="owner-stats">
+  <div class="owner-stat"><strong id="ownerServiceCount">0</strong><span>الخدمات النشطة</span></div>
+  <div class="owner-stat"><strong id="ownerMethodCount">0</strong><span>وسائل التحويل</span></div>
+  <div class="owner-stat"><strong id="ownerReviewerCount">0</strong><span>مشرفو الدفع</span></div>
+  <div class="owner-stat"><strong id="ownerPendingCount">0</strong><span>طلبات معلقة</span></div>
  </div>
- <div class="card panel">
-  <h3>إدارة وسائل التحويل</h3><div id="ownerMethods" class="orders" style="margin-top:12px"></div>
-  <div class="form-grid" style="margin-top:14px">
-   <div class="field"><label for="methodName">اسم وسيلة التحويل</label><input id="methodName" placeholder="مثال: تحويل بنكي"></div>
-   <div class="field"><label for="methodBeneficiary">اسم المستفيد</label><input id="methodBeneficiary" placeholder="اسم تجريبي"></div>
-   <div class="field"><label for="methodAccount">رقم الحساب التجريبي</label><input id="methodAccount" placeholder="بيانات وهمية فقط"></div>
-   <div class="field"><label for="methodInstructions">تعليمات التحويل</label><input id="methodInstructions" placeholder="تعليمات للعميل"></div>
-  </div><div class="actions"><button class="primary" id="addMethod" type="button">إضافة وسيلة تحويل</button></div>
- </div>
- <div class="card panel">
-  <h3>إدارة مشرفي الدفع</h3><div class="muted">أضف أو أوقف حسابات تجريبية لمراجعي الدفع. لا تمنح هذه القائمة أي صلاحية حقيقية.</div>
-  <div id="ownerReviewers" class="orders" style="margin-top:12px"></div>
-  <div class="form-grid" style="margin-top:14px"><div class="field"><label for="reviewerEmail">بريد المشرف التجريبي</label><input id="reviewerEmail" type="email" placeholder="reviewer@example.test"></div></div>
-  <div class="actions"><button class="primary" id="addReviewer" type="button">إضافة مشرف تجريبي</button></div>
- </div>
- <div class="card panel">
-  <h3>جميع طلبات الدفع وسجل العمليات</h3><div id="ownerOrders" class="orders" style="margin-top:12px"></div>
-  <h3 style="margin-top:20px">سجل التدقيق التجريبي</h3><div id="auditLog" class="orders" style="margin-top:12px"></div>
- </div>
+ <details class="owner-section" open>
+  <summary><span class="owner-section-icon">🛍️</span><span class="owner-section-title">الخدمات والأسعار</span><span class="owner-section-meta" id="ownerServicesMeta">إدارة الخدمات</span></summary>
+  <div class="owner-section-body">
+   <div id="ownerServices" class="orders"></div>
+   <div class="owner-add-form">
+    <h4>إضافة خدمة جديدة</h4>
+    <div class="form-grid">
+     <div class="field"><label for="newServiceName">اسم الخدمة</label><input id="newServiceName" placeholder="مثال: تمييز الإعلان"></div>
+     <div class="field"><label for="newServicePrice">السعر بالدرهم</label><input id="newServicePrice" type="number" min="1" step="1" placeholder="مثال: 30"></div>
+     <div class="field full"><label for="newServiceDesc">وصف الخدمة</label><input id="newServiceDesc" placeholder="وصف مختصر يظهر للعميل"></div>
+    </div><div class="actions"><button class="primary" id="addService" type="button">إضافة خدمة</button></div>
+   </div>
+  </div>
+ </details>
+ <details class="owner-section">
+  <summary><span class="owner-section-icon">🏦</span><span class="owner-section-title">وسائل التحويل</span><span class="owner-section-meta" id="ownerMethodsMeta">إدارة الحسابات</span></summary>
+  <div class="owner-section-body">
+   <div id="ownerMethods" class="orders"></div>
+   <div class="owner-add-form">
+    <h4>إضافة وسيلة تحويل</h4>
+    <div class="form-grid">
+     <div class="field"><label for="methodName">اسم الوسيلة</label><input id="methodName" placeholder="مثال: تحويل بنكي"></div>
+     <div class="field"><label for="methodBeneficiary">اسم المستفيد</label><input id="methodBeneficiary" placeholder="اسم المستفيد"></div>
+     <div class="field"><label for="methodAccount">رقم الحساب</label><input id="methodAccount" placeholder="رقم الحساب"></div>
+     <div class="field"><label for="methodInstructions">تعليمات التحويل</label><input id="methodInstructions" placeholder="تعليمات للعميل"></div>
+    </div><div class="actions"><button class="primary" id="addMethod" type="button">إضافة وسيلة تحويل</button></div>
+   </div>
+  </div>
+ </details>
+ <details class="owner-section">
+  <summary><span class="owner-section-icon">👥</span><span class="owner-section-title">مشرفو الدفع</span><span class="owner-section-meta" id="ownerReviewersMeta">إدارة المشرفين</span></summary>
+  <div class="owner-section-body">
+   <div class="muted">هذه قائمة تجريبية ولا تمنح صلاحيات حقيقية.</div>
+   <div id="ownerReviewers" class="orders"></div>
+   <div class="owner-add-form">
+    <h4>إضافة مشرف دفع</h4>
+    <div class="field"><label for="reviewerEmail">البريد الإلكتروني</label><input id="reviewerEmail" type="email" placeholder="reviewer@example.test"></div>
+    <div class="actions"><button class="primary" id="addReviewer" type="button">إضافة مشرف</button></div>
+   </div>
+  </div>
+ </details>
+ <details class="owner-section">
+  <summary><span class="owner-section-icon">🧾</span><span class="owner-section-title">طلبات الدفع</span><span class="owner-section-meta" id="ownerOrdersMeta">متابعة الطلبات</span></summary>
+  <div class="owner-section-body"><div id="ownerOrders" class="orders"></div></div>
+ </details>
+ <details class="owner-section">
+  <summary><span class="owner-section-icon">📋</span><span class="owner-section-title">سجل العمليات</span><span class="owner-section-meta" id="ownerAuditMeta">آخر التغييرات</span></summary>
+  <div class="owner-section-body"><div id="auditLog" class="orders"></div></div>
+ </details>
 </section>
 
 <div class="footer">Souki • تجربة واجهة الدفع اليدوي • لا تستخدم بيانات أو إيصالات حقيقية</div>
@@ -154,6 +202,16 @@ main{max-width:900px;margin:18px auto;padding:0 14px 42px}.hero{background:linea
   document.querySelectorAll("[data-reject]").forEach(b=>b.addEventListener("click",()=>{const reason=prompt("اكتب سبب الرفض التجريبي:");if(reason===null)return;if(!reason.trim()){toast("سبب الرفض مطلوب.");return;}decide(b.dataset.reject,"rejected",reason.trim());}));
  }
  function renderOwner(){
+  $("ownerServiceCount").textContent=config.services.filter(s=>s.active).length;
+  $("ownerMethodCount").textContent=config.methods.filter(m=>m.active).length;
+  $("ownerReviewerCount").textContent=config.reviewers.filter(r=>r.active).length;
+  $("ownerPendingCount").textContent=orders.filter(o=>o.status==="pending").length;
+  $("ownerServicesMeta").textContent=config.services.length+" خدمة";
+  $("ownerMethodsMeta").textContent=config.methods.length+" وسيلة";
+  $("ownerReviewersMeta").textContent=config.reviewers.length+" مشرف";
+  $("ownerOrdersMeta").textContent=orders.length+" طلب";
+  $("ownerAuditMeta").textContent=audit.length+" عملية";
+
   $("ownerServices").innerHTML=config.services.map(s=>'<article class="order"><div class="order-top"><h3>'+esc(s.icon||"🛍️")+' '+esc(s.name)+'</h3><span class="tag">'+(s.active?"نشطة":"متوقفة")+'</span></div><p>'+esc(s.desc)+'<br>السعر: '+s.price+' د.م</p><div class="owner-actions"><button class="mini-edit" data-service-edit="'+esc(s.id)+'">تعديل</button><button class="mini-toggle" data-service-toggle="'+esc(s.id)+'">'+(s.active?"إيقاف":"تفعيل")+'</button></div></article>').join("");
   $("ownerMethods").innerHTML=config.methods.map(m=>'<article class="order"><div class="order-top"><h3>'+esc(m.name)+'</h3><span class="tag">'+(m.active?"نشطة":"متوقفة")+'</span></div><p>المستفيد: '+esc(m.beneficiary)+'<br>الحساب: '+esc(m.account)+'<br>التعليمات: '+esc(m.instructions)+'</p><div class="owner-actions"><button class="mini-edit" data-method-edit="'+esc(m.id)+'">تعديل</button><button class="mini-toggle" data-method-toggle="'+esc(m.id)+'">'+(m.active?"إيقاف":"تفعيل")+'</button></div></article>').join("")||'<div class="empty">لم تضف وسيلة تحويل بعد.</div>';
   $("ownerReviewers").innerHTML=config.reviewers.map((r,i)=>'<article class="order"><div class="order-top"><h3>'+esc(r.email)+'</h3><span class="tag">'+(r.active?"مفعّل":"موقوف")+'</span></div><div class="owner-actions"><button class="mini-toggle" data-reviewer-toggle="'+i+'">'+(r.active?"إيقاف الصلاحية التجريبية":"إعادة التفعيل")+'</button></div></article>').join("")||'<div class="empty">لا يوجد مشرفون تجريبيون.</div>';
