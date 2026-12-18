@@ -9,6 +9,18 @@ const RESERVED = new Set([
 ]);
 
 export async function onRequest(context) {
+  // Recover the legacy/misrouted services link instead of treating "services"
+  // as a seller username. This is intentionally limited to this exact route.
+  const incoming = new URL(context.request.url);
+  if (
+    incoming.pathname.replace(/\\/+$/, "") === "/seller" &&
+    incoming.searchParams.get("username")?.trim().toLowerCase() === "services"
+  ) {
+    incoming.pathname = "/services.html";
+    incoming.search = "";
+    return Response.redirect(incoming.toString(), 302);
+  }
+
   const response = await context.next();
 
   if (response.status !== 404) return response;
