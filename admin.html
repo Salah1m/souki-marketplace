@@ -453,7 +453,6 @@ function showFeatureDurationModal(prices){
   overlay.querySelector(".feature-duration-confirm").addEventListener("click",()=>{
    const option=options.find(o=>o.days===selected);
    if(!option)return;
-   if(!confirm("تأكيد تثبيت الإعلان لمدة "+option.days+" يوماً مقابل "+option.price+" DH؟"))return;
    finish({days:option.days,price:option.price});
   });
   document.addEventListener("keydown",onKey);
