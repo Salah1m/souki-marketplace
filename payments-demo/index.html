@@ -41,6 +41,16 @@ main{max-width:900px;margin:18px auto;padding:0 14px 42px}.hero{background:linea
 .owner-section .order p{font-size:13px}
 .owner-section .actions{margin-top:10px}
 @media(max-width:520px){.owner-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.owner-section summary{padding:13px 11px}.owner-section-meta{font-size:10px}.owner-section-title{font-size:14px}}
+
+.review-order{background:#fff;border:1px solid var(--line);border-radius:14px;margin:9px 0;overflow:hidden}
+.review-order summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;cursor:pointer}
+.review-order summary::-webkit-details-marker{display:none}
+.review-order summary strong{display:block;font-size:14px}
+.review-order summary small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.review-order-body{padding:0 14px 14px;border-top:1px solid #edf1ee}
+.review-order-body p{font-size:13px;line-height:1.8;color:var(--muted)}
+.reviewer-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:520px){.review-order summary{padding:12px}.review-order-body{padding:0 12px 12px}}
 </style>
 </head>
 <body>
@@ -75,8 +85,14 @@ main{max-width:900px;margin:18px auto;padding:0 14px 42px}.hero{background:linea
 </section>
 
 <section id="reviewerView" class="hidden">
- <div class="section-head"><div><h2>لوحة مراجعة المدفوعات</h2><div class="muted">واجهة توضيحية لمشرف الدفع — لا تمنح صلاحيات حقيقية</div></div></div>
- <div class="notice">في النظام الحقيقي ستُحمى هذه الصفحة بتفويض خادمي. هنا يمكنك فقط تجربة قبول ورفض الطلبات الوهمية.</div>
+ <div class="section-head"><div><h2>مراجعة طلبات الدفع</h2><div class="muted">مراجعة الطلبات التجريبية واتخاذ القرار.</div></div></div>
+ <div class="notice">واجهة محاكاة فقط. في النظام الحقيقي ستُحدد صلاحيات المراجع من الخادم.</div>
+ <div class="owner-stats reviewer-stats">
+  <div class="owner-stat"><strong id="reviewPendingCount">0</strong><span>بانتظار المراجعة</span></div>
+  <div class="owner-stat"><strong id="reviewApprovedCount">0</strong><span>مقبولة</span></div>
+  <div class="owner-stat"><strong id="reviewRejectedCount">0</strong><span>مرفوضة</span></div>
+ </div>
+ <div class="section-head"><div><h3>قائمة الطلبات</h3><div class="muted">افتح الطلب لعرض التفاصيل ومراجعته.</div></div></div>
  <div id="reviewOrders" class="orders"></div>
 </section>
 
@@ -197,7 +213,10 @@ main{max-width:900px;margin:18px auto;padding:0 14px 42px}.hero{background:linea
   $("entitlements").innerHTML=approved.length?'<h3 style="margin:0 0 8px">الخدمات المفعّلة في المحاكاة</h3><p class="muted" style="margin:0">'+approved.map(o=>esc(o.name)+" ("+esc(o.id)+")").join("، ")+'</p><div class="tag" style="margin-top:10px">تفعيل وهمي داخل هذه الصفحة فقط</div>':"";
  }
  function renderReviewer(){
-  $("reviewOrders").innerHTML=orders.length?orders.map(o=>'<article class="order"><div class="order-top"><h3>'+esc(o.name)+' • '+esc(o.id)+'</h3>'+status(o)+'</div><p>المبلغ: '+o.amount+' د.م · صاحب الطلب: عميل تجريبي<br>مرجع التحويل: '+esc(o.ref)+'<br>وسيلة التحويل: '+esc(o.methodName||"—")+'<br>المرفق: '+(o.fileName?esc(o.fileName):"لا يوجد")+(o.note?'<br>ملاحظة: '+esc(o.note):"")+(o.reason?'<br>سبب الرفض: '+esc(o.reason):"")+'</p>'+(o.status==="pending"?'<div class="review-actions"><button class="primary" data-approve="'+esc(o.id)+'">قبول وتفعيل تجريبي</button><button class="danger" data-reject="'+esc(o.id)+'">رفض الطلب</button></div>':"")+'</article>').join(""):'<div class="empty">لا توجد طلبات للمراجعة. أرسل طلباً من تبويب العميل أولاً.</div>';
+  $("reviewPendingCount").textContent=orders.filter(o=>o.status==="pending").length;
+  $("reviewApprovedCount").textContent=orders.filter(o=>o.status==="approved").length;
+  $("reviewRejectedCount").textContent=orders.filter(o=>o.status==="rejected").length;
+  $("reviewOrders").innerHTML=orders.length?orders.map(o=>'<details class="review-order"><summary><span><strong>'+esc(o.name)+'</strong><small>'+esc(o.id)+' · '+esc(o.created||"")+'</small></span>'+status(o)+'</summary><div class="review-order-body"><p>المبلغ: '+o.amount+' د.م<br>صاحب الطلب: عميل تجريبي<br>مرجع التحويل: '+esc(o.ref)+'<br>وسيلة التحويل: '+esc(o.methodName||"—")+'<br>المرفق: '+(o.fileName?esc(o.fileName):"لا يوجد")+(o.note?'<br>ملاحظة: '+esc(o.note):"")+(o.reason?'<br>سبب الرفض: '+esc(o.reason):"")+'</p>'+(o.status==="pending"?'<div class="review-actions"><button class="primary" data-approve="'+esc(o.id)+'">قبول وتفعيل تجريبي</button><button class="danger" data-reject="'+esc(o.id)+'">رفض الطلب</button></div>':'<div class="muted">تمت مراجعة هذا الطلب.</div>')+'</div></details>').join(""):'<div class="empty">لا توجد طلبات للمراجعة. أرسل طلباً من تبويب العميل أولاً.</div>';
   document.querySelectorAll("[data-approve]").forEach(b=>b.addEventListener("click",()=>decide(b.dataset.approve,"approved")));
   document.querySelectorAll("[data-reject]").forEach(b=>b.addEventListener("click",()=>{const reason=prompt("اكتب سبب الرفض التجريبي:");if(reason===null)return;if(!reason.trim()){toast("سبب الرفض مطلوب.");return;}decide(b.dataset.reject,"rejected",reason.trim());}));
  }
