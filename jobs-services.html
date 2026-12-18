@@ -137,7 +137,7 @@ function render(){
  const columns=Array.from({length:columnCount},()=>[]);
  rows.forEach((x,index)=>{
  const img=Array.isArray(x.image_urls)?x.image_urls[0]:"";
- const thumb=img?categoryThumbnailUrl(img):"/icons/souki.svg";
+ const thumb=img?categoryThumbnailUrl(img):"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
  const loading=index<4?"eager":"lazy";
  const priority=index===0?"high":"auto";
  const safeOriginal=escapeHtml(img);
