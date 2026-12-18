@@ -13,7 +13,7 @@ export async function onRequest(context) {
   // as a seller username. This is intentionally limited to this exact route.
   const incoming = new URL(context.request.url);
   if (
-    incoming.pathname.replace(/\\/+$/, "") === "/seller" &&
+    (incoming.pathname === "/seller" || incoming.pathname === "/seller/") &&
     incoming.searchParams.get("username")?.trim().toLowerCase() === "services"
   ) {
     incoming.pathname = "/services.html";
