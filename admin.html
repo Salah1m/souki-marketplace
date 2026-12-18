@@ -417,7 +417,10 @@ function render(){
   const img=Array.isArray(a.image_urls)&&a.image_urls.length?a.image_urls[0]:"";
   const status=a.status==="hidden"?"مخفي":a.status==="sold"?"مباع":"متاح";
   const statusClass=a.status==="hidden"?"hidden":a.status==="sold"?"sold":"";
-  return '<article class="item"><img class="photo" src="'+esc(img)+'" alt=""><div class="details"><div class="title">'+esc(a.title)+'</div><div class="meta">البائع: '+esc(profiles[a.seller_id]||"مستخدم سوقي")+' · المدينة: '+esc(a.city||"غير محددة")+'<br>السعر: '+esc(a.price)+' درهم · المبيعات: '+esc(a.sales_count||0)+'</div><span class="status '+statusClass+'">'+status+'</span><div class="actions"><button class="edit" data-edit="'+esc(a.id)+'">تعديل الإعلان</button>'+(a.is_featured?'<button class="feature" data-feature="'+esc(a.id)+'" data-next="false">📌 إلغاء التثبيت</button>':'<button class="feature" data-feature="'+esc(a.id)+'" data-next="true">📌 تثبيت الإعلان</button>')+''+(a.status==="hidden"?'<button class="toggle" data-toggle="'+esc(a.id)+'" data-next="active">إعادة إظهار الإعلان</button>':a.status==="active"?'<button class="toggle" data-toggle="'+esc(a.id)+'" data-next="hidden">إخفاء الإعلان</button>':'')+'<button class="del" data-delete="'+esc(a.id)+'">حذف نهائياً</button></div></div></article>';
+  const featuredActive=!!a.is_featured&&(!a.featured_until||new Date(a.featured_until).getTime()>Date.now());
+  const remaining=featuredActive&&a.featured_until?Math.max(0,new Date(a.featured_until).getTime()-Date.now()):0;
+  const countdown=remaining?'<div class="meta" style="color:#0b8b59;font-weight:700;margin-top:6px">⏳ متبقي: '+Math.floor(remaining/86400000)+' يوم · '+Math.floor((remaining%86400000)/3600000)+' ساعة · '+Math.floor((remaining%3600000)/60000)+' دقيقة</div>':(featuredActive?'<div class="meta" style="color:#0b8b59;font-weight:700;margin-top:6px">📌 تثبيت يدوي بلا تاريخ انتهاء</div>':'');
+  return '<article class="item"><img class="photo" src="'+esc(img)+'" alt=""><div class="details"><div class="title">'+esc(a.title)+'</div><div class="meta">البائع: '+esc(profiles[a.seller_id]||"مستخدم سوقي")+' · المدينة: '+esc(a.city||"غير محددة")+'<br>السعر: '+esc(a.price)+' درهم · المبيعات: '+esc(a.sales_count||0)+'</div><span class="status '+statusClass+'">'+status+'</span>'+countdown+'<div class="actions"><button class="edit" data-edit="'+esc(a.id)+'">تعديل الإعلان</button>'+(featuredActive?'<button class="feature" data-feature="'+esc(a.id)+'" data-next="false">📌 إلغاء التثبيت</button>':'<button class="feature" data-feature="'+esc(a.id)+'" data-next="true">📌 تثبيت الإعلان</button>')+''+(a.status==="hidden"?'<button class="toggle" data-toggle="'+esc(a.id)+'" data-next="active">إعادة إظهار الإعلان</button>':a.status==="active"?'<button class="toggle" data-toggle="'+esc(a.id)+'" data-next="hidden">إخفاء الإعلان</button>':'')+'<button class="del" data-delete="'+esc(a.id)+'">حذف نهائياً</button></div></div></article>';
  }).join("");
 }
 $("search").addEventListener("input",render);$("filter").addEventListener("change",render);
@@ -426,11 +429,22 @@ $("list").addEventListener("click",async e=>{
  if(feature){
   const a=ads.find(x=>x.id===feature.dataset.feature);if(!a)return;
   const next=feature.dataset.next==="true";
-  if(!confirm(next?"هل تريد تثبيت هذا الإعلان في أعلى السوق؟":"هل تريد إلغاء تثبيت هذا الإعلان؟"))return;
+  let days=0,featuredUntil=null;
+  if(next){
+   const {data:prices}=await db.from("service_controls").select("featuring_enabled,feature_7_days_price,feature_14_days_price,feature_30_days_price").eq("id",true).maybeSingle();
+   if(prices?.featuring_enabled===false){alert("خدمة تثبيت الإعلان غير متاحة حالياً.");return}
+   const choice=prompt("اختر مدة تثبيت الإعلان بالأيام:\\n1 = 7 أيام ("+(prices?.feature_7_days_price??10)+" DH)\\n2 = 14 يوماً ("+(prices?.feature_14_days_price??15)+" DH)\\n3 = 30 يوماً ("+(prices?.feature_30_days_price??25)+" DH)\\n\\nاكتب 7 أو 14 أو 30:", "7");
+   if(choice===null)return;
+   days=Number(choice);
+   if(![7,14,30].includes(days)){alert("المدة غير صحيحة. اختر 7 أو 14 أو 30 يوماً.");return}
+   featuredUntil=new Date(Date.now()+days*86400000).toISOString();
+   const price=days===7?(prices?.feature_7_days_price??10):days===14?(prices?.feature_14_days_price??15):(prices?.feature_30_days_price??25);
+   if(!confirm("تثبيت الإعلان لمدة "+days+" يوماً مقابل "+price+" DH؟"))return;
+  }else if(!confirm("هل تريد إلغاء تثبيت هذا الإعلان؟"))return;
   feature.disabled=true;
-  const {error}=await db.from("listings").update({is_featured:next,featured_at:next?new Date().toISOString():null,updated_at:new Date().toISOString()}).eq("id",a.id);
+  const {error}=await db.from("listings").update({is_featured:next,featured_at:next?new Date().toISOString():null,featured_until:next?featuredUntil:null,updated_at:new Date().toISOString()}).eq("id",a.id);
   if(error){alert("تعذر تغيير حالة التثبيت: "+error.message);feature.disabled=false;return}
-  await loadAds();alert(next?"تم تثبيت الإعلان وسيظهر أولاً في السوق.":"تم إلغاء تثبيت الإعلان.");
+  await loadAds();alert(next?"تم تثبيت الإعلان لمدة "+days+" يوماً، وسيُلغى التثبيت تلقائياً عند انتهاء المدة.":"تم إلغاء تثبيت الإعلان.");
  }else if(edit){
   const a=ads.find(x=>x.id===edit.dataset.edit);if(!a)return;
   const title=prompt("عنوان الإعلان:",a.title||"");if(title===null)return;
