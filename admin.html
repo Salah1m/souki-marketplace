@@ -144,6 +144,39 @@ html[data-souki-theme="dark"] .item,html[data-souki-theme="dark"] .report-item{b
 #serviceControlsPanel .service-control-row input[type=checkbox]:checked::after{transform:translateX(20px);background:#fff}
 #serviceControlsPanel .service-control-row input[type=checkbox]:not(:checked)::after{transform:translateX(0);background:#dce8df}
 @media(max-width:600px){#serviceControlsPanel .service-controls-toggle strong{font-size:18px}#serviceControlsPanel .service-controls-toggle small{font-size:12px}}
+
+/* Match the premium-services admin panel to the saved light theme. */
+html[data-souki-theme="light"] #serviceControlsPanel{
+ background:linear-gradient(145deg,#ffffff,#f3faf5)!important;
+ border:1px solid #dce9df!important;
+ box-shadow:0 8px 24px #153b2210!important;
+}
+html[data-souki-theme="light"] #serviceControlsPanel .section-heading h2,
+html[data-souki-theme="light"] #serviceControlsPanel .service-controls-toggle strong{color:#183b29!important}
+html[data-souki-theme="light"] #serviceControlsPanel .section-heading p,
+html[data-souki-theme="light"] #serviceControlsPanel .service-controls-toggle small{color:#718176!important}
+html[data-souki-theme="light"] #serviceControlsPanel .section-kicker{color:#168354!important}
+html[data-souki-theme="light"] #serviceControlsPanel .service-controls-chevron{background:#e8f5ec!important;border-color:#cfe3d5!important;color:#087443!important}
+html[data-souki-theme="light"] #serviceControlsPanel .service-controls-toggle[aria-expanded="true"] .service-controls-chevron{background:#087b4b!important;color:#fff!important}
+html[data-souki-theme="light"] #serviceControlsPanel .service-control-row{
+ background:linear-gradient(135deg,#ffffff,#f4faf6)!important;
+ border-color:#dce9df!important;color:#183326!important;
+ box-shadow:0 2px 8px #173b2208!important;
+}
+html[data-souki-theme="light"] #serviceControlsPanel .service-control-row strong{color:#183326!important}
+html[data-souki-theme="light"] #serviceControlsPanel .service-control-row small{color:#718176!important}
+html[data-souki-theme="light"] #serviceControlsPanel .service-control-row input[type="number"]{
+ background:#ffffff!important;color:#183326!important;border-color:#cfe0d4!important;
+ box-shadow:inset 0 1px 3px #1833260b!important;
+}
+html[data-souki-theme="light"] #serviceControlsPanel .service-control-row input[type="checkbox"]:not(:checked){
+ background:#e2eae4!important;border-color:#c4d2c8!important;
+}
+html[data-souki-theme="light"] #serviceControlsPanel .service-control-row input[type="checkbox"]:not(:checked)::after{background:#ffffff!important}
+html[data-souki-theme="light"] #serviceControlsPanel .service-control-row input[type="checkbox"]:checked{
+ background:#0b9257!important;border-color:#0b9257!important;
+}
+html[data-souki-theme="light"] #serviceControlsPanel .service-controls-status{color:#087443!important}
 </style><script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
 <link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script></head>
 <body>
