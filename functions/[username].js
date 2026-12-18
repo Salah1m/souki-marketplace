@@ -4,7 +4,7 @@ const RESERVED_PATHS = new Set([
   "account", "add-listing", "admin-announcements", "admin-new-listings",
   "admin", "analytics", "announcements", "chat", "favorites", "followers",
   "following", "index", "language", "listing", "messages", "native-auth",
-  "notifications", "pull-to-refresh", "seller", "service-worker", "settings",
+  "notifications", "pull-to-refresh", "seller", "service-worker", "services", "settings",
   "support-admin", "support", "terms", "theme", "thumbnail-admin", "users",
   "profile", "login", "logout", "register", "signup", "auth", "api"
 ]);
