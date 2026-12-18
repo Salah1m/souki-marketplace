@@ -177,6 +177,14 @@ html[data-souki-theme="light"] #serviceControlsPanel .service-control-row input[
 }
 html[data-souki-theme="light"] #serviceControlsPanel .service-controls-status{color:#087443!important}
 
+
+/* Professional Souki featured-duration picker */
+.feature-duration-overlay{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(3,18,11,.72);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.feature-duration-dialog{width:min(100%,430px);border:1px solid #315b43;border-radius:22px;overflow:hidden;background:linear-gradient(155deg,#173b29,#10291d);color:#effaf2;box-shadow:0 24px 80px #0008;direction:inherit}
+.feature-duration-head{padding:21px 20px 14px;text-align:center}.feature-duration-icon{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 10px;border-radius:17px;background:#087b4b;font-size:26px;box-shadow:0 8px 20px #007b4940}.feature-duration-head h3{margin:0;font-size:20px;font-weight:900}.feature-duration-head p{margin:7px 0 0;color:#b8d0c0;font-size:13px;line-height:1.7}
+.feature-duration-options{display:grid;gap:10px;padding:8px 17px 16px}.feature-duration-option{display:flex;align-items:center;gap:12px;width:100%;padding:13px;border:1px solid #3b6049;border-radius:15px;background:#1a3828;color:#effaf2;text-align:inherit;font:inherit;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}.feature-duration-option:active{transform:scale(.99)}.feature-duration-option[aria-pressed=true]{border:2px solid #39c887;background:linear-gradient(110deg,#174a32,#20543a);padding:12px;box-shadow:0 0 0 3px #16a36a20}.feature-duration-days{display:grid;place-items:center;flex:0 0 43px;width:43px;height:43px;border-radius:12px;background:#254b35;color:#9be5bb;font-size:17px;font-weight:900}.feature-duration-copy{flex:1;min-width:0}.feature-duration-copy strong{display:block;font-size:15px}.feature-duration-copy small{display:block;margin-top:3px;color:#b0c9b9;font-size:11px}.feature-duration-price{white-space:nowrap;color:#8ee0b2;font-size:17px;font-weight:900;direction:ltr}.feature-duration-check{width:21px;color:#8ee0b2;font-size:18px;font-weight:900;text-align:center}.feature-duration-footer{display:flex;gap:9px;padding:14px 17px 17px;border-top:1px solid #315541;background:#122e20}.feature-duration-footer button{flex:1;min-height:47px;border-radius:12px;font:800 14px system-ui;cursor:pointer}.feature-duration-cancel{border:1px solid #496754;background:#1b3b2a;color:#d7e9dd}.feature-duration-confirm{border:1px solid #1ca86b;background:linear-gradient(110deg,#07945b,#087b4b);color:white;box-shadow:0 6px 16px #007b4930}.feature-duration-confirm:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:420px){.feature-duration-overlay{padding:12px}.feature-duration-dialog{border-radius:19px}.feature-duration-head{padding:18px 15px 11px}.feature-duration-options{padding:7px 12px 13px;gap:8px}.feature-duration-option{padding:11px}.feature-duration-option[aria-pressed=true]{padding:10px}.feature-duration-footer{padding:12px}}
+html[data-souki-theme="light"] .feature-duration-dialog{background:linear-gradient(155deg,#fff,#f0f8f2);color:#183b29;border-color:#d6e8dc}html[data-souki-theme="light"] .feature-duration-head p{color:#718176}html[data-souki-theme="light"] .feature-duration-option{background:#f6fbf7;color:#183b29;border-color:#dce9df}html[data-souki-theme="light"] .feature-duration-option[aria-pressed=true]{background:#e8f8ef;border-color:#16a36a}html[data-souki-theme="light"] .feature-duration-days{background:#e2f3e8;color:#087443}html[data-souki-theme="light"] .feature-duration-copy small{color:#718176}html[data-souki-theme="light"] .feature-duration-price{color:#087b4b}html[data-souki-theme="light"] .feature-duration-footer{background:#f3faf5;border-color:#dce9df}html[data-souki-theme="light"] .feature-duration-cancel{background:#fff;color:#355b43;border-color:#d2e1d6}
 </style><script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
 <link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script></head>
 <body>
@@ -423,6 +431,35 @@ function render(){
   return '<article class="item"><img class="photo" src="'+esc(img)+'" alt=""><div class="details"><div class="title">'+esc(a.title)+'</div><div class="meta">البائع: '+esc(profiles[a.seller_id]||"مستخدم سوقي")+' · المدينة: '+esc(a.city||"غير محددة")+'<br>السعر: '+esc(a.price)+' درهم · المبيعات: '+esc(a.sales_count||0)+'</div><span class="status '+statusClass+'">'+status+'</span>'+countdown+'<div class="actions"><button class="edit" data-edit="'+esc(a.id)+'">تعديل الإعلان</button>'+(featuredActive?'<button class="feature" data-feature="'+esc(a.id)+'" data-next="false">📌 إلغاء التثبيت</button>':'<button class="feature" data-feature="'+esc(a.id)+'" data-next="true">📌 تثبيت الإعلان</button>')+''+(a.status==="hidden"?'<button class="toggle" data-toggle="'+esc(a.id)+'" data-next="active">إعادة إظهار الإعلان</button>':a.status==="active"?'<button class="toggle" data-toggle="'+esc(a.id)+'" data-next="hidden">إخفاء الإعلان</button>':'')+'<button class="del" data-delete="'+esc(a.id)+'">حذف نهائياً</button></div></div></article>';
  }).join("");
 }
+function showFeatureDurationModal(prices){
+ return new Promise(resolve=>{
+  const options=[
+   {days:7,price:Number(prices.feature_7_days_price??10),label:"7 أيام",sub:"تثبيت لمدة أسبوع"},
+   {days:14,price:Number(prices.feature_14_days_price??15),label:"14 يوماً",sub:"تثبيت لمدة أسبوعين"},
+   {days:30,price:Number(prices.feature_30_days_price??25),label:"30 يوماً",sub:"تثبيت لمدة شهر"}
+  ];
+  let selected=7,closed=false;
+  const overlay=document.createElement("div");overlay.className="feature-duration-overlay";
+  overlay.innerHTML='<section class="feature-duration-dialog" role="dialog" aria-modal="true" aria-labelledby="featureDurationTitle"><div class="feature-duration-head"><div class="feature-duration-icon">📌</div><h3 id="featureDurationTitle">تثبيت الإعلان</h3><p>اختر المدة المناسبة لإبراز الإعلان في أعلى السوق.</p></div><div class="feature-duration-options">'+options.map(o=>'<button type="button" class="feature-duration-option" data-days="'+o.days+'" aria-pressed="'+(o.days===selected)+'"><span class="feature-duration-days">'+o.days+'</span><span class="feature-duration-copy"><strong>'+o.label+'</strong><small>'+o.sub+'</small></span><span class="feature-duration-price">'+o.price+' DH</span><span class="feature-duration-check">'+(o.days===selected?'✓':'')+'</span></button>').join("")+'</div><div class="feature-duration-footer"><button type="button" class="feature-duration-cancel">إلغاء</button><button type="button" class="feature-duration-confirm">تأكيد التثبيت</button></div></section>';
+  const finish=value=>{if(closed)return;closed=true;document.removeEventListener("keydown",onKey);overlay.remove();resolve(value)};
+  const onKey=e=>{if(e.key==="Escape")finish(null)};
+  overlay.addEventListener("click",e=>{if(e.target===overlay)finish(null)});
+  overlay.querySelector(".feature-duration-options").addEventListener("click",e=>{
+   const button=e.target.closest("[data-days]");if(!button)return;
+   selected=Number(button.dataset.days);
+   overlay.querySelectorAll("[data-days]").forEach(el=>{const active=Number(el.dataset.days)===selected;el.setAttribute("aria-pressed",String(active));el.querySelector(".feature-duration-check").textContent=active?"✓":""});
+  });
+  overlay.querySelector(".feature-duration-cancel").addEventListener("click",()=>finish(null));
+  overlay.querySelector(".feature-duration-confirm").addEventListener("click",()=>{
+   const option=options.find(o=>o.days===selected);
+   if(!option)return;
+   if(!confirm("تأكيد تثبيت الإعلان لمدة "+option.days+" يوماً مقابل "+option.price+" DH؟"))return;
+   finish({days:option.days,price:option.price});
+  });
+  document.addEventListener("keydown",onKey);
+  document.body.appendChild(overlay);
+ });
+}
 $("search").addEventListener("input",render);$("filter").addEventListener("change",render);
 setInterval(()=>{if(!$("dashboard").classList.contains("hidden"))render()},60000);
 $("list").addEventListener("click",async e=>{
@@ -434,13 +471,10 @@ $("list").addEventListener("click",async e=>{
   if(next){
    const {data:prices}=await db.from("service_controls").select("featuring_enabled,feature_7_days_price,feature_14_days_price,feature_30_days_price").eq("id",true).maybeSingle();
    if(prices?.featuring_enabled===false){alert("خدمة تثبيت الإعلان غير متاحة حالياً.");return}
-   const choice=prompt("اختر مدة تثبيت الإعلان بالأيام:\\n1 = 7 أيام ("+(prices?.feature_7_days_price??10)+" DH)\\n2 = 14 يوماً ("+(prices?.feature_14_days_price??15)+" DH)\\n3 = 30 يوماً ("+(prices?.feature_30_days_price??25)+" DH)\\n\\nاكتب 7 أو 14 أو 30:", "7");
-   if(choice===null)return;
-   days=Number(choice);
-   if(![7,14,30].includes(days)){alert("المدة غير صحيحة. اختر 7 أو 14 أو 30 يوماً.");return}
+   const selected=await showFeatureDurationModal(prices||{});
+   if(!selected)return;
+   days=selected.days;
    featuredUntil=new Date(Date.now()+days*86400000).toISOString();
-   const price=days===7?(prices?.feature_7_days_price??10):days===14?(prices?.feature_14_days_price??15):(prices?.feature_30_days_price??25);
-   if(!confirm("تثبيت الإعلان لمدة "+days+" يوماً مقابل "+price+" DH؟"))return;
   }else if(!confirm("هل تريد إلغاء تثبيت هذا الإعلان؟"))return;
   feature.disabled=true;
   const {error}=await db.from("listings").update({is_featured:next,featured_at:next?new Date().toISOString():null,featured_until:next?featuredUntil:null,updated_at:new Date().toISOString()}).eq("id",a.id);
