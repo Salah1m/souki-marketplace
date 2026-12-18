@@ -386,6 +386,9 @@ $("profileForm").onsubmit=async e=>{e.preventDefault();if(!currentUser)return;co
 try{let avatarUrl=(currentUser.user_metadata||{}).avatar_url||(currentUser.user_metadata||{}).picture||null;const photo=$("photo").files[0];if(photo){const ext=(photo.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";const path=currentUser.id+"/profile/avatar-"+Date.now()+"."+ext;const {error:uploadError}=await db.storage.from("listing-images").upload(path,photo,{contentType:photo.type,upsert:false});if(uploadError)throw uploadError;const {data}=db.storage.from("listing-images").getPublicUrl(path);avatarUrl=data.publicUrl}
 const {data,error}=await db.auth.updateUser({data:{full_name:name,name,avatar_url:avatarUrl}});if(error)throw error;currentUser=data.user;const {error:profileError}=await db.from("profiles").upsert({id:currentUser.id,display_name:name,avatar_url:avatarUrl},{onConflict:"id"});if(profileError)throw profileError;currentAvatarUrl=avatarUrl||fallback;$("avatar").src=currentAvatarUrl;$("profileDisplayName").textContent=name;$("photo").value="";$("profileForm").classList.remove("editing");showToast("تم حفظ بيانات حسابك بنجاح");
 }catch(err){alert("تعذر حفظ التعديلات: "+err.message)}finally{btn.disabled=false;btn.textContent="حفظ التغييرات"}};
+function accountThumbnailUrl(originalUrl){
+ try{const u=new URL(originalUrl),marker="/storage/v1/object/public/listing-images/";const i=u.pathname.indexOf(marker);if(i<0||u.hostname!=="fvaffhfopoxgrofyilqx.supabase.co")return originalUrl;const path=decodeURIComponent(u.pathname.slice(i+marker.length)),slash=path.lastIndexOf("/");const file=path.slice(slash+1),base=file.replace(/\.[^.]+$/,"");return SUPABASE_URL+marker+(path.slice(0,slash+1)+"thumbs/"+base+".webp").split("/").map(encodeURIComponent).join("/");}catch(_){return originalUrl;}
+}
 async function loadMyAds(loadMore=false){
  const box=$("myAdsList"),count=$("myAdsCount"),more=$("loadMoreAds");
  if(!currentUser||!box)return;
@@ -395,11 +398,13 @@ async function loadMyAds(loadMore=false){
   const {data:ads,error}=await withAccountTimeout(db.from("listings").select("id,title,price,city,image_urls,status,sales_count,created_at").eq("seller_id",currentUser.id).order("created_at",{ascending:false}).range(myAdsOffset,myAdsOffset+MY_ADS_PAGE_SIZE-1));
   if(error)throw error;
   if(!ads||!ads.length){if(!myAdsLoaded)box.innerHTML='<div class="empty-ads">لم تنشر أي إعلان بعد. عندما تضيف إعلاناً سيظهر هنا.</div>';more.classList.add("hidden");count.textContent="("+myAdsLoaded+")";return;}
-  const html=ads.map(ad=>{
+  const html=ads.map((ad,index)=>{
    const photo=Array.isArray(ad.image_urls)&&ad.image_urls.length?ad.image_urls[0]:"https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=300";
+   const thumb=accountThumbnailUrl(photo);
+   const loading=index<4?"eager":"lazy";
    const hidden=ad.status==="hidden";
    const status=hidden?"غير متوفر":"متاح للشراء";
-   return '<article class="ad-card"><img class="ad-photo" src="'+String(photo).replace(/"/g,"&quot;")+'" alt="" loading="lazy" decoding="async"><div class="ad-info"><div class="ad-title">'+String(ad.title||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+'</div><div class="ad-meta">'+Number(ad.price||0).toLocaleString("ar-MA")+' درهم · '+String(ad.city||"")+' · المبيعات: '+Number(ad.sales_count||0)+'</div><span class="ad-status '+(hidden?"hidden-status":"")+'">'+status+'</span><br><a class="ad-link" href="listing.html?id='+encodeURIComponent(ad.id)+'">فتح الإعلان وتعديله ←</a></div></article>';
+   return '<article class="ad-card"><img class="ad-photo" src="'+String(thumb).replace(/"/g,"&quot;")+'" alt="" loading="'+loading+'" fetchpriority="'+(index===0?"high":"auto")+'" decoding="async" data-original-src="'+String(photo).replace(/"/g,"&quot;")+'" onerror="if(this.dataset.originalSrc&&this.src!==this.dataset.originalSrc){this.onerror=null;this.src=this.dataset.originalSrc}"><div class="ad-info"><div class="ad-title">'+String(ad.title||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+'</div><div class="ad-meta">'+Number(ad.price||0).toLocaleString("ar-MA")+' درهم · '+String(ad.city||"")+' · المبيعات: '+Number(ad.sales_count||0)+'</div><span class="ad-status '+(hidden?"hidden-status":"")+'">'+status+'</span><br><a class="ad-link" href="listing.html?id='+encodeURIComponent(ad.id)+'">فتح الإعلان وتعديله ←</a></div></article>';
   }).join("");
   if(!loadMore)box.innerHTML=html;else box.insertAdjacentHTML("beforeend",html);
   myAdsLoaded+=ads.length;myAdsOffset+=ads.length;count.textContent="("+myAdsLoaded+"+)";
