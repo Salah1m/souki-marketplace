@@ -767,7 +767,7 @@ function init(){
   if(!listingsLoaded){listingsLoaded=true;renderAds()}
   finishHomeFeedReturn();
   homeFeedReady=true;homeFeedRestoring=false;setupProgressiveFeed();
- });
+ }).finally(()=>setupLiveHomeListings());
 }
 const LISTINGS_CACHE_KEY="souki-listings-cache-v2";
 
@@ -900,6 +900,40 @@ async function refreshHomeFeed(){
  }
 }
 window.soukiRefreshPage=refreshHomeFeed;
+let liveListingsChannel=null;
+function persistLiveHomeFeed(){
+ try{localStorage.setItem(LISTINGS_CACHE_KEY,JSON.stringify(ads))}catch(error){console.warn("SOUKI live feed cache:",error)}
+}
+function applyLiveListingChange(payload){
+ if(!homeFeedReady||!payload)return;
+ const eventType=payload.eventType;
+ const row=eventType==="DELETE"?payload.old:payload.new;
+ if(!row?.id)return;
+ const key=String(row.id),existingIndex=ads.findIndex(item=>String(item.id)===key);
+ const isActive=eventType!=="DELETE"&&row.status==="active";
+ if(isActive){
+  const mapped=mapListingRows([row])[0];
+  if(existingIndex>=0)ads[existingIndex]=mapped;
+  else{
+   ads.unshift(mapped);
+   if(listingHasMore)listingOffset++;
+  }
+ }else if(existingIndex>=0){
+  ads.splice(existingIndex,1);
+  if(listingOffset>0)listingOffset--;
+ }
+ renderAds();
+ updateLoadMoreUI();
+ persistLiveHomeFeed();
+}
+function setupLiveHomeListings(){
+ if(liveListingsChannel)supabaseClient.removeChannel(liveListingsChannel);
+ liveListingsChannel=supabaseClient.channel("souki-live-home-listings")
+  .on("postgres_changes",{event:"*",schema:"public",table:"listings"},applyLiveListingChange)
+  .subscribe(status=>{
+   if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("SOUKI live listings connection:",status);
+  });
+}
 function setupProgressiveFeed(){
  const sentinel=$("loadMoreWrap");
  if(!homeFeedReady||homeFeedRestoring||!sentinel||!("IntersectionObserver" in window))return;
