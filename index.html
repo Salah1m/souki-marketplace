@@ -784,7 +784,7 @@ async function loadMoreListings(){
  listingPageLoading=true;updateLoadMoreUI();
  try{
   const {data,error}=await supabaseClient.from("listings")
-   .select("id,seller_id,title,price,is_negotiable,is_free,category,city,product_condition,image_urls,whatsapp,communication_mode,created_at,is_featured,featured_at")
+   .select("id,seller_id,title,price,is_negotiable,is_free,category,city,product_condition,image_urls,whatsapp,communication_mode,created_at,is_featured,featured_at,featured_until")
    .eq("status","active")
    .order("is_featured",{ascending:false})
    .order("created_at",{ascending:false})
@@ -829,7 +829,7 @@ async function loadListingsProgressive(){
  }
  if(hasCache)renderAds();
  const {data,error}=await supabaseClient.from("listings")
-  .select("id,seller_id,title,price,is_negotiable,is_free,category,city,product_condition,image_urls,whatsapp,communication_mode,created_at,is_featured,featured_at")
+  .select("id,seller_id,title,price,is_negotiable,is_free,category,city,product_condition,image_urls,whatsapp,communication_mode,created_at,is_featured,featured_at,featured_until")
   .eq("status","active")
   .order("is_featured",{ascending:false})
   .order("created_at",{ascending:false})
@@ -868,7 +868,7 @@ async function refreshHomeFeed(){
  listingPageLoading=true;updateLoadMoreUI();
  try{
   const {data,error}=await supabaseClient.from("listings")
-   .select("id,seller_id,title,price,is_negotiable,is_free,category,city,product_condition,image_urls,whatsapp,communication_mode,created_at,is_featured,featured_at")
+   .select("id,seller_id,title,price,is_negotiable,is_free,category,city,product_condition,image_urls,whatsapp,communication_mode,created_at,is_featured,featured_at,featured_until")
    .eq("status","active")
    .order("is_featured",{ascending:false})
    .order("created_at",{ascending:false})
@@ -1079,14 +1079,15 @@ function restoreNativeFeedScroll(finalize=false){
  requestAnimationFrame(()=>requestAnimationFrame(restore));
 }
 function listingThumbnailUrl(originalUrl){try{const u=new URL(originalUrl);const marker="/storage/v1/object/public/listing-images/";const i=u.pathname.indexOf(marker);if(i<0||u.hostname!=="fvaffhfopoxgrofyilqx.supabase.co")return originalUrl;const path=decodeURIComponent(u.pathname.slice(i+marker.length));const slash=path.lastIndexOf("/");const file=path.slice(slash+1);const base=file.replace(/\.[^.]+$/,"");const thumbPath=path.slice(0,slash+1)+"thumbs/"+base+".webp";return SUPABASE_URL+marker+thumbPath.split("/").map(encodeURIComponent).join("/")}catch(e){return originalUrl}}
-function mapListingRows(rows){return (rows||[]).map(row=>{const original=row.image_urls?.[0]||"https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=700";return{id:row.id,sellerId:row.seller_id,title:row.title,price:Number(row.price),isNegotiable:!!row.is_negotiable,isFree:!!row.is_free,category:row.category,city:row.city,condition:row.product_condition||"",cat:Math.max(0,tr("categoriesList").findIndex(x=>x===row.category)),img:listingThumbnailUrl(original),originalImg:original,phone:row.whatsapp||"",communicationMode:row.communication_mode||"whatsapp",createdAt:row.created_at,isFeatured:!!row.is_featured,featuredAt:row.featured_at||null}})}
+function mapListingRows(rows){return (rows||[]).map(row=>{const original=row.image_urls?.[0]||"https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=700";return{id:row.id,sellerId:row.seller_id,title:row.title,price:Number(row.price),isNegotiable:!!row.is_negotiable,isFree:!!row.is_free,category:row.category,city:row.city,condition:row.product_condition||"",cat:Math.max(0,tr("categoriesList").findIndex(x=>x===row.category)),img:listingThumbnailUrl(original),originalImg:original,phone:row.whatsapp||"",communicationMode:row.communication_mode||"whatsapp",createdAt:row.created_at,featuredUntil:row.featured_until||null,isFeatured:!!row.is_featured&&(!row.featured_until||new Date(row.featured_until).getTime()>Date.now()),featuredAt:row.featured_at||null}})}
 function shuffleListingBucket(items){
  const result=items.slice();
  for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]]}
  return result;
 }
 function reorderMarketplaceFeed(items){
- const featured=items.filter(item=>item.isFeatured).sort((a,b)=>new Date(b.featuredAt||0)-new Date(a.featuredAt||0));
+ const now=Date.now();
+ const featured=items.filter(item=>item.isFeatured&&(!item.featuredUntil||new Date(item.featuredUntil).getTime()>now)).sort((a,b)=>new Date(b.featuredAt||0)-new Date(a.featuredAt||0));
  const regular=items.filter(item=>!item.isFeatured).slice().sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
  if(regular.length<3)return [...featured,...shuffleListingBucket(regular)];
  const recentCount=Math.max(1,Math.ceil(regular.length*0.6));
@@ -1111,7 +1112,7 @@ async function loadListingsNative(){
   const cached=JSON.parse(localStorage.getItem(LISTINGS_CACHE_KEY)||"null");
   if(Array.isArray(cached)){cachedOrder=forceReorder?reorderMarketplaceFeed(cached):cached;ads=cachedOrder;listingsLoaded=true;hasCache=true;renderAds();if(cached.length)restoreNativeFeedScroll(false)}
  }catch(e){console.warn("SOUKI cache:",e)}
- const {data,error}=await supabaseClient.from("listings").select("id,seller_id,title,price,is_negotiable,is_free,category,city,product_condition,image_urls,whatsapp,communication_mode,created_at,is_featured,featured_at").eq("status","active").order("created_at",{ascending:false});
+ const {data,error}=await supabaseClient.from("listings").select("id,seller_id,title,price,is_negotiable,is_free,category,city,product_condition,image_urls,whatsapp,communication_mode,created_at,is_featured,featured_at,featured_until").eq("status","active").order("created_at",{ascending:false});
  if(error){console.error("SOUKI listings:",error);if(!hasCache){listingsLoaded=true;renderAds();toast("تعذر تحميل الإعلانات. تحقق من اتصال الإنترنت وحاول مجدداً.")}else restoreNativeFeedScroll(true);homeFeedReady=true;setupProgressiveFeed();return}
  const freshRows=mapListingRows(data);
  if(isNativeFeed&&Array.isArray(cachedOrder)){
