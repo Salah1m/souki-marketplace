@@ -304,11 +304,20 @@ $("list").addEventListener("click",async e=>{
  if(feature){
   const a=ads.find(x=>x.id===feature.dataset.feature);if(!a)return;
   const next=feature.dataset.next==="true";
-  if(!confirm(next?"هل تريد تثبيت هذا الإعلان في أعلى السوق؟":"هل تريد إلغاء تثبيت هذا الإعلان؟"))return;
+  let durationDays=null,featuredUntil=null;
+  if(next){
+   const choice=prompt("اختر مدة تثبيت الإعلان بالأيام:\n7 أيام — 10 DH\n14 يوماً — 15 DH\n30 يوماً — 25 DH","7");
+   if(choice===null)return;
+   durationDays=Number(choice);
+   if(![7,14,30].includes(durationDays)){alert("اختر 7 أو 14 أو 30 يوماً.");return}
+   featuredUntil=new Date(Date.now()+durationDays*24*60*60*1000).toISOString();
+   if(!confirm("تأكيد تثبيت الإعلان لمدة "+durationDays+" يوماً؟"))return;
+  }else if(!confirm("هل تريد إلغاء تثبيت هذا الإعلان؟"))return;
   feature.disabled=true;
-  const {error}=await db.from("listings").update({is_featured:next,featured_at:next?new Date().toISOString():null,updated_at:new Date().toISOString()}).eq("id",a.id);
+  const now=new Date().toISOString();
+  const {error}=await db.from("listings").update({is_featured:next,featured_at:next?now:null,featured_until:next?featuredUntil:null,updated_at:now}).eq("id",a.id);
   if(error){alert("تعذر تغيير حالة التثبيت: "+error.message);feature.disabled=false;return}
-  await loadAds();alert(next?"تم تثبيت الإعلان وسيظهر أولاً في السوق.":"تم إلغاء تثبيت الإعلان.");
+  await loadAds();alert(next?"تم تثبيت الإعلان لمدة "+durationDays+" يوماً. سينتهي التثبيت تلقائياً.":"تم إلغاء تثبيت الإعلان.");
  }else if(edit){
   const a=ads.find(x=>x.id===edit.dataset.edit);if(!a)return;
   const title=prompt("عنوان الإعلان:",a.title||"");if(title===null)return;
