@@ -572,6 +572,41 @@ Object.assign(d,lang==="fr"?{
 "وصف الإعلان:":"Listing description:"
 });
 const walk=root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const t=n.nodeValue.trim();if(d[t])n.nodeValue=n.nodeValue.replace(t,d[t]);}};
+Object.assign(d,lang==="fr"?{
+"⭐ إدارة الخدمات المميزة":"⭐ Gestion des services premium",
+"تحكم في ظهور الخدمات وأسعارها دون تعديل ملفات الموقع.":"Gérez la visibilité et les prix des services sans modifier le site.",
+"إظهار صفحة الخدمات المميزة":"Afficher la page des services premium",
+"عند الإيقاف لن تظهر الخدمات للزوار والبائعين.":"Si désactivée, la page ne sera plus visible aux visiteurs et vendeurs.",
+"خدمة توثيق الحساب":"Vérification du compte",
+"إظهار أو إخفاء طلب التوثيق.":"Afficher ou masquer la demande de vérification.",
+"سعر توثيق الحساب (DH)":"Prix de vérification (DH)",
+"خدمة تثبيت الإعلان":"Mise en avant d’annonce",
+"إظهار أو إخفاء طلب تثبيت الإعلان.":"Afficher ou masquer la demande de mise en avant.",
+"تثبيت 7 أيام (DH)":"Mise en avant 7 jours (DH)",
+"تثبيت 14 يوماً (DH)":"Mise en avant 14 jours (DH)",
+"تثبيت 30 يوماً (DH)":"Mise en avant 30 jours (DH)",
+"حفظ إعدادات الخدمات":"Enregistrer les paramètres",
+"جارٍ تحميل الإعدادات...":"Chargement des paramètres…",
+"تم حفظ إعدادات الخدمات بنجاح.":"Paramètres enregistrés.",
+"أدخل أسعاراً صحيحة بين 0 و100000.":"Saisissez des prix valides entre 0 et 100000."
+}:{
+"⭐ إدارة الخدمات المميزة":"⭐ Premium services",
+"تحكم في ظهور الخدمات وأسعارها دون تعديل ملفات الموقع.":"Control service visibility and prices without editing site files.",
+"إظهار صفحة الخدمات المميزة":"Show premium services page",
+"عند الإيقاف لن تظهر الخدمات للزوار والبائعين.":"When disabled, the page is hidden from visitors and sellers.",
+"خدمة توثيق الحساب":"Account verification",
+"إظهار أو إخفاء طلب التوثيق.":"Show or hide verification requests.",
+"سعر توثيق الحساب (DH)":"Verification price (DH)",
+"خدمة تثبيت الإعلان":"Listing promotion",
+"إظهار أو إخفاء طلب تثبيت الإعلان.":"Show or hide listing promotion requests.",
+"تثبيت 7 أيام (DH)":"Feature for 7 days (DH)",
+"تثبيت 14 يوماً (DH)":"Feature for 14 days (DH)",
+"تثبيت 30 يوماً (DH)":"Feature for 30 days (DH)",
+"حفظ إعدادات الخدمات":"Save service settings",
+"جارٍ تحميل الإعدادات...":"Loading settings…",
+"تم حفظ إعدادات الخدمات بنجاح.":"Service settings saved.",
+"أدخل أسعاراً صحيحة بين 0 و100000.":"Enter valid prices between 0 and 100000."
+});
 walk(document.body);document.querySelectorAll("[placeholder],[aria-label],[title]").forEach(e=>["placeholder","aria-label","title"].forEach(a=>{const v=e.getAttribute(a);if(d[v])e.setAttribute(a,d[v]);}));document.title=lang==="fr"?"Administration | SOUKI":"SOUKI Admin";
 const obs=new MutationObserver(rs=>rs.forEach(r=>{if(r.type==="characterData"){const t=r.target.nodeValue.trim();if(d[t])r.target.nodeValue=r.target.nodeValue.replace(t,d[t]);}else r.addedNodes.forEach(n=>{if(n.nodeType===1||n.nodeType===3)walk(n);});}));obs.observe(document.body,{subtree:true,childList:true,characterData:true});
 })();
