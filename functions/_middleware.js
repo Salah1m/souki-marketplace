@@ -4,7 +4,7 @@ const RESERVED = new Set([
   "assets", "chat", "favorites", "followers", "following",
   "index", "language", "listing", "login", "logout", "messages",
   "native-auth", "notifications", "profile", "register", "seller",
-  "service-worker", "settings", "signup", "support", "support-admin",
+  "service-worker", "services", "settings", "signup", "support", "support-admin",
   "terms", "theme", "thumbnail-admin", "users"
 ]);
 
