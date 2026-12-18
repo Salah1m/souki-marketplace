@@ -236,6 +236,12 @@ async function loadAds(){
  const {data,error}=await db.from("listings").select("*").order("created_at",{ascending:false});
  if(error){$("list").innerHTML='<div class="empty">تعذر تحميل الإعلانات: '+esc(error.message)+'</div>';return}
  ads=data||[];
+ const expiredIds=ads.filter(x=>x.is_featured&&x.featured_until&&new Date(x.featured_until).getTime()<=Date.now()).map(x=>x.id);
+ if(expiredIds.length){
+  const {error:expiryError}=await db.from("listings").update({is_featured:false,featured_at:null,featured_until:null,updated_at:new Date().toISOString()}).in("id",expiredIds);
+  if(expiryError)console.error("Could not clear expired featured listings:",expiryError);
+  else ads=ads.map(x=>expiredIds.includes(x.id)?{...x,is_featured:false,featured_at:null,featured_until:null}:x);
+ }
  const ids=[...new Set(ads.map(a=>a.seller_id).filter(Boolean))];
  profiles={};
  if(ids.length){const {data:p}=await db.from("profiles").select("id,display_name").in("id",ids);(p||[]).forEach(x=>profiles[x.id]=x.display_name)}
