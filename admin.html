@@ -131,6 +131,19 @@ html[data-souki-theme="dark"] .item,html[data-souki-theme="dark"] .report-item{b
 .save-service-controls:disabled{opacity:.65;cursor:wait;transform:none}
 .service-controls-status{min-height:20px;margin:10px 2px 0;color:#b9e8cb!important;font-size:13px;line-height:1.6}
 @media(max-width:600px){.service-controls-grid{grid-template-columns:1fr;gap:9px}#serviceControlsPanel{padding:16px 13px}.service-control-row{padding:14px 13px}.service-control-row strong{font-size:13px}.service-control-row small{font-size:11px}.service-control-row input[type=number]{width:84px;font-size:15px}}
+#serviceControlsPanel .service-controls-toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:right;cursor:pointer}
+#serviceControlsPanel .service-controls-toggle>span:first-child{display:block;min-width:0}
+#serviceControlsPanel .service-controls-toggle strong{display:block;margin:4px 0;color:#f1fff5;font-size:21px;font-weight:900;line-height:1.5}
+#serviceControlsPanel .service-controls-toggle small{display:block;color:#b7cfc0;font-size:13px;line-height:1.7}
+#serviceControlsPanel .service-controls-chevron{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid #39634b;border-radius:12px;background:#1b3b2b;color:#8ce0b1;font-size:25px;transition:transform .2s,background .2s}
+#serviceControlsPanel .service-controls-toggle[aria-expanded="true"] .service-controls-chevron{transform:rotate(180deg);background:#087b4b;color:#fff}
+#serviceControlsBody{padding-top:18px}
+#serviceControlsBody[hidden]{display:none!important}
+#serviceControlsPanel .service-control-row input[type=checkbox]:checked{background:#07945b!important;border-color:#45d995!important;box-shadow:0 0 0 3px #07945b26!important}
+#serviceControlsPanel .service-control-row input[type=checkbox]:not(:checked){background:#35483d!important;border-color:#617468!important}
+#serviceControlsPanel .service-control-row input[type=checkbox]:checked::after{transform:translateX(20px);background:#fff}
+#serviceControlsPanel .service-control-row input[type=checkbox]:not(:checked)::after{transform:translateX(0);background:#dce8df}
+@media(max-width:600px){#serviceControlsPanel .service-controls-toggle strong{font-size:18px}#serviceControlsPanel .service-controls-toggle small{font-size:12px}}
 </style><script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
 <link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script></head>
 <body>
@@ -155,7 +168,10 @@ html[data-souki-theme="dark"] .item,html[data-souki-theme="dark"] .report-item{b
   </div>
  </section>
  <section class="admin-section" id="serviceControlsPanel">
-  <div class="section-heading"><div><span class="section-kicker">SOUKI SERVICES</span><h2>⭐ إدارة الخدمات المميزة</h2><p>تحكم في ظهور الخدمات وأسعارها دون تعديل ملفات الموقع.</p></div></div>
+  <button type="button" class="service-controls-toggle" id="serviceControlsToggle" aria-expanded="false" aria-controls="serviceControlsBody">
+   <span><span class="section-kicker">SOUKI SERVICES</span><strong>⭐ إدارة الخدمات المميزة</strong><small>تحكم في ظهور الخدمات وأسعارها دون تعديل ملفات الموقع.</small></span><span class="service-controls-chevron" aria-hidden="true">⌄</span>
+  </button>
+  <div id="serviceControlsBody" hidden>
   <div class="service-controls-grid">
    <label class="service-control-row"><span><strong>إظهار صفحة الخدمات المميزة</strong><small>عند الإيقاف لن تظهر الخدمات للزوار والبائعين.</small></span><input id="servicesEnabled" type="checkbox" checked></label>
    <label class="service-control-row"><span><strong>خدمة توثيق الحساب</strong><small>إظهار أو إخفاء طلب التوثيق.</small></span><input id="verificationEnabled" type="checkbox" checked></label>
@@ -166,6 +182,7 @@ html[data-souki-theme="dark"] .item,html[data-souki-theme="dark"] .report-item{b
    <label class="service-control-row"><span><strong>تثبيت 30 يوماً (DH)</strong></span><input id="feature30Price" type="number" min="0" step="1" value="25"></label>
   </div>
   <button id="saveServiceControls" type="button" class="save-service-controls">حفظ إعدادات الخدمات</button><p id="serviceControlsStatus" class="service-controls-status" role="status"></p>
+  </div>
  </section>
  <section class="admin-section">
   <div class="section-heading"><div><span class="section-kicker">MANAGEMENT TOOLS</span><h2>مركز الإدارة</h2><p>الوصول السريع إلى أدوات إدارة Souki</p></div></div>
@@ -262,6 +279,12 @@ async function saveServiceControls(){
  button.disabled=false;
  status.textContent=error?"تعذر الحفظ: "+error.message:"تم حفظ إعدادات الخدمات بنجاح.";
 }
+$("serviceControlsToggle").addEventListener("click",()=>{
+ const toggle=$("serviceControlsToggle"),body=$("serviceControlsBody");
+ const opening=toggle.getAttribute("aria-expanded")!=="true";
+ toggle.setAttribute("aria-expanded",String(opening));
+ body.hidden=!opening;
+});
 $("saveServiceControls").addEventListener("click",saveServiceControls);
 async function loadAdminListingAlerts(){
  const toggle=$("newListingAlertsToggle");
