@@ -179,6 +179,7 @@ function listingThumbnailUrl(originalUrl){
  }catch(e){return originalUrl}
 }
 function sellerAdCard(ad,owner,cardIndex=0){
+ if(!ad||typeof ad.id!=="string"||!ad.id.trim())return "";
  const images=Array.isArray(ad.image_urls)?ad.image_urls.filter(url=>typeof url==="string"&&/^https?:\/\//i.test(url)):[];
  const original=images[0]||"https://www.gravatar.com/avatar/?d=mp";
  const backup=images.find(url=>url!==original)||"";
@@ -477,7 +478,7 @@ async function init(){
   if(!shareButton)return;
   const listingId=shareButton.dataset.listingId;
   if(!listingId)return;
-  const listingUrl=new URL("/listing.html?id="+encodeURIComponent(listingId),"https://beta.mysouki.com").href;
+  const listingUrl=new URL("/listing.html?id="+encodeURIComponent(listingId),location.origin).href;
   const listingTitle=shareButton.closest(".product")?.querySelector(".title")?.textContent?.trim()||tr.shareAd;
   const shareText=isFr?"Découvrez cette annonce sur SOUKI":isEn?"Check out this listing on SOUKI":"شاهد هذا الإعلان على سوقي";
   shareButton.disabled=true;
