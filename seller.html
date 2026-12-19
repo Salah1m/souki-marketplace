@@ -179,6 +179,7 @@ function listingThumbnailUrl(originalUrl){
  }catch(e){return originalUrl}
 }
 function sellerAdCard(ad,owner,cardIndex=0){
+ if(!ad||typeof ad.id!=="string"||!ad.id.trim())return "";
  const images=Array.isArray(ad.image_urls)?ad.image_urls.filter(url=>typeof url==="string"&&/^https?:\/\//i.test(url)):[];
  const original=images[0]||"https://www.gravatar.com/avatar/?d=mp";
  const backup=images.find(url=>url!==original)||"";
@@ -217,6 +218,7 @@ function distributeSellerFeedCards(cards){
  cards.forEach((card,index)=>columns[index%count].appendChild(card));
 }
 function renderSellerAds(items,owner,append=false){
+ items=(items||[]).filter(ad=>ad&&typeof ad.id==="string"&&ad.id.trim());
  if(!items.length&&!append){$("ads").innerHTML='<div class="state">'+esc(tr.noAds)+'</div>';return}
  const existing=append?Array.from($("ads").querySelectorAll(".product")):[];
  const allCards=existing.concat(items.map((ad,index)=>{
@@ -476,8 +478,8 @@ async function init(){
   const shareButton=event.target.closest(".listing-share");
   if(!shareButton)return;
   const listingId=shareButton.dataset.listingId;
-  if(!listingId)return;
-  const listingUrl=new URL("/listing.html?id="+encodeURIComponent(listingId),"https://beta.mysouki.com").href;
+  if(!listingId||!String(listingId).trim())return;
+  const listingUrl=new URL("/listing.html?id="+encodeURIComponent(listingId),location.origin).href;
   const listingTitle=shareButton.closest(".product")?.querySelector(".title")?.textContent?.trim()||tr.shareAd;
   const shareText=isFr?"Découvrez cette annonce sur SOUKI":isEn?"Check out this listing on SOUKI":"شاهد هذا الإعلان على سوقي";
   shareButton.disabled=true;
