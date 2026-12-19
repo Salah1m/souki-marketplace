@@ -987,6 +987,7 @@ function bindHomeFeedInteractions(products){
    if(!shareButton)return;
    event.stopPropagation();
    const adId=shareButton.dataset.copyAd||shareButton.dataset.shareAd;
+   if(!adId||!String(adId).trim()){toast("تعذر مشاركة الإعلان: معرّف الإعلان غير متوفر");return;}
    const url=new URL("listing.html?id="+encodeURIComponent(adId),location.href).href;
    shareButton.closest(".ad-menu")?.classList.remove("open");
    try{
@@ -1113,7 +1114,7 @@ function restoreNativeFeedScroll(finalize=false){
  requestAnimationFrame(()=>requestAnimationFrame(restore));
 }
 function listingThumbnailUrl(originalUrl){try{const u=new URL(originalUrl);const marker="/storage/v1/object/public/listing-images/";const i=u.pathname.indexOf(marker);if(i<0||u.hostname!=="fvaffhfopoxgrofyilqx.supabase.co")return originalUrl;const path=decodeURIComponent(u.pathname.slice(i+marker.length));const slash=path.lastIndexOf("/");const file=path.slice(slash+1);const base=file.replace(/\.[^.]+$/,"");const thumbPath=path.slice(0,slash+1)+"thumbs/"+base+".webp";return SUPABASE_URL+marker+thumbPath.split("/").map(encodeURIComponent).join("/")}catch(e){return originalUrl}}
-function mapListingRows(rows){return (rows||[]).map(row=>{const original=row.image_urls?.[0]||"https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=700";return{id:row.id,sellerId:row.seller_id,title:row.title,price:Number(row.price),isNegotiable:!!row.is_negotiable,isFree:!!row.is_free,category:row.category,city:row.city,condition:row.product_condition||"",cat:Math.max(0,tr("categoriesList").findIndex(x=>x===row.category)),img:listingThumbnailUrl(original),originalImg:original,phone:row.whatsapp||"",communicationMode:row.communication_mode||"whatsapp",createdAt:row.created_at,featuredUntil:row.featured_until||null,isFeatured:!!row.is_featured&&(!row.featured_until||new Date(row.featured_until).getTime()>Date.now()),featuredAt:row.featured_at||null}})}
+function mapListingRows(rows){return (rows||[]).filter(row=>row&&typeof row.id==="string"&&row.id.trim()).map(row=>{const original=row.image_urls?.[0]||"https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=700";return{id:row.id,sellerId:row.seller_id,title:row.title,price:Number(row.price),isNegotiable:!!row.is_negotiable,isFree:!!row.is_free,category:row.category,city:row.city,condition:row.product_condition||"",cat:Math.max(0,tr("categoriesList").findIndex(x=>x===row.category)),img:listingThumbnailUrl(original),originalImg:original,phone:row.whatsapp||"",communicationMode:row.communication_mode||"whatsapp",createdAt:row.created_at,featuredUntil:row.featured_until||null,isFeatured:!!row.is_featured&&(!row.featured_until||new Date(row.featured_until).getTime()>Date.now()),featuredAt:row.featured_at||null}})}
 function shuffleListingBucket(items){
  const result=items.slice();
  for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]]}
