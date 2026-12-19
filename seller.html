@@ -218,6 +218,7 @@ function distributeSellerFeedCards(cards){
  cards.forEach((card,index)=>columns[index%count].appendChild(card));
 }
 function renderSellerAds(items,owner,append=false){
+ items=(items||[]).filter(ad=>ad&&typeof ad.id==="string"&&ad.id.trim());
  if(!items.length&&!append){$("ads").innerHTML='<div class="state">'+esc(tr.noAds)+'</div>';return}
  const existing=append?Array.from($("ads").querySelectorAll(".product")):[];
  const allCards=existing.concat(items.map((ad,index)=>{
@@ -477,7 +478,7 @@ async function init(){
   const shareButton=event.target.closest(".listing-share");
   if(!shareButton)return;
   const listingId=shareButton.dataset.listingId;
-  if(!listingId)return;
+  if(!listingId||!String(listingId).trim())return;
   const listingUrl=new URL("/listing.html?id="+encodeURIComponent(listingId),location.origin).href;
   const listingTitle=shareButton.closest(".product")?.querySelector(".title")?.textContent?.trim()||tr.shareAd;
   const shareText=isFr?"Découvrez cette annonce sur SOUKI":isEn?"Check out this listing on SOUKI":"شاهد هذا الإعلان على سوقي";
