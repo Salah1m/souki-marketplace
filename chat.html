@@ -565,6 +565,16 @@ html[data-souki-theme="dark"] #messages .bubble.media-bubble:has(.souki-audio-pl
 html[data-souki-theme="dark"] .souki-audio-player{
   background:#203a2a!important;
 }
+/* Keep audio messages light when the user selected light appearance. */
+html[data-souki-theme="light"] #messages .souki-audio-player{
+  background:rgba(8,116,67,.14)!important;
+  color:#183c29!important;
+  border-color:rgba(8,116,67,.22)!important;
+}
+html[data-souki-theme="light"] #messages .souki-audio-player .audio-current,
+html[data-souki-theme="light"] #messages .souki-audio-player .audio-duration{
+  color:#315b43!important;
+}
 </style>
 
 
