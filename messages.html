@@ -46,7 +46,7 @@ html[data-souki-theme="dark"] .empty{background:#19271e!important;border-color:#
 <link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script><style id="souki-inbox-action-sheet">
 .delete-chat{display:none!important}
 .inbox-action-backdrop{position:fixed;inset:0;z-index:99999;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(5,18,11,.42)}
-.inbox-action-sheet{width:min(100%,480px);padding:14px;border:1px solid var(--line,#e2e9e4);border-radius:22px;background:var(--panel,#fff);color:var(--ink,#18251e);box-shadow:0 18px 55px #0003;display:flex;flex-direction:column;gap:9px}
+.inbox-action-sheet{width:min(100%,480px);padding:14px;border:1px solid var(--line,#e2e9e4);border-radius:22px;background:var(--panel,#fff);color:var(--ink,#18251e);box-shadow:0 18px 55px #0003;display:flex;flex-direction:column;gap:9px}.inbox-action-sheet.inbox-action-compact{width:auto;min-width:190px;max-width:240px;padding:12px;border-radius:16px;gap:8px}
 .inbox-action-handle{width:38px;height:4px;border-radius:8px;background:#aab8af;margin:0 auto 5px}
 .inbox-action-sheet strong{font-size:16px;padding:4px 5px 8px}
 .inbox-action-sheet button{width:100%;min-height:48px;border-radius:13px;text-align:right;padding:11px 15px;background:#edf5ef;color:#176642;font:inherit;font-weight:700}
@@ -88,19 +88,14 @@ let inboxHoldTimer=null,inboxLongPressTriggered=false,inboxActionSheet=null;
 function closeInboxActions(){inboxActionSheet?.remove();inboxActionSheet=null}
 function openInboxActions(row){
  closeInboxActions();
- const link=row.querySelector(".item-main")?.getAttribute("href"),deleteButton=row.querySelector(".delete-chat");
- if(!link||!deleteButton)return;
+ const deleteButton=row.querySelector(".delete-chat");
+ if(!deleteButton)return;
  inboxActionSheet=document.createElement("div");
  inboxActionSheet.className="inbox-action-backdrop";
- inboxActionSheet.innerHTML='<div class="inbox-action-sheet" role="dialog" aria-modal="true"><div class="inbox-action-handle"></div><strong>خيارات المحادثة</strong><button type="button" class="inbox-action-copy">نسخ رابط المحادثة</button><button type="button" class="inbox-action-delete">حذف المحادثة</button><button type="button" class="inbox-action-cancel">إلغاء</button></div>';
+ inboxActionSheet.innerHTML='<div class="inbox-action-sheet inbox-action-compact" role="dialog" aria-modal="true"><button type="button" class="inbox-action-delete">حذف المحادثة</button><button type="button" class="inbox-action-cancel">إلغاء</button></div>';
  document.body.appendChild(inboxActionSheet);
  inboxActionSheet.addEventListener("click",e=>{if(e.target===inboxActionSheet)closeInboxActions()});
  inboxActionSheet.querySelector(".inbox-action-cancel").onclick=closeInboxActions;
- inboxActionSheet.querySelector(".inbox-action-copy").onclick=async()=>{
-  const url=new URL(link,location.href).href;
-  try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(url);else{const input=document.createElement("textarea");input.value=url;document.body.appendChild(input);input.select();document.execCommand("copy");input.remove()}closeInboxActions();alert("تم نسخ رابط المحادثة")}
-  catch(e){alert("تعذر نسخ الرابط. حاول مرة أخرى.")}
- };
  inboxActionSheet.querySelector(".inbox-action-delete").onclick=()=>{closeInboxActions();deleteButton.click()};
 }
 box.querySelectorAll(".item-row").forEach(row=>{
