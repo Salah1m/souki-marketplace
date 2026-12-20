@@ -88,10 +88,82 @@ const [messagesResult,profilesResult]=await Promise.all([
 const {data:msgs}=messagesResult,{data:profiles}=profilesResult;
 const latest=new Map();(msgs||[]).forEach(m=>{if(!latest.has(m.conversation_id))latest.set(m.conversation_id,m)});
 const people=new Map((profiles||[]).map(p=>[p.id,p]));
-box.className="";box.innerHTML=rows.map(c=>{const oid=c.buyer_id===user.id?c.seller_id:c.buyer_id,p=people.get(oid),m=latest.get(c.id),unread=m&&m.sender_id!==user.id&&!m.read_at,cover=Array.isArray(c.listings?.image_urls)?c.listings.image_urls[0]:"",when=m?.created_at?new Date(m.created_at).toLocaleString("ar-MA",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"";return '<div class="item item-row"><a class="item-main" href="chat.html?id='+encodeURIComponent(c.id)+'"><div class="avatar">'+(cover?'<img src="'+esc(cover)+'" alt="">':p?.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':'💬')+'</div><div class="details"><strong>'+esc(p?.display_name||"مستخدم سوقي")+(unread?'<span class="unread-dot"></span>':'')+'</strong><small>'+esc(c.listings?.title||"إعلان سوقي")+'<br>'+esc(m?.body||"ابدأ المحادثة")+'</small></div><span class="item-meta">'+esc(when)+'</span></a><button class="delete-chat" type="button" data-conversation="'+esc(c.id)+'" aria-label="حذف المحادثة" title="حذف المحادثة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button></div>'}).join("");
+box.className="";box.innerHTML=rows.map(c=>{const oid=c.buyer_id===user.id?c.seller_id:c.buyer_id,p=people.get(oid),m=latest.get(c.id),unread=m&&m.sender_id!==user.id&&!m.read_at,cover=Array.isArray(c.listings?.image_urls)?c.listings.image_urls[0]:"",when=m?.created_at?new Date(m.created_at).toLocaleString("ar-MA",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"";return '<div class="item item-row"><a class="item-main" href="chat.html?id='+encodeURIComponent(c.id)+'"><div class="avatar">'+(cover?'<img src="'+esc(cover)+'" alt="">':p?.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':'💬')+'</div><div class="details"><strong>'+esc(p?.display_name||"مستخدم سوقي")+(unread?'<span class="unread-dot"></span>':'')+'</strong><small><span class="listing-title">'+esc(c.listings?.title||"إعلان سوقي")+'</span><span class="message-preview">'+esc(m?.body||"ابدأ المحادثة")+'</span></small></div><span class="item-meta">'+esc(when)+'</span></a><button class="delete-chat" type="button" data-conversation="'+esc(c.id)+'" aria-label="حذف المحادثة" title="حذف المحادثة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button></div>'}).join("");
+
+// Multi-select inbox: long-press a conversation, then tap rows to select.
+let inboxHoldTimer=null,inboxLongPressTriggered=false,selectionMode=false;
+const selectedConversationIds=new Set();
+const toolbar=document.createElement("div");
+toolbar.className="inbox-selection-toolbar";
+toolbar.innerHTML='<span class="inbox-selection-count">0 محددة</span><div class="inbox-selection-actions"><button type="button" class="inbox-select-all">تحديد الكل</button><button type="button" class="inbox-bulk-delete" aria-label="حذف المحدد" title="حذف المحدد" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button></div>';
+box.parentNode.insertBefore(toolbar,box);
+function showInboxDeleteConfirm(count){
+ return new Promise(resolve=>{
+  const overlay=document.createElement("div");overlay.className="inbox-confirm-backdrop";
+  overlay.innerHTML='<div class="inbox-confirm-card" role="dialog" aria-modal="true"><div class="inbox-confirm-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></div><strong>تأكيد حذف المحادثة</strong><p>سيتم إزالة '+count+' محادثة من قائمتك فقط. لن تُحذف رسائل الطرف الآخر.</p><div class="inbox-confirm-actions"><button type="button" class="inbox-confirm-cancel">إلغاء</button><button type="button" class="inbox-confirm-accept">حذف</button></div></div>';
+  document.body.appendChild(overlay);
+  const finish=value=>{overlay.remove();resolve(value)};
+  overlay.addEventListener("click",e=>{if(e.target===overlay)finish(false)});
+  overlay.querySelector(".inbox-confirm-cancel").onclick=()=>finish(false);
+  overlay.querySelector(".inbox-confirm-accept").onclick=()=>finish(true);
+ });
+}
+function updateSelectionUI(){
+ toolbar.classList.toggle("visible",selectionMode);
+ toolbar.querySelector(".inbox-selection-count").textContent=selectedConversationIds.size+" محددة";
+ toolbar.querySelector(".inbox-bulk-delete").disabled=!selectedConversationIds.size;
+ toolbar.querySelector(".inbox-select-all").textContent=selectedConversationIds.size===rows.length?"إلغاء التحديد":"تحديد الكل";
+ box.querySelectorAll(".item-row").forEach(row=>{
+  const id=row.dataset.conversation;
+  row.classList.toggle("selection-mode",selectionMode);
+  row.classList.toggle("selected",selectedConversationIds.has(id));
+  const mark=row.querySelector(".inbox-select-mark");
+  if(mark){mark.textContent=selectedConversationIds.has(id)?"✓":"";mark.setAttribute("aria-checked",selectedConversationIds.has(id)?"true":"false")}
+ });
+}
+function toggleConversation(row){
+ const id=row.dataset.conversation;if(!id)return;
+ if(selectedConversationIds.has(id))selectedConversationIds.delete(id);else selectedConversationIds.add(id);
+ updateSelectionUI();
+}
+toolbar.querySelector(".inbox-select-all").onclick=()=>{
+ if(selectedConversationIds.size===rows.length)selectedConversationIds.clear();
+ else rows.forEach(c=>selectedConversationIds.add(c.id));
+ updateSelectionUI();
+};
+toolbar.querySelector(".inbox-bulk-delete").onclick=async()=>{
+ const ids=[...selectedConversationIds];if(!ids.length)return;
+ if(!await showInboxDeleteConfirm(ids.length))return;
+ const button=toolbar.querySelector(".inbox-bulk-delete");button.disabled=true;
+ const payload=ids.map(conversation_id=>({user_id:user.id,conversation_id}));
+ const {error:hideError}=await db.from("conversation_hidden").insert(payload);
+ if(hideError){alert("تعذر إزالة المحادثات: "+hideError.message);button.disabled=false;return}
+ ids.forEach(id=>box.querySelector('.item-row[data-conversation="'+CSS.escape(id)+'"]')?.remove());
+ selectedConversationIds.clear();selectionMode=false;
+ if(!box.querySelector(".item-row")){box.className="empty";box.textContent="لا توجد محادثات حتى الآن. يمكنك مراسلة البائع من صفحة الإعلان."}
+ updateSelectionUI();
+};
+box.querySelectorAll(".item-row").forEach(row=>{
+ row.dataset.conversation=row.querySelector(".delete-chat")?.dataset.conversation||"";
+ const mark=document.createElement("span");mark.className="inbox-select-mark";mark.setAttribute("role","checkbox");mark.setAttribute("aria-checked","false");row.prepend(mark);
+ const cancelHold=()=>{if(inboxHoldTimer){clearTimeout(inboxHoldTimer);inboxHoldTimer=null}};
+ row.addEventListener("contextmenu",event=>{event.preventDefault();inboxLongPressTriggered=true;selectionMode=true;toggleConversation(row)});
+ row.addEventListener("pointerdown",event=>{
+  if(event.target.closest(".delete-chat")||!event.target.closest("a"))return;
+  if(event.pointerType==="mouse"&&event.button!==0)return;
+  cancelHold();inboxLongPressTriggered=false;
+  inboxHoldTimer=setTimeout(()=>{inboxLongPressTriggered=true;selectionMode=true;toggleConversation(row);cancelHold()},550);
+ });
+ ["pointerup","pointercancel","pointerleave"].forEach(type=>row.addEventListener(type,cancelHold));
+ row.querySelector(".item-main")?.addEventListener("click",event=>{
+  if(inboxLongPressTriggered){event.preventDefault();event.stopPropagation();inboxLongPressTriggered=false;return}
+  if(selectionMode){event.preventDefault();event.stopPropagation();toggleConversation(row)}
+ });
+});
+updateSelectionUI();
 box.querySelectorAll(".delete-chat").forEach(btn=>btn.addEventListener("click",async()=>{
  const id=btn.dataset.conversation;
- if(!confirm("هل تريد إزالة هذه المحادثة من قائمتك؟ لن تُحذف رسائل الطرف الآخر."))return;
+ if(!await showInboxDeleteConfirm(1))return;
  btn.disabled=true;
  const {error:hideError}=await db.from("conversation_hidden").insert({user_id:user.id,conversation_id:id});
  if(hideError){alert("تعذر إزالة المحادثة: "+hideError.message);btn.disabled=false;return}
