@@ -362,7 +362,7 @@ function finalizeVoiceRecording(){
  if(shouldSend)uploadChatMedia(file,"audio");
 }
 function finishVoiceRecording(sendIt){if(!recorder||recorder.state==="inactive")return;voiceSendAfterStop=!!sendIt;if(recorder.state==="recording")recordElapsed+=Date.now()-recordStartedAt;recorder.stop()}
-$("recordAudio").onclick=async()=>{
+async function startVoiceRecording(){
  if(recorder&&recorder.state!=="inactive")return;
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$("mediaHint").textContent="تسجيل الصوت غير مدعوم في هذا المتصفح.";return}
  try{
@@ -375,7 +375,21 @@ $("recordAudio").onclick=async()=>{
   $("recordingBar").classList.remove("hidden");$("recordingBar").classList.remove("paused");$("mediaHint").textContent="";
   updateRecordTimer();recordTimerHandle=setInterval(updateRecordTimer,200);recorder.start();
  }catch(err){stopMicTracks();$("mediaHint").textContent="لم نتمكن من تشغيل الميكروفون. تحقق من إذن الميكروفون للموقع."}
-};
+}
+let micHoldTimer=null,micHoldTriggered=false,micPointerActive=false;
+const micButton=$("recordAudio");
+micButton.addEventListener("pointerdown",event=>{
+ if(event.pointerType==="mouse"&&event.button!==0)return;
+ micPointerActive=true;micHoldTriggered=false;
+ micHoldTimer=setTimeout(()=>{micHoldTriggered=true;startVoiceRecording()},450);
+});
+function clearMicHold(){if(micHoldTimer){clearTimeout(micHoldTimer);micHoldTimer=null}micPointerActive=false}
+["pointerup","pointercancel","pointerleave"].forEach(type=>micButton.addEventListener(type,clearMicHold));
+micButton.addEventListener("click",event=>{
+ if(micHoldTriggered){event.preventDefault();micHoldTriggered=false;return}
+ if(micPointerActive)return;
+ startVoiceRecording();
+});
 $("pauseRecording").onclick=()=>{
  if(!recorder)return;
  if(recorder.state==="recording"){recordElapsed+=Date.now()-recordStartedAt;recorder.pause();voicePaused=true;$("recordingBar").classList.add("paused");$("pauseRecording").textContent="▶";$("pauseRecording").setAttribute("aria-label","متابعة التسجيل")}
