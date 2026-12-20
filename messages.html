@@ -25,7 +25,7 @@ html[data-souki-theme="dark"] .delete-chat{background:#352222;border-color:#6740
 .avatar{width:58px;height:58px;border-radius:15px;overflow:hidden;background:#e8f2eb}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .details strong{font-size:16px;display:flex;justify-content:space-between;gap:8px;align-items:center}
-.details small{font-size:13px;line-height:1.6;white-space:normal}
+.details small{font-size:13px;line-height:1.6;white-space:normal}.item-row{width:100%;min-width:0;max-width:100%;box-sizing:border-box}.item-main{width:100%;min-width:0;max-width:100%;flex:1 1 0;overflow:hidden}.item-main .details{flex:1 1 0;min-width:0;max-width:100%;overflow:hidden}.item-main .details strong{display:block;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.item-main .details small{display:block;width:100%;min-width:0;max-width:100%;overflow:hidden;font-size:13px;line-height:1.45;white-space:normal}.item-main .details small .listing-title,.item-main .details small .message-preview{display:block;width:100%;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.item-main .details small .listing-title{font-weight:700;color:var(--ink)}.item-main .details small .message-preview{color:var(--muted);font-size:12px}@media(max-width:560px){.item-row{gap:7px;padding:11px 8px}.item-main{gap:9px}.item-meta{display:none}.item-main .avatar{width:46px;height:46px;flex:0 0 46px}.item-main .details{max-width:calc(100% - 55px)}}
 .item-meta{font-size:11px;color:var(--muted);white-space:nowrap}
 .unread-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#0b9257;margin-inline-start:6px}
 .empty{padding:55px 15px;background:#f7faf7;border:1px dashed var(--line);border-radius:16px;line-height:1.9}
@@ -35,7 +35,34 @@ html[data-souki-theme="dark"] .empty{background:#19271e!important;border-color:#
 @media(max-width:560px){.top{height:58px;padding:0 16px}.wrap{margin:12px auto;padding:0 10px}.panel{padding:15px 12px;border-radius:17px}h1{font-size:22px}.item{padding:11px 9px}.avatar{width:50px;height:50px;border-radius:13px}}
 
 </style><script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
-<link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script></head><body><header class="top"><a href="./">سوقي · SOUKI</a><a href="account.html">حسابي ←</a></header><main class="wrap"><section class="panel"><h1>💬 الرسائل</h1><p class="inbox-sub">جميع محادثاتك مع البائعين والمشترين في مكان واحد</p><div id="list" class="empty">جارٍ تحميل المحادثات...</div></section></main>
+<link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script><style id="souki-inbox-selection">
+.delete-chat{display:none!important}
+.inbox-selection-toolbar{display:none;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:9px 12px;border:1px solid var(--line);border-radius:14px;background:#f7faf7;color:var(--ink)}
+.inbox-selection-toolbar.visible{display:flex}
+.inbox-selection-actions{display:flex;align-items:center;gap:10px}
+.inbox-select-all{border:0;background:transparent;color:var(--g);font:inherit;font-size:13px;font-weight:800;padding:8px}
+.inbox-bulk-delete{width:38px;height:38px;display:grid;place-items:center;border:1px solid #edcaca;border-radius:11px;background:#fff2f1;color:#b42318}
+.inbox-bulk-delete:disabled{opacity:.4}
+.inbox-bulk-delete svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.inbox-select-mark{display:none;flex:0 0 22px;width:22px;height:22px;border:1.7px solid #aab8af;border-radius:50%;align-items:center;justify-content:center;color:white;font-size:13px;font-weight:900}
+.item-row.selection-mode .inbox-select-mark{display:flex}
+.item-row.selected .inbox-select-mark{background:var(--g);border-color:var(--g)}
+.item-row.selection-mode .item-main{cursor:pointer}
+html[data-souki-theme="dark"] .inbox-selection-toolbar{background:#19271e;border-color:#304238;color:#edf4ef}
+html[data-souki-theme="dark"] .inbox-bulk-delete{background:#352222;border-color:#674040;color:#ff9999}
+.inbox-confirm-backdrop{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(12,22,16,.48)}
+.inbox-confirm-card{width:min(100%,340px);padding:22px 20px 18px;border:1px solid var(--line,#e2e9e4);border-radius:20px;background:var(--panel,#fff);color:var(--ink,#18251e);box-shadow:0 16px 48px #0003;text-align:center}
+.inbox-confirm-icon{width:42px;height:42px;margin:0 auto 12px;display:grid;place-items:center;border-radius:13px;background:#fff0ef;color:#b42318}
+.inbox-confirm-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.inbox-confirm-card strong{display:block;font-size:17px}
+.inbox-confirm-card p{margin:9px 0 18px;color:var(--muted,#718078);font-size:13px;line-height:1.7}
+.inbox-confirm-actions{display:flex;justify-content:center;gap:10px}
+.inbox-confirm-actions button{min-width:94px;padding:9px 17px;border:0;border-radius:10px;font:inherit;font-size:14px;font-weight:700}
+.inbox-confirm-cancel{background:#eef2ef;color:#435249}
+.inbox-confirm-accept{background:#b42318;color:#fff}
+html[data-souki-theme="dark"] .inbox-confirm-card{background:#19271e;color:#edf4ef;border-color:#304238}
+html[data-souki-theme="dark"] .inbox-confirm-cancel{background:#29372e;color:#e2ebe4}
+</style></head><body><header class="top"><a href="./">سوقي · SOUKI</a><a href="account.html">حسابي ←</a></header><main class="wrap"><section class="panel"><h1>💬 الرسائل</h1><p class="inbox-sub">جميع محادثاتك مع البائعين والمشترين في مكان واحد</p><div id="list" class="empty">جارٍ تحميل المحادثات...</div></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const SOUKI_AUTH_OPTIONS = window.Capacitor?.isNativePlatform?.() ? { auth: { lock: async (_name, _acquireTimeout, fn) => await fn() } } : {};
 const db=window.supabase.createClient("https://fvaffhfopoxgrofyilqx.supabase.co","sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX",SOUKI_AUTH_OPTIONS),box=document.getElementById("list");window.soukiAuthClient=db;
