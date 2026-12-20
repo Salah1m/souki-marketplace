@@ -154,7 +154,23 @@ body.souki-dark .souki-order-dialog{background:#19271e;color:#edf4ef;border-colo
 }
 </style>
 <script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
-<link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script><style id="souki-login-gate-css">.souki-login-gate{position:fixed;inset:0;z-index:99999;background:rgba(7,22,14,.72);display:none;align-items:center;justify-content:center;padding:22px}.souki-login-gate.open{display:flex}.souki-login-card{width:min(390px,100%);background:#fff;color:#183326;border-radius:22px;padding:28px 22px;text-align:center;box-shadow:0 18px 60px #0005}.souki-login-card .mark{width:62px;height:62px;margin:0 auto 14px;border-radius:18px;background:#e8f5ed;color:#087443;display:grid;place-items:center;font-size:30px}.souki-login-card h2{margin:0 0 10px;font-size:22px}.souki-login-card p{margin:0 0 22px;color:#66756b;line-height:1.8}.souki-login-card button{width:100%;border:0;border-radius:12px;padding:14px;background:#087443;color:#fff;font:inherit;font-weight:800}.souki-login-card .later{margin-top:10px;background:#eef3ef;color:#355443}</style></head>
+<link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script><style id="souki-login-gate-css">.souki-login-gate{position:fixed;inset:0;z-index:99999;background:rgba(7,22,14,.72);display:none;align-items:center;justify-content:center;padding:22px}.souki-login-gate.open{display:flex}.souki-login-card{width:min(390px,100%);background:#fff;color:#183326;border-radius:22px;padding:28px 22px;text-align:center;box-shadow:0 18px 60px #0005}.souki-login-card .mark{width:62px;height:62px;margin:0 auto 14px;border-radius:18px;background:#e8f5ed;color:#087443;display:grid;place-items:center;font-size:30px}.souki-login-card h2{margin:0 0 10px;font-size:22px}.souki-login-card p{margin:0 0 22px;color:#66756b;line-height:1.8}.souki-login-card button{width:100%;border:0;border-radius:12px;padding:14px;background:#087443;color:#fff;font:inherit;font-weight:800}.souki-login-card .later{margin-top:10px;background:#eef3ef;color:#355443}</style><style id="souki-listing-delete-confirm">
+.listing-delete-confirm-backdrop{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(12,22,16,.52);backdrop-filter:blur(2px)}
+.listing-delete-confirm{width:min(100%,360px);padding:24px 20px 18px;border:1px solid var(--line,#e2e9e4);border-radius:22px;background:var(--panel,#fff);color:var(--ink,#18251e);box-shadow:0 18px 55px #0003;text-align:center;animation:listingConfirmIn .18s ease-out}
+@keyframes listingConfirmIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.listing-delete-icon{width:48px;height:48px;margin:0 auto 13px;display:grid;place-items:center;border-radius:15px;background:#fff0ef;color:#b42318}
+.listing-delete-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.listing-delete-confirm h2{margin:0;font-size:19px;font-weight:800}
+.listing-delete-message{margin:10px 0 21px;color:var(--muted,#718078);font-size:14px;line-height:1.8}
+.listing-delete-actions{display:flex;gap:10px}
+.listing-delete-actions button{flex:1;min-height:44px;padding:10px 12px;border:0;border-radius:12px;font:inherit;font-size:14px;font-weight:800}
+.listing-delete-cancel{background:#eef2ef;color:#435249}
+.listing-delete-accept{background:#b42318;color:#fff}
+.listing-delete-actions button:focus-visible{outline:3px solid #70b99a;outline-offset:2px}
+html[data-souki-theme="dark"] .listing-delete-confirm{background:#19271e;color:#edf4ef;border-color:#304238}
+html[data-souki-theme="dark"] .listing-delete-message{color:#aebdb3}
+html[data-souki-theme="dark"] .listing-delete-cancel{background:#29372e;color:#e2ebe4}
+</style></head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="./">سوقي · SOUKI</a><a class="back" href="./#latest" onclick="if(document.referrer){try{if(new URL(document.referrer).origin===location.origin){event.preventDefault();history.back()}}catch(e){}}">← العودة إلى الإعلانات</a></div></header>
 <main class="wrap"><div id="content" class="state">جارٍ تحميل الإعلان...</div></main>
@@ -228,6 +244,23 @@ function showSoukiLoginGate(){document.getElementById("soukiLoginGate")?.classLi
 function hideSoukiLoginGate(){document.getElementById("soukiLoginGate")?.classList.remove("open")}
 async function startSoukiLogin(){const button=document.getElementById("soukiLoginContinue");if(button){button.disabled=true;button.textContent="جارٍ فتح تسجيل الدخول..."}try{if(window.soukiNativeGoogleLogin){await window.soukiNativeGoogleLogin(db);return}const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});if(error)throw error}catch(error){console.error("SOUKI listing login:",error);alert("تعذر بدء تسجيل الدخول: "+(error?.message||"حاول مرة أخرى"));if(button){button.disabled=false;button.textContent="تسجيل الدخول باستخدام Google"}}}
 document.getElementById("soukiLoginGate")?.addEventListener("click",event=>{if(event.target.id==="soukiLoginGate")hideSoukiLoginGate()});
+function showListingDeleteConfirm(){
+ const lang=localStorage.getItem("souki-language")||"ar";
+ const copy=lang==="fr"?{title:"Supprimer cette annonce ?",body:"Cette annonce sera supprimée définitivement et ne pourra pas être récupérée.",yes:"Supprimer l’annonce",no:"Annuler"}:lang==="en"?{title:"Delete this listing?",body:"This listing will be permanently deleted and cannot be restored.",yes:"Delete listing",no:"Cancel"}:{title:"هل تريد حذف هذا الإعلان؟",body:"سيتم حذف الإعلان نهائياً من سوقي، ولن تتمكن من استعادته بعد الحذف.",yes:"حذف الإعلان",no:"إلغاء"};
+ return new Promise(resolve=>{
+  const overlay=document.createElement("div");overlay.className="listing-delete-confirm-backdrop";
+  overlay.innerHTML='<section class="listing-delete-confirm" role="dialog" aria-modal="true" aria-labelledby="listingDeleteTitle"><div class="listing-delete-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></div><h2 id="listingDeleteTitle"></h2><p class="listing-delete-message"></p><div class="listing-delete-actions"><button type="button" class="listing-delete-cancel"></button><button type="button" class="listing-delete-accept"></button></div></section>';
+  document.body.appendChild(overlay);
+  overlay.querySelector("h2").textContent=copy.title;overlay.querySelector(".listing-delete-message").textContent=copy.body;
+  overlay.querySelector(".listing-delete-cancel").textContent=copy.no;overlay.querySelector(".listing-delete-accept").textContent=copy.yes;
+  const finish=value=>{overlay.remove();resolve(value)};
+  overlay.addEventListener("click",event=>{if(event.target===overlay)finish(false)});
+  overlay.querySelector(".listing-delete-cancel").onclick=()=>finish(false);
+  overlay.querySelector(".listing-delete-accept").onclick=()=>finish(true);
+  overlay.addEventListener("keydown",event=>{if(event.key==="Escape")finish(false)});
+  overlay.querySelector(".listing-delete-cancel").focus();
+ });
+}
 async function load(){
  try{
  if(!id){root.textContent="رابط الإعلان غير صحيح.";return;}
@@ -510,7 +543,7 @@ async function load(){
  }
  const deleteBtn=document.getElementById("deleteAd");
  if(deleteBtn)deleteBtn.addEventListener("click",async()=>{
-  if(!confirm("هل أنت متأكد أنك تريد حذف هذا الإعلان نهائياً؟ لا يمكن التراجع عن هذه العملية."))return;
+  if(!await showListingDeleteConfirm())return;
   deleteBtn.disabled=true;deleteBtn.textContent="جارٍ حذف الإعلان...";
   const {data:{user:currentUser}}=await db.auth.getUser();
   if(!currentUser||currentUser.id!==data.seller_id){alert("ليس لديك صلاحية حذف هذا الإعلان.");deleteBtn.disabled=false;deleteBtn.textContent="🗑️ حذف الإعلان";return;}
