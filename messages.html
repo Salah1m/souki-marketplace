@@ -25,7 +25,7 @@ html[data-souki-theme="dark"] .delete-chat{background:#352222;border-color:#6740
 .avatar{width:58px;height:58px;border-radius:15px;overflow:hidden;background:#e8f2eb}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .details strong{font-size:16px;display:flex;justify-content:space-between;gap:8px;align-items:center}
-.details small{font-size:13px;line-height:1.6;white-space:normal}
+.details small{display:block;min-width:0;max-width:100%;font-size:13px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.details small .listing-title,.details small .message-preview{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.details small .listing-title{font-weight:700;color:var(--ink)}.details small .message-preview{color:var(--muted);font-size:12px}
 .item-meta{font-size:11px;color:var(--muted);white-space:nowrap}
 .unread-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#0b9257;margin-inline-start:6px}
 .empty{padding:55px 15px;background:#f7faf7;border:1px dashed var(--line);border-radius:16px;line-height:1.9}
@@ -61,7 +61,20 @@ const [messagesResult,profilesResult]=await Promise.all([
 const {data:msgs}=messagesResult,{data:profiles}=profilesResult;
 const latest=new Map();(msgs||[]).forEach(m=>{if(!latest.has(m.conversation_id))latest.set(m.conversation_id,m)});
 const people=new Map((profiles||[]).map(p=>[p.id,p]));
-box.className="";box.innerHTML=rows.map(c=>{const oid=c.buyer_id===user.id?c.seller_id:c.buyer_id,p=people.get(oid),m=latest.get(c.id),unread=m&&m.sender_id!==user.id&&!m.read_at,cover=Array.isArray(c.listings?.image_urls)?c.listings.image_urls[0]:"",when=m?.created_at?new Date(m.created_at).toLocaleString("ar-MA",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"";return '<div class="item item-row"><a class="item-main" href="chat.html?id='+encodeURIComponent(c.id)+'"><div class="avatar">'+(cover?'<img src="'+esc(cover)+'" alt="">':p?.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':'💬')+'</div><div class="details"><strong>'+esc(p?.display_name||"مستخدم سوقي")+(unread?'<span class="unread-dot"></span>':'')+'</strong><small>'+esc(c.listings?.title||"إعلان سوقي")+'<br>'+esc(m?.body||"ابدأ المحادثة")+'</small></div><span class="item-meta">'+esc(when)+'</span></a><button class="delete-chat" type="button" data-conversation="'+esc(c.id)+'" aria-label="حذف المحادثة" title="حذف المحادثة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button></div>'}).join("");
+box.className="";box.innerHTML=rows.map(c=>{const oid=c.buyer_id===user.id?c.seller_id:c.buyer_id,p=people.get(oid),m=latest.get(c.id),unread=m&&m.sender_id!==user.id&&!m.read_at,cover=Array.isArray(c.listings?.image_urls)?c.listings.image_urls[0]:"",when=m?.created_at?new Date(m.created_at).toLocaleString("ar-MA",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"";return '<div class="item item-row"><a class="item-main" href="chat.html?id='+encodeURIComponent(c.id)+'"><div class="avatar">'+(cover?'<img src="'+esc(cover)+'" alt="">':p?.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':'💬')+'</div><div class="details"><strong>'+esc(p?.display_name||"مستخدم سوقي")+(unread?'<span class="unread-dot"></span>':'')+'</strong><small><span class="listing-title">'+esc(c.listings?.title||"إعلان سوقي")+'</span><span class="message-preview">'+esc(m?.body||"ابدأ المحادثة")+'</span></small></div><span class="item-meta">'+esc(when)+'</span></a><button class="delete-chat" type="button" data-conversation="'+esc(c.id)+'" aria-label="حذف المحادثة" title="حذف المحادثة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button></div>'}).join("");
+// Long-press a conversation row to invoke its existing remove confirmation.
+let inboxHoldTimer=null,inboxLongPressTriggered=false;
+box.querySelectorAll(".item-row").forEach(row=>{
+ const cancelHold=()=>{if(inboxHoldTimer){clearTimeout(inboxHoldTimer);inboxHoldTimer=null}};
+ row.addEventListener("pointerdown",event=>{
+  if(event.target.closest(".delete-chat")||!event.target.closest("a"))return;
+  if(event.pointerType==="mouse"&&event.button!==0)return;
+  cancelHold();inboxLongPressTriggered=false;
+  inboxHoldTimer=setTimeout(()=>{inboxLongPressTriggered=true;row.querySelector(".delete-chat")?.click();cancelHold()},550);
+ });
+ ["pointerup","pointercancel","pointerleave"].forEach(type=>row.addEventListener(type,cancelHold));
+ row.querySelector(".item-main")?.addEventListener("click",event=>{if(inboxLongPressTriggered){event.preventDefault();event.stopPropagation();inboxLongPressTriggered=false}});
+});
 box.querySelectorAll(".delete-chat").forEach(btn=>btn.addEventListener("click",async()=>{
  const id=btn.dataset.conversation;
  if(!confirm("هل تريد إزالة هذه المحادثة من قائمتك؟ لن تُحذف رسائل الطرف الآخر."))return;
