@@ -25,7 +25,15 @@ html[data-souki-theme="dark"] .delete-chat{background:#352222;border-color:#6740
 .avatar{width:58px;height:58px;border-radius:15px;overflow:hidden;background:#e8f2eb}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .details strong{font-size:16px;display:flex;justify-content:space-between;gap:8px;align-items:center}
-.details small{display:block;min-width:0;max-width:100%;font-size:13px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.details small .listing-title,.details small .message-preview{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.details small .listing-title{font-weight:700;color:var(--ink)}.details small .message-preview{color:var(--muted);font-size:12px}
+.item-row{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.item-main{width:100%;min-width:0;max-width:100%;flex:1 1 0;overflow:hidden}
+.item-main .details{flex:1 1 0;min-width:0;max-width:100%;overflow:hidden}
+.item-main .details strong{display:block;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.item-main .details small{display:block;width:100%;min-width:0;max-width:100%;overflow:hidden;font-size:13px;line-height:1.45;white-space:normal}
+.item-main .details small .listing-title,.item-main .details small .message-preview{display:block;width:100%;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.item-main .details small .listing-title{font-weight:700;color:var(--ink)}
+.item-main .details small .message-preview{color:var(--muted);font-size:12px}
+@media(max-width:560px){.item-row{gap:7px;padding:11px 8px}.item-main{gap:9px}.item-meta{display:none}.item-main .avatar{width:46px;height:46px;flex:0 0 46px}.item-main .details{max-width:calc(100% - 55px)}}
 .item-meta{font-size:11px;color:var(--muted);white-space:nowrap}
 .unread-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#0b9257;margin-inline-start:6px}
 .empty{padding:55px 15px;background:#f7faf7;border:1px dashed var(--line);border-radius:16px;line-height:1.9}
