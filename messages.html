@@ -43,7 +43,20 @@ html[data-souki-theme="dark"] .empty{background:#19271e!important;border-color:#
 @media(max-width:560px){.top{height:58px;padding:0 16px}.wrap{margin:12px auto;padding:0 10px}.panel{padding:15px 12px;border-radius:17px}h1{font-size:22px}.item{padding:11px 9px}.avatar{width:50px;height:50px;border-radius:13px}}
 
 </style><script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
-<link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script></head><body><header class="top"><a href="./">سوقي · SOUKI</a><a href="account.html">حسابي ←</a></header><main class="wrap"><section class="panel"><h1>💬 الرسائل</h1><p class="inbox-sub">جميع محادثاتك مع البائعين والمشترين في مكان واحد</p><div id="list" class="empty">جارٍ تحميل المحادثات...</div></section></main>
+<link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script><style id="souki-inbox-action-sheet">
+.delete-chat{display:none!important}
+.inbox-action-backdrop{position:fixed;inset:0;z-index:99999;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(5,18,11,.42)}
+.inbox-action-sheet{width:min(100%,480px);padding:14px;border:1px solid var(--line,#e2e9e4);border-radius:22px;background:var(--panel,#fff);color:var(--ink,#18251e);box-shadow:0 18px 55px #0003;display:flex;flex-direction:column;gap:9px}
+.inbox-action-handle{width:38px;height:4px;border-radius:8px;background:#aab8af;margin:0 auto 5px}
+.inbox-action-sheet strong{font-size:16px;padding:4px 5px 8px}
+.inbox-action-sheet button{width:100%;min-height:48px;border-radius:13px;text-align:right;padding:11px 15px;background:#edf5ef;color:#176642;font:inherit;font-weight:700}
+.inbox-action-sheet .inbox-action-delete{background:#fff0ef;color:#b42318}
+.inbox-action-sheet .inbox-action-cancel{background:#f2f3f2;color:#58645d}
+html[data-souki-theme="dark"] .inbox-action-sheet{background:#19271e;color:#edf4ef;border-color:#304238}
+html[data-souki-theme="dark"] .inbox-action-sheet .inbox-action-copy{background:#203a2a;color:#c5ecd3}
+html[data-souki-theme="dark"] .inbox-action-sheet .inbox-action-delete{background:#422627;color:#ffb4ad}
+html[data-souki-theme="dark"] .inbox-action-sheet .inbox-action-cancel{background:#29352d;color:#d7e2da}
+</style></head><body><header class="top"><a href="./">سوقي · SOUKI</a><a href="account.html">حسابي ←</a></header><main class="wrap"><section class="panel"><h1>💬 الرسائل</h1><p class="inbox-sub">جميع محادثاتك مع البائعين والمشترين في مكان واحد</p><div id="list" class="empty">جارٍ تحميل المحادثات...</div></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const SOUKI_AUTH_OPTIONS = window.Capacitor?.isNativePlatform?.() ? { auth: { lock: async (_name, _acquireTimeout, fn) => await fn() } } : {};
 const db=window.supabase.createClient("https://fvaffhfopoxgrofyilqx.supabase.co","sb_publishable_R5BievMMk58RUAgrz4Jz4g_SdBRIXEX",SOUKI_AUTH_OPTIONS),box=document.getElementById("list");window.soukiAuthClient=db;
@@ -70,15 +83,34 @@ const {data:msgs}=messagesResult,{data:profiles}=profilesResult;
 const latest=new Map();(msgs||[]).forEach(m=>{if(!latest.has(m.conversation_id))latest.set(m.conversation_id,m)});
 const people=new Map((profiles||[]).map(p=>[p.id,p]));
 box.className="";box.innerHTML=rows.map(c=>{const oid=c.buyer_id===user.id?c.seller_id:c.buyer_id,p=people.get(oid),m=latest.get(c.id),unread=m&&m.sender_id!==user.id&&!m.read_at,cover=Array.isArray(c.listings?.image_urls)?c.listings.image_urls[0]:"",when=m?.created_at?new Date(m.created_at).toLocaleString("ar-MA",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"";return '<div class="item item-row"><a class="item-main" href="chat.html?id='+encodeURIComponent(c.id)+'"><div class="avatar">'+(cover?'<img src="'+esc(cover)+'" alt="">':p?.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':'💬')+'</div><div class="details"><strong>'+esc(p?.display_name||"مستخدم سوقي")+(unread?'<span class="unread-dot"></span>':'')+'</strong><small><span class="listing-title">'+esc(c.listings?.title||"إعلان سوقي")+'</span><span class="message-preview">'+esc(m?.body||"ابدأ المحادثة")+'</span></small></div><span class="item-meta">'+esc(when)+'</span></a><button class="delete-chat" type="button" data-conversation="'+esc(c.id)+'" aria-label="حذف المحادثة" title="حذف المحادثة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button></div>'}).join("");
-// Long-press a conversation row to invoke its existing remove confirmation.
-let inboxHoldTimer=null,inboxLongPressTriggered=false;
+// Long-press opens conversation actions; a normal tap still opens the chat.
+let inboxHoldTimer=null,inboxLongPressTriggered=false,inboxActionSheet=null;
+function closeInboxActions(){inboxActionSheet?.remove();inboxActionSheet=null}
+function openInboxActions(row){
+ closeInboxActions();
+ const link=row.querySelector(".item-main")?.getAttribute("href"),deleteButton=row.querySelector(".delete-chat");
+ if(!link||!deleteButton)return;
+ inboxActionSheet=document.createElement("div");
+ inboxActionSheet.className="inbox-action-backdrop";
+ inboxActionSheet.innerHTML='<div class="inbox-action-sheet" role="dialog" aria-modal="true"><div class="inbox-action-handle"></div><strong>خيارات المحادثة</strong><button type="button" class="inbox-action-copy">نسخ رابط المحادثة</button><button type="button" class="inbox-action-delete">حذف المحادثة</button><button type="button" class="inbox-action-cancel">إلغاء</button></div>';
+ document.body.appendChild(inboxActionSheet);
+ inboxActionSheet.addEventListener("click",e=>{if(e.target===inboxActionSheet)closeInboxActions()});
+ inboxActionSheet.querySelector(".inbox-action-cancel").onclick=closeInboxActions;
+ inboxActionSheet.querySelector(".inbox-action-copy").onclick=async()=>{
+  const url=new URL(link,location.href).href;
+  try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(url);else{const input=document.createElement("textarea");input.value=url;document.body.appendChild(input);input.select();document.execCommand("copy");input.remove()}closeInboxActions();alert("تم نسخ رابط المحادثة")}
+  catch(e){alert("تعذر نسخ الرابط. حاول مرة أخرى.")}
+ };
+ inboxActionSheet.querySelector(".inbox-action-delete").onclick=()=>{closeInboxActions();deleteButton.click()};
+}
 box.querySelectorAll(".item-row").forEach(row=>{
  const cancelHold=()=>{if(inboxHoldTimer){clearTimeout(inboxHoldTimer);inboxHoldTimer=null}};
+ row.addEventListener("contextmenu",event=>{event.preventDefault();inboxLongPressTriggered=true;openInboxActions(row)});
  row.addEventListener("pointerdown",event=>{
   if(event.target.closest(".delete-chat")||!event.target.closest("a"))return;
   if(event.pointerType==="mouse"&&event.button!==0)return;
   cancelHold();inboxLongPressTriggered=false;
-  inboxHoldTimer=setTimeout(()=>{inboxLongPressTriggered=true;row.querySelector(".delete-chat")?.click();cancelHold()},550);
+  inboxHoldTimer=setTimeout(()=>{inboxLongPressTriggered=true;openInboxActions(row);cancelHold()},550);
  });
  ["pointerup","pointercancel","pointerleave"].forEach(type=>row.addEventListener(type,cancelHold));
  row.querySelector(".item-main")?.addEventListener("click",event=>{if(inboxLongPressTriggered){event.preventDefault();event.stopPropagation();inboxLongPressTriggered=false}});
