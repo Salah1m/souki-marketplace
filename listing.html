@@ -249,7 +249,7 @@ async function load(){
  const salesPromise=user?Promise.race([db.from("listing_sales").select("id,buyer_id,seller_id,status,created_at").eq("listing_id",id).order("created_at",{ascending:false}),new Promise(resolve=>setTimeout(()=>resolve({data:[]}),500))]).catch(salesError=>{console.warn("تعذر تحميل طلبات الشراء؛ سيستمر عرض الإعلان",salesError);return {data:[]};}):Promise.resolve({data:[]});
  const [prefResult,sellerResult,salesResult]=await Promise.all([preferencePromise,sellerPromise,salesPromise]);
  const listingViews=0;
- const p=prefResult?.data;if(p){preferredCurrency=p.currency||"MAD";if(p.theme==="dark")document.body.classList.add("souki-dark");}
+ const p=prefResult?.data;if(p){preferredCurrency=p.currency||"MAD";if(!localStorage.getItem("souki-theme")&&p.theme){const savedTheme=p.theme==="dark"?"dark":"light";document.documentElement.setAttribute("data-souki-theme",savedTheme);document.documentElement.style.colorScheme=savedTheme;document.body.classList.toggle("souki-dark",savedTheme==="dark");document.body.classList.toggle("dark",savedTheme==="dark");}}
  const sellerProfile=sellerResult?.data||null;
  const sellerProfileUrl=sellerProfile?.username?((/SOUKIAndroidApp/i.test(navigator.userAgent)||(window.Capacitor&&typeof window.Capacitor.isNativePlatform==="function"&&window.Capacitor.isNativePlatform()))?new URL("/seller.html?username="+encodeURIComponent(sellerProfile.username),location.origin).href:new URL("/"+encodeURIComponent(sellerProfile.username),"https://beta.mysouki.com").href):("seller.html?id="+encodeURIComponent(data.seller_id));
  const saleRows=salesResult?.data||[];
