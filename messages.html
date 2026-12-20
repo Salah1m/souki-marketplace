@@ -45,6 +45,19 @@ html[data-souki-theme="dark"] .empty{background:#19271e!important;border-color:#
 </style><script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
 <link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script><style id="souki-inbox-action-sheet">
 .delete-chat{display:none!important}
+.inbox-selection-toolbar{display:none;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:9px 12px;border:1px solid var(--line);border-radius:14px;background:#f7faf7;color:var(--ink)}
+.inbox-selection-toolbar.visible{display:flex}
+.inbox-selection-actions{display:flex;align-items:center;gap:10px}
+.inbox-select-all{border:0;background:transparent;color:var(--g);font:inherit;font-size:13px;font-weight:800;padding:8px}
+.inbox-bulk-delete{width:38px;height:38px;display:grid;place-items:center;border:1px solid #edcaca;border-radius:11px;background:#fff2f1;color:#b42318}
+.inbox-bulk-delete:disabled{opacity:.4}
+.inbox-bulk-delete svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.inbox-select-mark{display:none;flex:0 0 22px;width:22px;height:22px;border:1.7px solid #aab8af;border-radius:50%;align-items:center;justify-content:center;color:white;font-size:13px;font-weight:900}
+.item-row.selection-mode .inbox-select-mark{display:flex}
+.item-row.selected .inbox-select-mark{background:var(--g);border-color:var(--g)}
+.item-row.selection-mode .item-main{cursor:pointer}
+html[data-souki-theme="dark"] .inbox-selection-toolbar{background:#19271e;border-color:#304238;color:#edf4ef}
+html[data-souki-theme="dark"] .inbox-bulk-delete{background:#352222;border-color:#674040;color:#ff9999}
 .inbox-action-backdrop{position:fixed;inset:0;z-index:99999;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(5,18,11,.42)}
 .inbox-action-sheet{width:min(100%,480px);padding:14px;border:1px solid var(--line,#e2e9e4);border-radius:22px;background:var(--panel,#fff);color:var(--ink,#18251e);box-shadow:0 18px 55px #0003;display:flex;flex-direction:column;gap:9px}.inbox-action-sheet.inbox-action-compact{width:auto;min-width:190px;max-width:240px;padding:12px;border-radius:16px;gap:8px}
 .inbox-action-handle{width:38px;height:4px;border-radius:8px;background:#aab8af;margin:0 auto 5px}
@@ -83,33 +96,66 @@ const {data:msgs}=messagesResult,{data:profiles}=profilesResult;
 const latest=new Map();(msgs||[]).forEach(m=>{if(!latest.has(m.conversation_id))latest.set(m.conversation_id,m)});
 const people=new Map((profiles||[]).map(p=>[p.id,p]));
 box.className="";box.innerHTML=rows.map(c=>{const oid=c.buyer_id===user.id?c.seller_id:c.buyer_id,p=people.get(oid),m=latest.get(c.id),unread=m&&m.sender_id!==user.id&&!m.read_at,cover=Array.isArray(c.listings?.image_urls)?c.listings.image_urls[0]:"",when=m?.created_at?new Date(m.created_at).toLocaleString("ar-MA",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"";return '<div class="item item-row"><a class="item-main" href="chat.html?id='+encodeURIComponent(c.id)+'"><div class="avatar">'+(cover?'<img src="'+esc(cover)+'" alt="">':p?.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':'💬')+'</div><div class="details"><strong>'+esc(p?.display_name||"مستخدم سوقي")+(unread?'<span class="unread-dot"></span>':'')+'</strong><small><span class="listing-title">'+esc(c.listings?.title||"إعلان سوقي")+'</span><span class="message-preview">'+esc(m?.body||"ابدأ المحادثة")+'</span></small></div><span class="item-meta">'+esc(when)+'</span></a><button class="delete-chat" type="button" data-conversation="'+esc(c.id)+'" aria-label="حذف المحادثة" title="حذف المحادثة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button></div>'}).join("");
-// Long-press opens conversation actions; a normal tap still opens the chat.
-let inboxHoldTimer=null,inboxLongPressTriggered=false,inboxActionSheet=null;
-function closeInboxActions(){inboxActionSheet?.remove();inboxActionSheet=null}
-function openInboxActions(row){
- closeInboxActions();
- const deleteButton=row.querySelector(".delete-chat");
- if(!deleteButton)return;
- inboxActionSheet=document.createElement("div");
- inboxActionSheet.className="inbox-action-backdrop";
- inboxActionSheet.innerHTML='<div class="inbox-action-sheet inbox-action-compact" role="dialog" aria-modal="true"><button type="button" class="inbox-action-delete">حذف المحادثة</button><button type="button" class="inbox-action-cancel">إلغاء</button></div>';
- document.body.appendChild(inboxActionSheet);
- inboxActionSheet.addEventListener("click",e=>{if(e.target===inboxActionSheet)closeInboxActions()});
- inboxActionSheet.querySelector(".inbox-action-cancel").onclick=closeInboxActions;
- inboxActionSheet.querySelector(".inbox-action-delete").onclick=()=>{closeInboxActions();deleteButton.click()};
+// Long-press enters multi-select mode. Tap rows to select; toolbar handles bulk removal.
+let inboxHoldTimer=null,inboxLongPressTriggered=false,selectionMode=false;
+const selectedConversationIds=new Set();
+const toolbar=document.createElement("div");
+toolbar.className="inbox-selection-toolbar";
+toolbar.innerHTML='<span class="inbox-selection-count">0 محددة</span><div class="inbox-selection-actions"><button type="button" class="inbox-select-all">تحديد الكل</button><button type="button" class="inbox-bulk-delete" aria-label="حذف المحدد" title="حذف المحدد" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button></div>';
+box.parentNode.insertBefore(toolbar,box);
+function updateSelectionUI(){
+ toolbar.classList.toggle("visible",selectionMode);
+ toolbar.querySelector(".inbox-selection-count").textContent=selectedConversationIds.size+" محددة";
+ toolbar.querySelector(".inbox-bulk-delete").disabled=!selectedConversationIds.size;
+ toolbar.querySelector(".inbox-select-all").textContent=selectedConversationIds.size===rows.length?"إلغاء التحديد":"تحديد الكل";
+ box.querySelectorAll(".item-row").forEach(row=>{
+  const id=row.querySelector(".delete-chat")?.dataset.conversation;
+  row.classList.toggle("selection-mode",selectionMode);
+  row.classList.toggle("selected",selectedConversationIds.has(id));
+  const mark=row.querySelector(".inbox-select-mark");
+  if(mark){mark.textContent=selectedConversationIds.has(id)?"✓":"";mark.setAttribute("aria-checked",selectedConversationIds.has(id)?"true":"false")}
+ });
 }
+function toggleConversation(row){
+ const id=row.querySelector(".delete-chat")?.dataset.conversation;if(!id)return;
+ if(selectedConversationIds.has(id))selectedConversationIds.delete(id);else selectedConversationIds.add(id);
+ updateSelectionUI();
+}
+function enterSelection(row){selectionMode=true;toggleConversation(row)}
+toolbar.querySelector(".inbox-select-all").onclick=()=>{
+ if(selectedConversationIds.size===rows.length)selectedConversationIds.clear();
+ else rows.forEach(c=>selectedConversationIds.add(c.id));
+ updateSelectionUI();
+};
+toolbar.querySelector(".inbox-bulk-delete").onclick=async()=>{
+ const ids=[...selectedConversationIds];if(!ids.length)return;
+ if(!confirm("هل تريد إزالة "+ids.length+" محادثة من قائمتك؟ لن تُحذف رسائل الطرف الآخر."))return;
+ const button=toolbar.querySelector(".inbox-bulk-delete");button.disabled=true;
+ const payload=ids.map(conversation_id=>({user_id:user.id,conversation_id}));
+ const {error:hideError}=await db.from("conversation_hidden").insert(payload);
+ if(hideError){alert("تعذر إزالة المحادثات: "+hideError.message);button.disabled=false;return}
+ ids.forEach(id=>{const row=box.querySelector('.delete-chat[data-conversation="'+CSS.escape(id)+'"]')?.closest(".item-row");row?.remove()});
+ selectedConversationIds.clear();selectionMode=false;
+ if(!box.querySelector(".item-row")){box.className="empty";box.textContent="لا توجد محادثات حتى الآن. يمكنك مراسلة البائع من صفحة الإعلان."}
+ updateSelectionUI();
+};
 box.querySelectorAll(".item-row").forEach(row=>{
+ const mark=document.createElement("span");mark.className="inbox-select-mark";mark.setAttribute("role","checkbox");mark.setAttribute("aria-checked","false");row.prepend(mark);
  const cancelHold=()=>{if(inboxHoldTimer){clearTimeout(inboxHoldTimer);inboxHoldTimer=null}};
- row.addEventListener("contextmenu",event=>{event.preventDefault();inboxLongPressTriggered=true;openInboxActions(row)});
+ row.addEventListener("contextmenu",event=>{event.preventDefault();inboxLongPressTriggered=true;enterSelection(row)});
  row.addEventListener("pointerdown",event=>{
   if(event.target.closest(".delete-chat")||!event.target.closest("a"))return;
   if(event.pointerType==="mouse"&&event.button!==0)return;
   cancelHold();inboxLongPressTriggered=false;
-  inboxHoldTimer=setTimeout(()=>{inboxLongPressTriggered=true;openInboxActions(row);cancelHold()},550);
+  inboxHoldTimer=setTimeout(()=>{inboxLongPressTriggered=true;enterSelection(row);cancelHold()},550);
  });
  ["pointerup","pointercancel","pointerleave"].forEach(type=>row.addEventListener(type,cancelHold));
- row.querySelector(".item-main")?.addEventListener("click",event=>{if(inboxLongPressTriggered){event.preventDefault();event.stopPropagation();inboxLongPressTriggered=false}});
+ row.querySelector(".item-main")?.addEventListener("click",event=>{
+  if(inboxLongPressTriggered){event.preventDefault();event.stopPropagation();inboxLongPressTriggered=false;return}
+  if(selectionMode){event.preventDefault();event.stopPropagation();toggleConversation(row)}
+ });
 });
+updateSelectionUI();
 box.querySelectorAll(".delete-chat").forEach(btn=>btn.addEventListener("click",async()=>{
  const id=btn.dataset.conversation;
  if(!confirm("هل تريد إزالة هذه المحادثة من قائمتك؟ لن تُحذف رسائل الطرف الآخر."))return;
