@@ -201,6 +201,7 @@ $("sendLocation").onclick=async()=>{
 };
 async function load(){
  const auth=await withTimeout(db.auth.getUser(),15000,"انتهت مهلة التحقق من تسجيل الدخول");user=auth.data.user;
+ if(user){const {data:banRows,error:banError}=await db.rpc("souki_my_active_ban");if(!banError&&banRows?.length){location.replace("account-status.html");return}}
  if(!user){showStatus("يجب تسجيل الدخول قبل إرسال الرسائل.");const b=document.createElement("button");b.className="login";b.textContent="تسجيل الدخول باستخدام Google";b.onclick=async()=>{try{if(window.soukiNativeGoogleLogin){await window.soukiNativeGoogleLogin(db);return}const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});if(error)alert(error.message)}catch(error){alert(error.message||error)}};$("status").appendChild(document.createElement("br"));$("status").appendChild(b);return}
  if(listingId){
   const {data:l,error}=await withTimeout(db.from("listings").select("id,seller_id,title,status,communication_mode,accepts_orders").eq("id",listingId).maybeSingle(),15000,"انتهت مهلة تحميل الإعلان");

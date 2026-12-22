@@ -1424,6 +1424,7 @@ $("lang").onchange=e=>setLang(e.target.value);$("searchBtn").onclick=()=>{rememb
 $("openPost").onclick=async()=>{if(await requireSoukiLogin())location.href="add-listing.html"};$("closePost").onclick=()=>$("postModal").classList.remove("open");$("adImages").onchange=()=>{const files=[...$("adImages").files];if(files.length>5){$("adImages").value="";$("imagePreview").innerHTML="";toast("يمكن اختيار 5 صور كحد أقصى");return}if(files.some(file=>!file.type.startsWith("image/")||file.size>5*1024*1024)){ $("adImages").value="";$("imagePreview").innerHTML="";toast("تأكد أن الملفات صور وحجم كل صورة أقل من 5 ميغابايت");return}$("imagePreview").innerHTML=files.map(file=>'<img alt="معاينة الصورة" src="'+URL.createObjectURL(file)+'">').join("")};$("postModal").onclick=e=>{if(e.target===$("postModal"))$("postModal").classList.remove("open")};
 async function refreshAccountButton(){
  const {data:{session}}=await supabaseClient.auth.getSession();
+ if(session?.user){const {data:banRows,error:banError}=await supabaseClient.rpc("souki_my_active_ban");if(!banError&&banRows?.length){location.replace("account-status.html");return}}
  $("login").hidden=!!session;
   if($("mobileMenuLogin"))$("mobileMenuLogin").hidden=!!session;
   if($("mobileHeaderLogin"))$("mobileHeaderLogin").hidden=!!session;
