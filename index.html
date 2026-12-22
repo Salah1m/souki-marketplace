@@ -1390,9 +1390,10 @@ async function loadFavorites(){const {data:{user}}=await supabaseClient.auth.get
 async function toggleFavorite(id,button){if(!id)return;const {data:{user}}=await supabaseClient.auth.getUser();if(!user){await loginWithGoogle();return}const exists=favoriteIds.has(id);button.disabled=true;try{if(exists){const {error}=await supabaseClient.from("favorites").delete().eq("user_id",user.id).eq("listing_id",id);if(error)throw error;favoriteIds.delete(id)}else{const {error}=await supabaseClient.from("favorites").insert({user_id:user.id,listing_id:id});if(error)throw error;favoriteIds.add(id)}button.classList.toggle("active",!exists);button.textContent=exists?"♡":"♥";button.setAttribute("aria-pressed",String(!exists));toast(exists?"تمت إزالة المنتج من المفضلة":"تمت إضافة المنتج إلى المفضلة")}catch(err){toast("تعذر تحديث المفضلة: "+err.message)}finally{button.disabled=false}}
 let supportUnreadTimer=null;
 async function refreshSupportUnreadBadge(){
- const badge=$("supportUnreadBadge");if(!badge)return;
+ const badges=[$("supportUnreadBadge"),$("supportChatUnreadBadge")].filter(Boolean);if(!badges.length)return;
+ const setBadges=n=>badges.forEach(b=>{b.textContent=n>99?"99+":String(n);b.hidden=n===0});
  const {data:{user},error:authError}=await supabaseClient.auth.getUser();
- if(authError||!user){badge.hidden=true;return}
+ if(authError||!user){badges.forEach(b=>b.hidden=true);return}
  const {data:adminRow,error:adminError}=await supabaseClient.from("admins").select("user_id").eq("user_id",user.id).maybeSingle();
  if(adminError){console.warn("Support unread admin check:",adminError.message);return}
  let ticketQuery=supabaseClient.from("support_tickets").select("id");
@@ -1400,11 +1401,10 @@ async function refreshSupportUnreadBadge(){
  const {data:tickets,error:ticketError}=await ticketQuery;
  if(ticketError){console.warn("Support unread tickets:",ticketError.message);return}
  const ids=(tickets||[]).map(t=>t.id);
- if(!ids.length){badge.hidden=true;return}
- let countQuery=supabaseClient.from("support_messages").select("id",{count:"exact",head:true}).in("ticket_id",ids).neq("sender_id",user.id).is("read_at",null);
- const {count,error}=await countQuery;
+ if(!ids.length){setBadges(0);return}
+ const {count,error}=await supabaseClient.from("support_messages").select("id",{count:"exact",head:true}).in("ticket_id",ids).neq("sender_id",user.id).is("read_at",null);
  if(error){console.warn("Support unread messages:",error.message);return}
- const n=count||0;badge.textContent=n>99?"99+":String(n);badge.hidden=n===0;
+ setBadges(count||0);
 }
 function scheduleSupportUnreadRefresh(){clearTimeout(supportUnreadTimer);supportUnreadTimer=setTimeout(()=>refreshSupportUnreadBadge().catch(e=>console.warn("Support unread refresh:",e)),250)}
 const supportPicker=$("supportPicker");$("supportTrigger").addEventListener("click",()=>supportPicker.classList.add("open"));$("supportClose").addEventListener("click",()=>supportPicker.classList.remove("open"));supportPicker.addEventListener("click",e=>{if(e.target===supportPicker)supportPicker.classList.remove("open")});refreshSupportUnreadBadge().catch(()=>{});setInterval(()=>{if(document.visibilityState==="visible")refreshSupportUnreadBadge().catch(()=>{})},5000);document.addEventListener("visibilitychange",scheduleSupportUnreadRefresh);document.addEventListener("keydown",e=>{if(e.key==="Escape")supportPicker.classList.remove("open")});
