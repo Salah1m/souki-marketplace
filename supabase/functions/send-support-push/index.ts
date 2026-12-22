@@ -22,10 +22,10 @@ Deno.serve(async(req:Request)=>{
   if(!body.message_id)return Response.json({error:"message_id is required"},{status:400,headers});
   const admin=createClient(url,service,{auth:{persistSession:false}});
   const {data:message,error:messageError}=await admin.from("support_messages").select("id,ticket_id,sender_id,body").eq("id",body.message_id).maybeSingle();
-  if(messageError||!message)return Response.json({error:"Support message not found"},{status:404,headers});
-  if(message.sender_id!==user.id)return Response.json({error:"Forbidden"},{status:403,headers});
+  if(messageError||!message){console.error("Support push message lookup failed",{messageError:messageError?.message,messageId:body.message_id,found:!!message});return Response.json({error:"Support message not found"},{status:404,headers});}
+  if(message.sender_id!==user.id){console.error("Support push sender mismatch",{senderId:message.sender_id,authUserId:user.id});return Response.json({error:"Forbidden"},{status:403,headers});}
   const {data:ticket,error:ticketError}=await admin.from("support_tickets").select("id,user_id,subject").eq("id",message.ticket_id).maybeSingle();
-  if(ticketError||!ticket)return Response.json({error:"Support ticket not found"},{status:404,headers});
+  if(ticketError||!ticket){console.error("Support push ticket lookup failed",{ticketError:ticketError?.message,ticketId:message.ticket_id,found:!!ticket});return Response.json({error:"Support ticket not found"},{status:404,headers});}
   const {data:senderAdmin}=await admin.from("admins").select("user_id").eq("user_id",user.id).maybeSingle();
   let recipientIds:string[]=[];
   if(senderAdmin){recipientIds=[ticket.user_id];}
