@@ -54,10 +54,10 @@ Deno.serve(async(req:Request)=>{
    }
    if(tokens?.length){
     try{const raw=Deno.env.get("FCM_SERVICE_ACCOUNT_JSON");if(!raw)throw new Error("FCM service account missing");const sa=JSON.parse(raw) as Record<string,string>;const access=await fcmAccess(sa);const endpoint="https://fcm.googleapis.com/v1/projects/"+encodeURIComponent(sa.project_id)+"/messages:send";
-     for(const row of tokens){try{const response=await fetch(endpoint,{method:"POST",headers:{Authorization:"Bearer "+access,"Content-Type":"application/json"},body:JSON.stringify({message:{token:row.token,notification:{title,body:preview},data:{url:target,ticket_id:String(ticket.id)},android:{priority:"HIGH",notification:{channel_id:"souki_messages",sound:"default"}}}})});if(response.ok)fcmSent++;else{fcmFailed++;const details=await response.text();if(response.status===404||details.includes("UNREGISTERED"))await admin.from("fcm_tokens").delete().eq("id",row.id);}}catch{fcmFailed++;}}
+     for(const row of tokens){try{const response=await fetch(endpoint,{method:"POST",headers:{Authorization:"Bearer "+access,"Content-Type":"application/json"},body:JSON.stringify({message:{token:row.token,notification:{title,body:preview},data:{url:target,ticket_id:String(ticket.id)},android:{priority:"HIGH",notification:{channel_id:"souki_messages",sound:"default"}}}})});if(response.ok){fcmSent++;console.info("Support FCM accepted",{status:response.status});}else{fcmFailed++;const details=await response.text();let errorCode="unknown";try{errorCode=JSON.parse(details)?.error?.details?.[0]?.errorCode||JSON.parse(details)?.error?.status||"unknown"}catch{}console.warn("Support FCM rejected",{status:response.status,errorCode});if(response.status===404||details.includes("UNREGISTERED"))await admin.from("fcm_tokens").delete().eq("id",row.id);}}catch(err){fcmFailed++;console.warn("Support FCM request error",{message:String(err).slice(0,180)});}}
     }catch(err){fcmFailed+=tokens.length;console.error("FCM support push failed",err);}
    }
   }
-  return Response.json({sent,failed,fcm_sent:fcmSent,fcm_failed:fcmFailed,recipients:recipientIds.length},{headers});
+  console.info("Support push delivery summary",{recipients:recipientIds.length,webpush_sent:sent,webpush_failed:failed,fcm_sent:fcmSent,fcm_failed:fcmFailed});return Response.json({sent,failed,fcm_sent:fcmSent,fcm_failed:fcmFailed,recipients:recipientIds.length},{headers});
  }catch(error){console.error("send-support-push failed",error);return Response.json({error:"Support notification failed"},{status:500,headers});}
 });
