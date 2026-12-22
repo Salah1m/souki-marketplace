@@ -257,6 +257,24 @@ html[data-souki-theme="dark"] .transcript-message small{border-color:#3a5141!imp
  .transcript-message{max-width:88%;padding:11px 13px;font-size:14px;border-radius:15px}
 }
 
+
+/* Native-looking Souki moderation input dialog */
+.moderation-input-overlay{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:18px;background:rgba(5,17,10,.68);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.moderation-input-card{width:min(100%,440px);padding:22px;border-radius:22px;background:#fff;color:#183326;border:1px solid #dce9df;box-shadow:0 24px 80px #0005}
+.moderation-input-card h3{margin:0 0 8px;font-size:19px;color:inherit}
+.moderation-input-card p{margin:0 0 14px;color:#68786d;font-size:13px;line-height:1.7}
+.moderation-input-card textarea{width:100%;min-height:120px;resize:vertical;border:1px solid #d4e2d7;border-radius:13px;padding:12px;background:#f7faf7;color:#183326;font:inherit;line-height:1.7;outline:none}
+.moderation-input-card textarea:focus{border-color:#168653;box-shadow:0 0 0 3px #16865320}
+.moderation-input-actions{display:flex;gap:10px;margin-top:15px}
+.moderation-input-actions button{flex:1;min-height:44px;border:0;border-radius:12px;padding:10px 13px;font:inherit;font-weight:800;cursor:pointer}
+.moderation-input-actions .primary{background:#087443;color:#fff}
+.moderation-input-actions .cancel{background:#edf3ee;color:#42584a}
+html[data-souki-theme="dark"] .moderation-input-card{background:#192d21!important;color:#e8f3eb!important;border-color:#355443!important}
+html[data-souki-theme="dark"] .moderation-input-card p{color:#b1c3b6!important}
+html[data-souki-theme="dark"] .moderation-input-card textarea{background:#22392b!important;border-color:#3b5b46!important;color:#f0f8f2!important}
+html[data-souki-theme="dark"] .moderation-input-actions .cancel{background:#2b4032!important;color:#e1eee5!important}
+@media(max-width:420px){.moderation-input-card{padding:18px;border-radius:19px}.moderation-input-card textarea{min-height:110px}}
+
 </style><script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
 <link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script></head>
 <body>
@@ -483,13 +501,26 @@ async function loadModeration(){
  else {const ids=[...new Set(bans.map(x=>x.user_id))];const {data:people}=await db.from("profiles").select("id,display_name").in("id",ids);const names={};(people||[]).forEach(x=>names[x.id]=x.display_name||"مستخدم");bansBox.innerHTML=bans.map(b=>'<article class="report-item"><div class="report-head"><strong>⛔ '+esc(names[b.user_id]||"مستخدم")+'</strong><span class="report-count">محظور</span></div><div class="report-reason">'+esc(b.reason)+'</div><button class="view-chat" data-unban-user="'+esc(b.user_id)+'">فك الحظر</button></article>').join("")}
 }
 
+async function moderationInput(title,placeholder="",initial="",required=true){
+ return new Promise(resolve=>{
+  const overlay=document.createElement("div");overlay.className="moderation-input-overlay";
+  overlay.innerHTML='<section class="moderation-input-card" role="dialog" aria-modal="true"><h3>'+esc(title)+'</h3><p>أدخل التفاصيل ليتم حفظها ضمن سجل مراجعة الإدارة.</p><textarea maxlength="2000" placeholder="'+esc(placeholder)+'">'+esc(initial)+'</textarea><div class="moderation-input-actions"><button type="button" class="cancel">إلغاء</button><button type="button" class="primary">تأكيد</button></div></section>';
+  const field=overlay.querySelector("textarea"),finish=value=>{overlay.remove();resolve(value)};
+  overlay.querySelector(".cancel").onclick=()=>finish(null);
+  overlay.querySelector(".primary").onclick=()=>{const value=field.value.trim();if(required&&value.length<5){field.focus();field.setCustomValidity("يرجى إدخال سبب واضح.");field.reportValidity();return}finish(value)};
+  overlay.addEventListener("click",e=>{if(e.target===overlay)finish(null)});
+  document.addEventListener("keydown",function onKey(e){if(e.key==="Escape"&&overlay.isConnected){document.removeEventListener("keydown",onKey);finish(null)}});
+  document.body.appendChild(overlay);field.focus();
+ });
+}
+
 $("reports").addEventListener("click",async e=>{
- const banButton=e.target.closest("[data-ban-user]");if(banButton){const reason=prompt("اكتب سبب حظر هذا المستخدم:");if(!reason)return;const {error}=await db.rpc("souki_admin_ban_user",{p_user_id:banButton.dataset.banUser,p_reason:reason});if(error){alert("تعذر الحظر: "+error.message);return}await Promise.all([loadReports(),loadModeration()]);return}
- const dismiss=e.target.closest("[data-dismiss-report]");if(dismiss){const note=prompt("ملاحظة المراجعة (اختياري):")||"";const {error}=await db.rpc("souki_admin_resolve_conversation_report",{p_report_id:dismiss.dataset.dismissReport,p_status:"dismissed",p_note:note});if(error){alert("تعذر تحديث البلاغ: "+error.message);return}await loadReports();return}
- const action=e.target.closest("[data-action-report]");if(action){const note=prompt("اكتب الإجراء المتخذ:")||"";const {error}=await db.rpc("souki_admin_resolve_conversation_report",{p_report_id:action.dataset.actionReport,p_status:"action_taken",p_note:note});if(error){alert("تعذر تحديث البلاغ: "+error.message);return}await loadReports();return}
+ const banButton=e.target.closest("[data-ban-user]");if(banButton){const reason=await moderationInput("حظر المستخدم","اكتب سبب الحظر بالتفصيل...","",true);if(!reason)return;const {error}=await db.rpc("souki_admin_ban_user",{p_user_id:banButton.dataset.banUser,p_reason:reason});if(error){alert("تعذر الحظر: "+error.message);return}await Promise.all([loadReports(),loadModeration()]);return}
+ const dismiss=e.target.closest("[data-dismiss-report]");if(dismiss){const note=(await moderationInput("إلغاء البلاغ","أضف ملاحظة المراجعة (اختياري)...","",false))??null;if(note===null)return;const {error}=await db.rpc("souki_admin_resolve_conversation_report",{p_report_id:dismiss.dataset.dismissReport,p_status:"dismissed",p_note:note});if(error){alert("تعذر تحديث البلاغ: "+error.message);return}await loadReports();return}
+ const action=e.target.closest("[data-action-report]");if(action){const note=await moderationInput("تأكيد المخالفة","اكتب الإجراء الذي اتخذته الإدارة...","",true);if(!note)return;const {error}=await db.rpc("souki_admin_resolve_conversation_report",{p_report_id:action.dataset.actionReport,p_status:"action_taken",p_note:note});if(error){alert("تعذر تحديث البلاغ: "+error.message);return}await loadReports();return}
  const unban=e.target.closest("[data-unban-user]");if(unban){if(!confirm("هل تريد فك الحظر عن هذا الحساب؟"))return;const {error}=await db.rpc("souki_admin_lift_user_ban",{p_user_id:unban.dataset.unbanUser,p_note:"Manual admin unban"});if(error){alert("تعذر فك الحظر: "+error.message);return}await loadModeration();return}
- const accept=e.target.closest("[data-appeal-accept]");if(accept){const response=prompt("اكتب رد الإدارة على الطعن (اختياري):")||"";const {error}=await db.rpc("souki_admin_review_ban_appeal",{p_appeal_id:accept.dataset.appealAccept,p_status:"accepted",p_response:response});if(error){alert("تعذر قبول الطعن: "+error.message);return}await loadModeration();return}
- const reject=e.target.closest("[data-appeal-reject]");if(reject){const response=prompt("سبب رفض الطعن:");if(!response)return;const {error}=await db.rpc("souki_admin_review_ban_appeal",{p_appeal_id:reject.dataset.appealReject,p_status:"rejected",p_response:response});if(error){alert("تعذر رفض الطعن: "+error.message);return}await loadModeration();return}
+ const accept=e.target.closest("[data-appeal-accept]");if(accept){const response=(await moderationInput("قبول الطعن","اكتب رد الإدارة (اختياري)...","",false))??null;if(response===null)return;const {error}=await db.rpc("souki_admin_review_ban_appeal",{p_appeal_id:accept.dataset.appealAccept,p_status:"accepted",p_response:response});if(error){alert("تعذر قبول الطعن: "+error.message);return}await loadModeration();return}
+ const reject=e.target.closest("[data-appeal-reject]");if(reject){const response=await moderationInput("رفض الطعن","اكتب سبب رفض الطعن...","",true);if(!response)return;const {error}=await db.rpc("souki_admin_review_ban_appeal",{p_appeal_id:reject.dataset.appealReject,p_status:"rejected",p_response:response});if(error){alert("تعذر رفض الطعن: "+error.message);return}await loadModeration();return}
  const button=e.target.closest("[data-view-chat]");if(!button)return;
  const id=button.dataset.viewChat;button.disabled=true;button.textContent="جارٍ تحميل المحادثة...";
  $("chatModal").classList.remove("hidden");$("chatModalMeta").textContent="جارٍ تحميل بيانات المحادثة...";$("chatTranscript").innerHTML='<div class="empty">جارٍ تحميل الرسائل...</div>';
