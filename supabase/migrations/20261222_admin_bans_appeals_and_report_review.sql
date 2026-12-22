@@ -41,6 +41,10 @@ as $$ select exists(select 1 from public.admins a where a.user_id=p_user_id); $$
 revoke all on function public.souki_is_admin(uuid) from public;
 grant execute on function public.souki_is_admin(uuid) to authenticated;
 
+-- PostgREST needs table SELECT privileges in addition to RLS policies.
+grant select on table public.admin_user_bans to authenticated;
+grant select on table public.admin_ban_appeals to authenticated;
+
 alter table public.admin_user_bans enable row level security;
 alter table public.admin_ban_appeals enable row level security;
 drop policy if exists "Admins view user bans" on public.admin_user_bans;
