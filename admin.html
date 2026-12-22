@@ -246,6 +246,12 @@ html[data-souki-theme="light"] .feature-duration-dialog{background:linear-gradie
   <div class="section-heading"><div><span class="section-kicker">CUSTOMER SAFETY</span><h2>🚩 بلاغات المحادثات</h2><p>مراجعة البلاغات والتحقق من المحادثات عند الحاجة</p></div><span id="reportCount" class="report-count">0</span></div>
   <div id="reports" class="list"><div class="empty">جارٍ تحميل البلاغات...</div></div>
  </section>
+ <section class="admin-section content-section">
+  <div class="section-heading"><div><span class="section-kicker">ACCOUNT MODERATION</span><h2>⛔ إدارة حظر الحسابات</h2><p>مراجعة الطعون وفك الحظر أو حظر الحسابات مع توضيح السبب</p></div></div>
+  <div id="banAppeals" class="list"><div class="empty">جارٍ تحميل الطعون...</div></div>
+  <h3 style="margin:18px 0 10px">الحسابات المحظورة حاليًا</h3>
+  <div id="activeBans" class="list"><div class="empty">جارٍ تحميل الحسابات...</div></div>
+ </section>
  <section class="admin-section content-section listings-section">
   <div class="section-heading"><div><span class="section-kicker">LISTING MANAGEMENT</span><h2>إدارة الإعلانات</h2><p>البحث عن إعلان ومراجعة حالته أو اتخاذ إجراء بشأنه</p></div></div>
   <div class="tools admin-list-tools"><label class="admin-search"><span>⌕</span><input id="search" placeholder="ابحث باسم الإعلان أو البائع أو المدينة" aria-label="البحث في الإعلانات"></label><label class="admin-filter"><span>حالة الإعلان</span><select id="filter"><option value="all">كل الحالات</option><option value="active">متاحة</option><option value="hidden">مخفية</option><option value="sold">مباعة</option></select></label></div>
@@ -269,7 +275,7 @@ async function start(){
  const {data:admin,error:adminError}=await withAdminTimeout(db.from("admins").select("user_id").eq("user_id",user.id).maybeSingle(),10000,"تعذر التحقق من صلاحيات الإدارة");
  if(adminError||!admin){$("notice").textContent="ليس لديك صلاحية الدخول إلى لوحة الإدارة.";return}
  $("adminEmail").textContent=user.email||"";$("notice").classList.add("hidden");$("dashboard").classList.remove("hidden");
- await Promise.all([loadAds(),loadReports(),loadAdminListingAlerts(),loadServiceControls()]);
+ await Promise.all([loadAds(),loadReports(),loadModeration(),loadAdminListingAlerts(),loadServiceControls()]);
  subscribeAdminListingAlerts();
 }
 async function loadServiceControls(){
@@ -376,9 +382,9 @@ async function loadAds(){
 }
 async function loadReports(){
  const box=$("reports");box.innerHTML='<div class="empty">جارٍ تحميل البلاغات...</div>';
- const {data:reports,error}=await db.from("conversation_reports").select("id,conversation_id,reporter_id,reported_user_id,reason,created_at").order("created_at",{ascending:false}).limit(100);
+ const {data:reports,error}=await db.from("conversation_reports").select("id,conversation_id,reporter_id,reported_user_id,reason,created_at,status,admin_note").order("created_at",{ascending:false}).limit(100);
  if(error){box.innerHTML='<div class="empty">تعذر تحميل البلاغات: '+esc(error.message)+'</div>';return}
- $("reportCount").textContent=(reports||[]).length;
+ $("reportCount").textContent=(reports||[]).filter(r=>r.status==="pending").length;
  if(!reports?.length){box.innerHTML='<div class="empty">لا توجد بلاغات حتى الآن.</div>';return}
  const ids=[...new Set(reports.flatMap(r=>[r.reporter_id,r.reported_user_id]))];
  const [profilesResult,conversationsResult]=await Promise.all([
@@ -387,12 +393,31 @@ async function loadReports(){
  ]);
  const names={};(profilesResult.data||[]).forEach(p=>names[p.id]=p.display_name||"مستخدم سوقي");
  const convs={};(conversationsResult.data||[]).forEach(x=>convs[x.id]=x);
- const listingIds=[...new Set(Object.values(convs).map(x=>x.listing_id).filter(Boolean))];
- let listingNames={};
+ const listingIds=[...new Set(Object.values(convs).map(x=>x.listing_id).filter(Boolean))];let listingNames={};
  if(listingIds.length){const {data}=await db.from("listings").select("id,title").in("id",listingIds);(data||[]).forEach(x=>listingNames[x.id]=x.title)}
- box.innerHTML=reports.map(r=>{const date=new Date(r.created_at).toLocaleString("ar-MA",{dateStyle:"medium",timeStyle:"short"}),title=listingNames[convs[r.conversation_id]?.listing_id]||"محادثة سوقي";return '<article class="report-item"><div class="report-head"><strong>🚩 بلاغ جديد · '+esc(title)+'</strong><span class="report-count">قيد المراجعة</span></div><div class="report-meta">المبلّغ: '+esc(names[r.reporter_id]||"مستخدم")+'<br>المبلّغ عليه: '+esc(names[r.reported_user_id]||"مستخدم")+'<br>التاريخ: '+esc(date)+'</div><div class="report-reason">'+esc(r.reason)+'</div><div class="report-meta">رقم المحادثة: '+esc(r.conversation_id)+'</div><button type="button" class="view-chat" data-view-chat="'+esc(r.conversation_id)+'">💬 عرض المحادثة كاملة</button></article>'}).join("");
+ box.innerHTML=reports.map(r=>{const date=new Date(r.created_at).toLocaleString("ar-MA",{dateStyle:"medium",timeStyle:"short"}),title=listingNames[convs[r.conversation_id]?.listing_id]||"محادثة سوقي",status=r.status==="pending"?"قيد المراجعة":r.status==="dismissed"?"تم إلغاء البلاغ":"تم اتخاذ إجراء";return '<article class="report-item"><div class="report-head"><strong>🚩 بلاغ · '+esc(title)+'</strong><span class="report-count">'+status+'</span></div><div class="report-meta">المبلّغ: '+esc(names[r.reporter_id]||"مستخدم")+'<br>المبلّغ عليه: '+esc(names[r.reported_user_id]||"مستخدم")+'<br>التاريخ: '+esc(date)+'</div><div class="report-reason">'+esc(r.reason)+'</div><div class="report-meta">رقم المحادثة: '+esc(r.conversation_id)+'</div><div class="actions"><button type="button" class="view-chat" data-view-chat="'+esc(r.conversation_id)+'">💬 عرض المحادثة كاملة</button>'+(r.status==="pending"?'<button type="button" class="view-chat" data-ban-user="'+esc(r.reported_user_id)+'">⛔ حظر المستخدم</button><button type="button" class="view-chat" data-dismiss-report="'+esc(r.id)+'">إلغاء البلاغ</button><button type="button" class="view-chat" data-action-report="'+esc(r.id)+'">تأكيد المخالفة</button>':"")+'</div>'+(r.admin_note?'<div class="report-meta">ملاحظة الإدارة: '+esc(r.admin_note)+'</div>':"")+'</article>'}).join("");
 }
+async function loadModeration(){
+ const appealsBox=$("banAppeals"),bansBox=$("activeBans");
+ const [{data:appeals,error:appealError},{data:bans,error:banError}]=await Promise.all([
+  db.from("admin_ban_appeals").select("id,user_id,ban_id,reason,status,admin_response,created_at").order("created_at",{ascending:false}).limit(100),
+  db.from("admin_user_bans").select("id,user_id,reason,created_at").eq("active",true).order("created_at",{ascending:false}).limit(100)
+ ]);
+ if(appealError)appealsBox.innerHTML='<div class="empty">تعذر تحميل الطعون: '+esc(appealError.message)+'</div>';
+ else if(!appeals?.length)appealsBox.innerHTML='<div class="empty">لا توجد طعون حتى الآن.</div>';
+ else {const ids=[...new Set(appeals.map(x=>x.user_id))];const {data:people}=await db.from("profiles").select("id,display_name").in("id",ids);const names={};(people||[]).forEach(x=>names[x.id]=x.display_name||"مستخدم");appealsBox.innerHTML=appeals.map(a=>'<article class="report-item"><div class="report-head"><strong>⚖️ طعن في الحظر · '+esc(names[a.user_id]||"مستخدم")+'</strong><span class="report-count">'+(a.status==="pending"?"قيد المراجعة":a.status==="accepted"?"مقبول":"مرفوض")+'</span></div><div class="report-reason">'+esc(a.reason)+'</div>'+(a.admin_response?'<div class="report-meta">رد الإدارة: '+esc(a.admin_response)+'</div>':"")+(a.status==="pending"?'<div class="actions"><button class="view-chat" data-appeal-accept="'+esc(a.id)+'">قبول الطعن وفك الحظر</button><button class="view-chat" data-appeal-reject="'+esc(a.id)+'">رفض الطعن</button></div>':"")+'</article>').join("")}
+ if(banError)bansBox.innerHTML='<div class="empty">تعذر تحميل الحسابات: '+esc(banError.message)+'</div>';
+ else if(!bans?.length)bansBox.innerHTML='<div class="empty">لا توجد حسابات محظورة حاليًا.</div>';
+ else {const ids=[...new Set(bans.map(x=>x.user_id))];const {data:people}=await db.from("profiles").select("id,display_name").in("id",ids);const names={};(people||[]).forEach(x=>names[x.id]=x.display_name||"مستخدم");bansBox.innerHTML=bans.map(b=>'<article class="report-item"><div class="report-head"><strong>⛔ '+esc(names[b.user_id]||"مستخدم")+'</strong><span class="report-count">محظور</span></div><div class="report-reason">'+esc(b.reason)+'</div><button class="view-chat" data-unban-user="'+esc(b.user_id)+'">فك الحظر</button></article>').join("")}
+}
+
 $("reports").addEventListener("click",async e=>{
+ const banButton=e.target.closest("[data-ban-user]");if(banButton){const reason=prompt("اكتب سبب حظر هذا المستخدم:");if(!reason)return;const {error}=await db.rpc("souki_admin_ban_user",{p_user_id:banButton.dataset.banUser,p_reason:reason});if(error){alert("تعذر الحظر: "+error.message);return}await Promise.all([loadReports(),loadModeration()]);return}
+ const dismiss=e.target.closest("[data-dismiss-report]");if(dismiss){const note=prompt("ملاحظة المراجعة (اختياري):")||"";const {error}=await db.rpc("souki_admin_resolve_conversation_report",{p_report_id:dismiss.dataset.dismissReport,p_status:"dismissed",p_note:note});if(error){alert("تعذر تحديث البلاغ: "+error.message);return}await loadReports();return}
+ const action=e.target.closest("[data-action-report]");if(action){const note=prompt("اكتب الإجراء المتخذ:")||"";const {error}=await db.rpc("souki_admin_resolve_conversation_report",{p_report_id:action.dataset.actionReport,p_status:"action_taken",p_note:note});if(error){alert("تعذر تحديث البلاغ: "+error.message);return}await loadReports();return}
+ const unban=e.target.closest("[data-unban-user]");if(unban){if(!confirm("هل تريد فك الحظر عن هذا الحساب؟"))return;const {error}=await db.rpc("souki_admin_lift_user_ban",{p_user_id:unban.dataset.unbanUser,p_note:"Manual admin unban"});if(error){alert("تعذر فك الحظر: "+error.message);return}await loadModeration();return}
+ const accept=e.target.closest("[data-appeal-accept]");if(accept){const response=prompt("اكتب رد الإدارة على الطعن (اختياري):")||"";const {error}=await db.rpc("souki_admin_review_ban_appeal",{p_appeal_id:accept.dataset.appealAccept,p_status:"accepted",p_response:response});if(error){alert("تعذر قبول الطعن: "+error.message);return}await loadModeration();return}
+ const reject=e.target.closest("[data-appeal-reject]");if(reject){const response=prompt("سبب رفض الطعن:");if(!response)return;const {error}=await db.rpc("souki_admin_review_ban_appeal",{p_appeal_id:reject.dataset.appealReject,p_status:"rejected",p_response:response});if(error){alert("تعذر رفض الطعن: "+error.message);return}await loadModeration();return}
  const button=e.target.closest("[data-view-chat]");if(!button)return;
  const id=button.dataset.viewChat;button.disabled=true;button.textContent="جارٍ تحميل المحادثة...";
  $("chatModal").classList.remove("hidden");$("chatModalMeta").textContent="جارٍ تحميل بيانات المحادثة...";$("chatTranscript").innerHTML='<div class="empty">جارٍ تحميل الرسائل...</div>';
@@ -508,7 +533,7 @@ $("list").addEventListener("click",async e=>{
  }
 });
 start().catch(err=>{$("notice").textContent="حدث خطأ: "+err.message});
-window.soukiRefreshPage=async()=>{if($("dashboard").classList.contains("hidden")){await start();return;}await Promise.all([loadAds(),loadReports(),loadAdminListingAlerts()]);};
+window.soukiRefreshPage=async()=>{if($("dashboard").classList.contains("hidden")){await start();return;}await Promise.all([loadAds(),loadReports(),loadModeration(),loadAdminListingAlerts()]);};
 </script><script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script>
   <script src="pull-to-refresh.js?v=3"></script>
 <script>
