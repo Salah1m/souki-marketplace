@@ -61,6 +61,32 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://mysouki.com/listing.html?id=2debc367-9271-4399-9cdf-bb5486a305f9</loc>
+    <lastmod>2026-12-22T18:47:59.515Z</lastmod>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/de8572b7-ad6e-436d-a042-c5a30c026431/25cf1dda-8dfb-4e71-a417-7e780631879d.jpg</image:loc>
+      <image:title>مونطو الأطفال</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/de8572b7-ad6e-436d-a042-c5a30c026431/2f1c24f6-d034-4861-b20e-621b02d5aa8f.jpg</image:loc>
+      <image:title>مونطو الأطفال</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/de8572b7-ad6e-436d-a042-c5a30c026431/a1c7dbe9-e5f2-4de9-b37e-1b815a3624ac.jpg</image:loc>
+      <image:title>مونطو الأطفال</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/de8572b7-ad6e-436d-a042-c5a30c026431/37f26ad0-2ebf-4400-af43-445d0f95255f.jpg</image:loc>
+      <image:title>مونطو الأطفال</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/de8572b7-ad6e-436d-a042-c5a30c026431/66fdf10e-1f32-4262-b041-5140d04b2a8b.jpg</image:loc>
+      <image:title>مونطو الأطفال</image:title>
+    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://mysouki.com/listing.html?id=b4fde755-906c-45d1-b53f-d252ebd533ae</loc>
     <lastmod>2026-12-17T16:44:43.888Z</lastmod>
     <image:image>
@@ -2046,7 +2072,7 @@
   </url>
   <url>
     <loc>https://mysouki.com/seller.html?id=de8572b7-ad6e-436d-a042-c5a30c026431</loc>
-    <lastmod>2026-12-17T16:44:43.888Z</lastmod>
+    <lastmod>2026-12-22T18:47:59.515Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
