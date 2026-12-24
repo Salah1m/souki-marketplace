@@ -239,6 +239,11 @@ html[data-souki-theme="dark"] .publish-progress-track{background:#304638}
 html[data-souki-theme="dark"] .publish-progress-row{color:#a8e2bd}
 @media(prefers-reduced-motion:reduce){.publish-progress-fill{transition:none}.publish-progress-spinner{animation:none}}
 
+
+.form-feedback,.field-error{direction:inherit;text-align:start;overflow-wrap:anywhere}.publish-progress-card{direction:inherit}.publish-progress-row{direction:ltr}
+html[lang="fr"] .form-feedback,html[lang="en"] .form-feedback,html[lang="fr"] .field-error,html[lang="en"] .field-error{direction:ltr}
+html[data-souki-theme="dark"] .field.invalid input:not([type=file]),html[data-souki-theme="dark"] .field.invalid select,html[data-souki-theme="dark"] .field.invalid textarea,html[data-souki-theme="dark"] .field.invalid .category-picker-trigger{border-color:#ef806f!important;box-shadow:0 0 0 3px #ef806f25!important}
+html[data-souki-theme="dark"] .form-feedback{background:#3b2924!important;border-color:#76483b!important;color:#ffd9cd!important}html[data-souki-theme="dark"] .field-error{color:#ffb4a5!important}html[data-souki-theme="dark"] .publish-progress-card{background:#1b3024!important;color:#e7f3ea!important;border-color:#355443!important}html[data-souki-theme="dark"] .publish-progress-title{color:#e7f3ea!important}html[data-souki-theme="dark"] .publish-progress-note{color:#b0c2b5!important}html[data-souki-theme="dark"] .publish-progress-track{background:#304638!important}html[data-souki-theme="dark"] .publish-progress-row{color:#a8e2bd!important}
 </style></head>
 <body>
 <header><div class="nav"><a class="brand" href="./">سوقي · SOUKI</a><a class="back" href="./">← العودة إلى السوق</a></div></header>
@@ -431,6 +436,11 @@ $("lightboxDelete").addEventListener("click",()=>{if(activeImageIndex<0)return;c
 $("imageLightbox").addEventListener("click",e=>{if(e.target===$("imageLightbox"))closeLightbox()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeLightbox()});
 
+const listingUiTranslations={
+fr:{"يرجى كتابة اسم المنتج.":"Veuillez saisir le nom du produit.","يرجى إدخال السعر.":"Veuillez saisir le prix.","يرجى اختيار حالة المنتج.":"Veuillez choisir l’état du produit.","يرجى اختيار فئة الإعلان.":"Veuillez choisir une catégorie.","يرجى اختيار المدينة.":"Veuillez choisir une ville.","يرجى إدخال سعر صحيح يساوي صفرًا أو أكثر.":"Veuillez saisir un prix valide égal ou supérieur à zéro.","اختر صورة واحدة على الأقل، وبحد أقصى 5 صور.":"Choisissez au moins une photo et jusqu’à 5 photos.","يرجى إدخال رقم WhatsApp للتواصل.":"Veuillez saisir un numéro WhatsApp.","هناك معلومات ناقصة. راجع الخانات المحددة لإكمال الإعلان.":"Certaines informations sont manquantes. Vérifiez les champs indiqués.","جارٍ التحقق من الحساب...":"Vérification du compte…","جارٍ تجهيز إعلانك...":"Préparation de votre annonce…","يرجى إبقاء الصفحة مفتوحة حتى يكتمل النشر.":"Gardez cette page ouverte jusqu’à la fin de la publication.","بدء النشر":"Démarrage de la publication","جارٍ تجهيز الصور والتحقق من بيانات الإعلان...":"Préparation des photos et vérification des informations…","جارٍ رفع صور الإعلان...":"Téléversement des photos…","رفع الصورة ":"Envoi de la photo "," من ":" sur ","قد يستغرق رفع الصور بضع لحظات حسب سرعة الاتصال.":"Le téléversement peut prendre quelques instants selon votre connexion.","تم رفع ":"Photos envoyées : "," صور":" photos","جارٍ استكمال حفظ الإعلان...":"Enregistrement de l’annonce…","جارٍ حفظ الإعلان...":"Enregistrement de l’annonce…","حفظ بيانات الإعلان":"Enregistrement des informations","بقيت خطوة أخيرة...":"Encore une dernière étape…","جارٍ إنهاء نشر إعلانك...":"Finalisation de la publication…","جارٍ إنهاء النشر...":"Finalisation…","تم حفظ الإعلان. جارٍ إنهاء الخطوات الأخيرة...":"Annonce enregistrée. Dernières étapes…","قد يستغرق إكمال النشر بضع ثوانٍ إضافية. يرجى الانتظار.":"La finalisation peut prendre quelques secondes supplémentaires. Veuillez patienter.","اكتمل النشر":"Publication terminée","تم نشر إعلانك بنجاح. جارٍ إعادتك إلى السوق...":"Votre annonce est publiée. Retour au marché…","تم نشر إعلانك بنجاح":"Votre annonce a été publiée avec succès","نشر الإعلان":"Publier l’annonce"},
+en:{"يرجى كتابة اسم المنتج.":"Please enter the product name.","يرجى إدخال السعر.":"Please enter a price.","يرجى اختيار حالة المنتج.":"Please choose the product condition.","يرجى اختيار فئة الإعلان.":"Please choose a category.","يرجى اختيار المدينة.":"Please choose a city.","يرجى إدخال سعر صحيح يساوي صفرًا أو أكثر.":"Please enter a valid price of zero or more.","اختر صورة واحدة على الأقل، وبحد أقصى 5 صور.":"Choose at least one photo, and no more than five.","يرجى إدخال رقم WhatsApp للتواصل.":"Please enter a WhatsApp number.","هناك معلومات ناقصة. راجع الخانات المحددة لإكمال الإعلان.":"Some required information is missing. Check the highlighted fields.","جارٍ التحقق من الحساب...":"Verifying account…","جارٍ تجهيز إعلانك...":"Preparing your listing…","يرجى إبقاء الصفحة مفتوحة حتى يكتمل النشر.":"Keep this page open until publishing is complete.","بدء النشر":"Starting publication","جارٍ تجهيز الصور والتحقق من بيانات الإعلان...":"Preparing photos and checking listing details…","جارٍ رفع صور الإعلان...":"Uploading listing photos…","رفع الصورة ":"Uploading photo "," من ":" of ","قد يستغرق رفع الصور بضع لحظات حسب سرعة الاتصال.":"Photo uploads may take a few moments depending on your connection.","تم رفع ":"Uploaded "," صور":" photos","جارٍ استكمال حفظ الإعلان...":"Continuing to save your listing…","جارٍ حفظ الإعلان...":"Saving your listing…","حفظ بيانات الإعلان":"Saving listing details","بقيت خطوة أخيرة...":"One last step…","جارٍ إنهاء نشر إعلانك...":"Finishing your publication…","جارٍ إنهاء النشر...":"Finalizing publication…","تم حفظ الإعلان. جارٍ إنهاء الخطوات الأخيرة...":"Your listing is saved. Completing the final steps…","قد يستغرق إكمال النشر بضع ثوانٍ إضافية. يرجى الانتظار.":"Finalizing may take a few more seconds. Please wait.","اكتمل النشر":"Published","تم نشر إعلانك بنجاح. جارٍ إعادتك إلى السوق...":"Your listing is live. Returning to the marketplace…","تم نشر إعلانك بنجاح":"Your listing was published successfully","نشر الإعلان":"Publish ad"}
+};
+const listingUiText=value=>listingUiTranslations[formLanguage]?.[value]||value;
 function clearFieldErrors(){
  document.querySelectorAll("#adForm .field.invalid").forEach(field=>field.classList.remove("invalid"));
  document.querySelectorAll("#adForm .field-error").forEach(node=>node.remove());
@@ -450,14 +460,14 @@ function validateListingForm(){
   ["adCondition","يرجى اختيار حالة المنتج."],
   ["adCity","يرجى اختيار المدينة."]
  ];
- for(const [id,message] of required){if(!message)continue;const el=$(id);if(!String(el.value||"").trim()){showFieldError(id,message);first ||= el}}
- if(!$("adCategory").value){showFieldError("adCategory","يرجى اختيار فئة الإعلان.");first ||= $("adCategory")}
- const priceValue=$("adPrice").value;if(!$("adFree").checked&&(!priceValue||!Number.isFinite(Number(priceValue))||Number(priceValue)<0)){showFieldError("adPrice","يرجى إدخال سعر صحيح يساوي صفرًا أو أكثر.");first ||= $("adPrice")}
- const files=[...$("adImages").files];if(files.length<1||files.length>5){showFieldError("adImages","اختر صورة واحدة على الأقل، وبحد أقصى 5 صور.");first ||= $("adImages")}
+ for(const [id,message] of required){if(!message)continue;const el=$(id);if(!String(el.value||"").trim()){showFieldError(id,listingUiText(message));first ||= el}}
+ if(!$("adCategory").value){showFieldError("adCategory",listingUiText("يرجى اختيار فئة الإعلان."));first ||= $("adCategory")}
+ const priceValue=$("adPrice").value;if(!$("adFree").checked&&(!priceValue||!Number.isFinite(Number(priceValue))||Number(priceValue)<0)){showFieldError("adPrice",listingUiText("يرجى إدخال سعر صحيح يساوي صفرًا أو أكثر."));first ||= $("adPrice")}
+ const files=[...$("adImages").files];if(files.length<1||files.length>5){showFieldError("adImages",listingUiText("اختر صورة واحدة على الأقل، وبحد أقصى 5 صور."));first ||= $("adImages")}
  const acceptsOrders=$("acceptsOrders").value==="true",mode=$("communicationMode").value;
- if(!acceptsOrders&&(mode==="whatsapp"||mode==="both")&&!$("adPhone").value.trim()){showFieldError("adPhone","يرجى إدخال رقم WhatsApp للتواصل.");first ||= $("adPhone")}
+ if(!acceptsOrders&&(mode==="whatsapp"||mode==="both")&&!$("adPhone").value.trim()){showFieldError("adPhone",listingUiText("يرجى إدخال رقم WhatsApp للتواصل."));first ||= $("adPhone")}
  if(first){
-  $("formFeedback").textContent="هناك معلومات ناقصة. راجع الخانات المحددة لإكمال الإعلان.";
+  $("formFeedback").textContent=listingUiText("هناك معلومات ناقصة. راجع الخانات المحددة لإكمال الإعلان.");
   $("formFeedback").classList.add("show");
   const target=first.id==="adCategory"?categoryTrigger:first;
   target.scrollIntoView({behavior:"smooth",block:"center"});
@@ -481,18 +491,18 @@ function showPublishProgress(){
 $("adForm").onsubmit=async e=>{
  e.preventDefault();
  if(!validateListingForm())return;
- const btn=$("publishBtn");btn.disabled=true;btn.textContent="جارٍ التحقق من الحساب...";
+ const btn=$("publishBtn");btn.disabled=true;btn.textContent=listingUiText("جارٍ التحقق من الحساب...");
  let user;
- try{user=await currentUser()}catch(error){$("formFeedback").textContent="تعذر التحقق من تسجيل الدخول. "+(error.message||"أعد المحاولة.");$("formFeedback").classList.add("show");btn.disabled=false;btn.textContent="نشر الإعلان";return}
+ try{user=await currentUser()}catch(error){$("formFeedback").textContent="تعذر التحقق من تسجيل الدخول. "+(error.message||"أعد المحاولة.");$("formFeedback").classList.add("show");btn.disabled=false;btn.textContent=listingUiText("نشر الإعلان");return}
  if(!user){await checkAuth();btn.disabled=false;btn.textContent="نشر الإعلان";return}
  const title=$("adTitle").value.trim(),isFree=$("adFree").checked,isNegotiable=$("adNegotiable").checked,price=isFree?0:Number($("adPrice").value),condition=$("adCondition").value,category=$("adCategory").value,city=$("adCity").value,files=[...$("adImages").files];
  const acceptsOrders=$("acceptsOrders").value==="true",selectedMode=$("communicationMode").value,mode=acceptsOrders?"chat":selectedMode,phone=acceptsOrders?"":$("adPhone").value.replace(/\D/g,"");
- showPublishProgress();updatePublishProgress(5,"بدء النشر","جارٍ تجهيز الصور والتحقق من بيانات الإعلان...");
+ showPublishProgress();updatePublishProgress(5,listingUiText("بدء النشر"),listingUiText("جارٍ تجهيز الصور والتحقق من بيانات الإعلان..."));
  try{
   const imageUrls=[];
   for(let index=0;index<files.length;index++){
-   const file=files[index];$("publishProgressTitle").textContent="جارٍ رفع صور الإعلان...";
-   updatePublishProgress(10+Math.round(index/files.length*70),"رفع الصورة "+(index+1)+" من "+files.length,"قد يستغرق رفع الصور بضع لحظات حسب سرعة الاتصال.");
+   const file=files[index];$("publishProgressTitle").textContent=listingUiText("جارٍ رفع صور الإعلان...");
+   updatePublishProgress(10+Math.round(index/files.length*70),listingUiText("رفع الصورة ")+(index+1)+listingUiText(" من ")+files.length,listingUiText("قد يستغرق رفع الصور بضع لحظات حسب سرعة الاتصال."));
    const optimizedFile=await optimizeListingImage(file);
    const ext=optimizedFile.type==="image/webp"?"webp":(optimizedFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
    const base=crypto.randomUUID(),path=user.id+"/"+base+"."+ext;
@@ -503,19 +513,19 @@ $("adForm").onsubmit=async e=>{
     const thumbnail=await createListingThumbnail(optimizedFile);
     if(thumbnail){const thumbPath=user.id+"/thumbs/"+base+".webp";const {error:thumbError}=await withListingTimeout(()=>db.storage.from("listing-images").upload(thumbPath,thumbnail,{contentType:"image/webp",cacheControl:"31536000",upsert:false}),15000,"تعذر رفع الصورة المصغّرة");if(thumbError)throw thumbError}
    }catch(thumbError){console.warn("Listing published without a thumbnail; original image remains available:",thumbError)}
-   updatePublishProgress(10+Math.round((index+1)/files.length*70),"تم رفع "+(index+1)+" من "+files.length+" صور","جارٍ استكمال حفظ الإعلان...");
+   updatePublishProgress(10+Math.round((index+1)/files.length*70),listingUiText("تم رفع ")+(index+1)+listingUiText(" من ")+files.length+listingUiText(" صور"),listingUiText("جارٍ استكمال حفظ الإعلان..."));
   }
-  $("publishProgressTitle").textContent="جارٍ حفظ الإعلان...";
-  updatePublishProgress(88,"حفظ بيانات الإعلان","بقيت خطوة أخيرة...");
+  $("publishProgressTitle").textContent=listingUiText("جارٍ حفظ الإعلان...");
+  updatePublishProgress(88,listingUiText("حفظ بيانات الإعلان"),listingUiText("بقيت خطوة أخيرة..."));
   const payload={seller_id:user.id,title,description:$("adDescription").value.trim(),price,product_condition:condition,category,city,whatsapp:phone,communication_mode:mode,accepts_orders:acceptsOrders,is_negotiable:isFree?false:isNegotiable,is_free:isFree,image_urls:imageUrls};
   const {data:createdListing,error}=await withListingTimeout(()=>db.from("listings").insert(payload).select("id").single(),20000,"تعذر حفظ الإعلان");if(error)throw error;
-  $("publishProgressTitle").textContent="جارٍ إنهاء نشر إعلانك...";
-  updatePublishProgress(96,"جارٍ إنهاء النشر...","تم حفظ الإعلان. جارٍ إنهاء الخطوات الأخيرة...");
-  let publishDelayTimer=setTimeout(()=>{$("publishProgressNote").textContent="قد يستغرق إكمال النشر بضع ثوانٍ إضافية. يرجى الانتظار.";},5000);
+  $("publishProgressTitle").textContent=listingUiText("جارٍ إنهاء نشر إعلانك...");
+  updatePublishProgress(96,listingUiText("جارٍ إنهاء النشر..."),listingUiText("تم حفظ الإعلان. جارٍ إنهاء الخطوات الأخيرة..."));
+  let publishDelayTimer=setTimeout(()=>{$("publishProgressNote").textContent=listingUiText("قد يستغرق إكمال النشر بضع ثوانٍ إضافية. يرجى الانتظار.");},5000);
   try{const {error:pushError}=await withListingTimeout(()=>db.functions.invoke("send-admin-listing-push",{body:{listing_id:createdListing.id}}),10000,"تعذر إرسال إشعار الإدارة");if(pushError)console.warn("Admin listing push failed:",pushError.message)}catch(pushError){console.warn("Admin listing push failed:",pushError)}
   clearTimeout(publishDelayTimer);
-  updatePublishProgress(100,"اكتمل النشر","تم نشر إعلانك بنجاح. جارٍ إعادتك إلى السوق...");
-  $("publishProgressTitle").textContent="تم نشر إعلانك بنجاح";
+  updatePublishProgress(100,listingUiText("اكتمل النشر"),listingUiText("تم نشر إعلانك بنجاح. جارٍ إعادتك إلى السوق..."));
+  $("publishProgressTitle").textContent=listingUiText("تم نشر إعلانك بنجاح");
   sessionStorage.setItem("souki-success-toast","تم نشر إعلانك بنجاح!");
   setTimeout(()=>{location.href="./?published=1#latest"},650);
  }catch(err){
