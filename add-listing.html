@@ -509,8 +509,11 @@ $("adForm").onsubmit=async e=>{
   updatePublishProgress(88,"حفظ بيانات الإعلان","بقيت خطوة أخيرة...");
   const payload={seller_id:user.id,title,description:$("adDescription").value.trim(),price,product_condition:condition,category,city,whatsapp:phone,communication_mode:mode,accepts_orders:acceptsOrders,is_negotiable:isFree?false:isNegotiable,is_free:isFree,image_urls:imageUrls};
   const {data:createdListing,error}=await withListingTimeout(()=>db.from("listings").insert(payload).select("id").single(),20000,"تعذر حفظ الإعلان");if(error)throw error;
-  updatePublishProgress(96,"تم حفظ الإعلان","جارٍ إنهاء النشر...");
+  $("publishProgressTitle").textContent="جارٍ إنهاء نشر إعلانك...";
+  updatePublishProgress(96,"جارٍ إنهاء النشر...","تم حفظ الإعلان. جارٍ إنهاء الخطوات الأخيرة...");
+  let publishDelayTimer=setTimeout(()=>{$("publishProgressNote").textContent="قد يستغرق إكمال النشر بضع ثوانٍ إضافية. يرجى الانتظار.";},5000);
   try{const {error:pushError}=await withListingTimeout(()=>db.functions.invoke("send-admin-listing-push",{body:{listing_id:createdListing.id}}),10000,"تعذر إرسال إشعار الإدارة");if(pushError)console.warn("Admin listing push failed:",pushError.message)}catch(pushError){console.warn("Admin listing push failed:",pushError)}
+  clearTimeout(publishDelayTimer);
   updatePublishProgress(100,"اكتمل النشر","تم نشر إعلانك بنجاح. جارٍ إعادتك إلى السوق...");
   $("publishProgressTitle").textContent="تم نشر إعلانك بنجاح";
   sessionStorage.setItem("souki-success-toast","تم نشر إعلانك بنجاح!");
