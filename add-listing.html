@@ -246,7 +246,7 @@ html[data-souki-theme="dark"] .publish-progress-row{color:#a8e2bd}
 <div id="authNotice" class="notice hidden">لإضافة إعلان، سجّل الدخول أولاً إلى حسابك في سوقي.<button class="login" id="loginBtn" type="button">تسجيل الدخول باستخدام Google</button></div>
 <section class="card">
 <div id="formFeedback" class="form-feedback" role="alert" aria-live="polite"></div>
-<form class="formgrid" id="adForm">
+<form class="formgrid" id="adForm" novalidate>
 <div class="field" id="adTitleField"><label for="adTitle">اسم المنتج</label><input id="adTitle" maxlength="90" required placeholder="مثلاً: iPhone 13 أو Samsung Galaxy"></div>
 <div class="field" id="adPriceField"><label for="adPrice">السعر بالدرهم</label><input id="adPrice" type="number" min="0" step="0.01" required placeholder="أدخل السعر"><label class="option-check"><input id="adNegotiable" type="checkbox"> السعر قابل للتفاوض</label><label class="option-check"><input id="adFree" type="checkbox"> مجاني</label></div>
 <div class="field" id="adConditionField"><label for="adCondition">حالة المنتج</label><select id="adCondition" required><option value="">اختر حالة المنتج</option><option value="new">✨ جديد</option><option value="used">♻️ مستعمل</option></select></div>
@@ -453,6 +453,7 @@ function validateListingForm(){
  ];
  for(const [id,message] of required){if(!message)continue;const el=$(id);if(!String(el.value||"").trim()){showFieldError(id,message);first ||= el}}
  if(!$("adCategory").value){showFieldError("adCategory","يرجى اختيار فئة الإعلان.");first ||= $("adCategory")}
+ const priceValue=$("adPrice").value;if(!$("adFree").checked&&(!priceValue||!Number.isFinite(Number(priceValue))||Number(priceValue)<0)){showFieldError("adPrice","يرجى إدخال سعر صحيح يساوي صفرًا أو أكثر.");first ||= $("adPrice")}
  const files=[...$("adImages").files];if(files.length<1||files.length>5){showFieldError("adImages","اختر صورة واحدة على الأقل، وبحد أقصى 5 صور.");first ||= $("adImages")}
  const acceptsOrders=$("acceptsOrders").value==="true",mode=$("communicationMode").value;
  if(!acceptsOrders&&(mode==="whatsapp"||mode==="both")&&!$("adPhone").value.trim()){showFieldError("adPhone","يرجى إدخال رقم WhatsApp للتواصل.");first ||= $("adPhone")}
