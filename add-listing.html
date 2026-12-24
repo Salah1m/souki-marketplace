@@ -213,17 +213,44 @@ html[data-souki-theme="dark"] .category-picker-option[aria-pressed="true"]{color
 body.category-picker-open{overflow:hidden}
 @media(max-width:560px){.category-picker-panel{max-height:76dvh;border-radius:18px}.category-picker-head{padding:12px 15px}.category-picker-option{min-height:52px;font-size:14px}}
 
+
+/* Fast, clear listing validation and publishing progress */
+.form-feedback{display:none;padding:12px 14px;margin:0 0 14px;border:1px solid #f0c9b8;border-radius:13px;background:#fff3ee;color:#99452c;font-size:14px;line-height:1.65}
+.form-feedback.show{display:block}
+.field.invalid input:not([type=file]),.field.invalid select,.field.invalid textarea,.field.invalid .category-picker-trigger{border-color:#d94a38!important;box-shadow:0 0 0 3px #d94a3818!important}
+.field-error{display:none;margin-top:6px;color:#b33e2c;font-size:12px;line-height:1.5}
+.field.invalid .field-error{display:block}
+.publish-progress{display:none;min-height:52vh;align-items:center;justify-content:center;padding:28px 20px}
+.publish-progress.show{display:flex}
+.publish-progress-card{width:min(100%,480px);padding:24px;border:1px solid #dfe8e1;border-radius:20px;background:#fff;text-align:center;box-shadow:0 8px 30px #173d240a}
+.publish-progress-title{font-size:19px;font-weight:900;color:#183b29;margin-bottom:8px}
+.publish-progress-note{font-size:13px;color:#718078;line-height:1.7;margin-bottom:20px}
+.publish-progress-track{height:9px;border-radius:99px;background:#e8eee9;overflow:hidden}
+.publish-progress-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#087443,#21a66a);transition:width .25s ease}
+.publish-progress-row{display:flex;justify-content:space-between;gap:12px;margin-top:11px;font-size:13px;font-weight:800;color:#17643e}
+.publish-progress-spinner{width:35px;height:35px;margin:0 auto 15px;border:3px solid #dcebe1;border-top-color:#087443;border-radius:50%;animation:souki-publish-spin .8s linear infinite}
+@keyframes souki-publish-spin{to{transform:rotate(360deg)}}
+html[data-souki-theme="dark"] .form-feedback{background:#402b25;border-color:#754638;color:#ffd6c9}
+html[data-souki-theme="dark"] .field-error{color:#ffad9c}
+html[data-souki-theme="dark"] .publish-progress-card{background:#1b3024;border-color:#355443}
+html[data-souki-theme="dark"] .publish-progress-title{color:#e7f3ea}
+html[data-souki-theme="dark"] .publish-progress-note{color:#b0c2b5}
+html[data-souki-theme="dark"] .publish-progress-track{background:#304638}
+html[data-souki-theme="dark"] .publish-progress-row{color:#a8e2bd}
+@media(prefers-reduced-motion:reduce){.publish-progress-fill{transition:none}.publish-progress-spinner{animation:none}}
+
 </style></head>
 <body>
 <header><div class="nav"><a class="brand" href="./">سوقي · SOUKI</a><a class="back" href="./">← العودة إلى السوق</a></div></header>
 <main>
 <div id="authNotice" class="notice hidden">لإضافة إعلان، سجّل الدخول أولاً إلى حسابك في سوقي.<button class="login" id="loginBtn" type="button">تسجيل الدخول باستخدام Google</button></div>
 <section class="card">
+<div id="formFeedback" class="form-feedback" role="alert" aria-live="polite"></div>
 <form class="formgrid" id="adForm">
 <div class="field" id="adTitleField"><label for="adTitle">اسم المنتج</label><input id="adTitle" maxlength="90" required placeholder="مثلاً: iPhone 13 أو Samsung Galaxy"></div>
 <div class="field" id="adPriceField"><label for="adPrice">السعر بالدرهم</label><input id="adPrice" type="number" min="0" step="0.01" required placeholder="أدخل السعر"><label class="option-check"><input id="adNegotiable" type="checkbox"> السعر قابل للتفاوض</label><label class="option-check"><input id="adFree" type="checkbox"> مجاني</label></div>
 <div class="field" id="adConditionField"><label for="adCondition">حالة المنتج</label><select id="adCondition" required><option value="">اختر حالة المنتج</option><option value="new">✨ جديد</option><option value="used">♻️ مستعمل</option></select></div>
-<div class="field" id="adDescriptionField"><label for="adDescription">وصف الإعلان</label><textarea id="adDescription" maxlength="5000" placeholder="اكتب تفاصيل المنتج وحالته ومميزاته..."></textarea></div>
+<div class="field" id="adDescriptionField"><label for="adDescription">وصف الإعلان</label><textarea id="adDescription" maxlength="5000" required placeholder="اكتب تفاصيل المنتج وحالته ومميزاته..."></textarea></div>
 <div class="field" id="adCategoryField"><label for="adCategory">الفئة</label><select id="adCategory" required><option value="">اختر الفئة</option></select></div>
 <div class="field" id="adCityField"><label for="adCity">المدينة</label><select id="adCity" required><option value="">اختر المدينة</option></select></div>
 <div class="field photo-field"><label for="adImages">صور المنتج (حتى 5 صور)</label><div class="upload-box" id="uploadBox"><div class="upload-symbol">＋</div><strong>إضافة صور</strong><span class="upload-button">اختيار من الهاتف</span><div class="preview" id="imagePreview"></div><input id="adImages" type="file" accept="image/*" multiple required aria-label="اختيار صور المنتج"></div><div class="hint">اختر صورة واحدة على الأقل، وحتى 5 صور.</div></div>
@@ -231,7 +258,7 @@ body.category-picker-open{overflow:hidden}
 <div class="field" id="communicationModeField"><label for="communicationMode">طريقة التواصل معك</label><select id="communicationMode" required><option value="both" selected>💬 محادثة داخل سوقي + WhatsApp</option><option value="chat">💬 المحادثة داخل سوقي فقط</option><option value="whatsapp">🟢 WhatsApp فقط</option></select><div class="hint">اختر كيف تريد أن يتواصل معك المشترون بخصوص هذا الإعلان.</div></div>
 <div class="field" id="acceptsOrdersField"><label for="acceptsOrders">طريقة استقبال المشتريات</label><select id="acceptsOrders"><option value="false" selected>إعلان عادي – تواصل مع البائع</option><option value="true">استقبال الطلبات – اطلب الآن</option></select><div class="hint">عند تفعيل الطلبات، يستطيع المشتري إرسال بيانات طلبه داخل محادثة سوقي، وتتولى أنت التواصل معه لتأكيد البيع والتوصيل.</div></div>
 <button class="primary" id="publishBtn" type="submit">نشر الإعلان</button>
-</form></section></main>
+</form><div id="publishProgress" class="publish-progress" aria-live="polite"><div class="publish-progress-card"><div class="publish-progress-spinner" aria-hidden="true"></div><div class="publish-progress-title" id="publishProgressTitle">جارٍ تجهيز إعلانك...</div><div class="publish-progress-note" id="publishProgressNote">يرجى إبقاء الصفحة مفتوحة حتى يكتمل النشر.</div><div class="publish-progress-track"><div class="publish-progress-fill" id="publishProgressFill"></div></div><div class="publish-progress-row"><span id="publishProgressStage">بدء النشر</span><span id="publishProgressPercent">0%</span></div></div></div></section></main>
 <div id="imageLightbox" class="image-lightbox" aria-hidden="true"><button type="button" class="lightbox-close" id="lightboxClose" aria-label="إغلاق">×</button><button type="button" class="lightbox-delete" id="lightboxDelete">حذف الصورة</button><img id="lightboxImage" alt="عرض الصورة بالحجم الكبير"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -404,33 +431,96 @@ $("lightboxDelete").addEventListener("click",()=>{if(activeImageIndex<0)return;c
 $("imageLightbox").addEventListener("click",e=>{if(e.target===$("imageLightbox"))closeLightbox()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeLightbox()});
 
-$("adForm").onsubmit=async e=>{e.preventDefault();const btn=$("publishBtn");btn.disabled=true;btn.textContent="جارٍ التحقق من الحساب...";let user;try{user=await currentUser()}catch(error){alert("تعذر التحقق من تسجيل الدخول: "+error.message);btn.disabled=false;btn.textContent="نشر الإعلان";return}if(!user){await checkAuth();btn.disabled=false;btn.textContent="نشر الإعلان";return}
-const title=$("adTitle").value.trim(),isFree=$("adFree").checked,isNegotiable=$("adNegotiable").checked,price=isFree?0:Number($("adPrice").value),condition=$("adCondition").value,category=$("adCategory").value,city=$("adCity").value,files=[...$("adImages").files];
-const acceptsOrders=$("acceptsOrders").value==="true",selectedMode=$("communicationMode").value,mode=acceptsOrders?"chat":selectedMode,phone=acceptsOrders?"":$("adPhone").value.replace(/\D/g,"");if(!title||(!isFree&&(!Number.isFinite(price)||price<0))||!condition||!category||!city||!["chat","whatsapp","both"].includes(mode)||(!acceptsOrders&&(mode==="whatsapp"||mode==="both")&&!phone)||files.length<1||files.length>5){alert("يرجى إكمال الحقول المطلوبة واختيار صورة واحدة على الأقل، وإدخال رقم WhatsApp عند اختياره.");return}
-btn.disabled=true;btn.textContent="جارٍ نشر الإعلان...";
-try{const imageUrls=[];for(const file of files){
- const optimizedFile=await optimizeListingImage(file);
- const ext=optimizedFile.type==="image/webp"?"webp":(optimizedFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
- const base=crypto.randomUUID();
- const path=user.id+"/"+base+"."+ext;
- const {error:upErr}=await withListingTimeout(()=>db.storage.from("listing-images").upload(path,optimizedFile,{cacheControl:"31536000",contentType:optimizedFile.type||file.type,upsert:false}),30000,"تعذر رفع صورة الإعلان");
- if(upErr)throw upErr;
- const {data}=db.storage.from("listing-images").getPublicUrl(path);
- imageUrls.push(data.publicUrl);
- try{
-  const thumbnail=await createListingThumbnail(optimizedFile);
-  if(thumbnail){
-   const thumbPath=user.id+"/thumbs/"+base+".webp";
-   const {error:thumbError}=await withListingTimeout(()=>db.storage.from("listing-images").upload(thumbPath,thumbnail,{contentType:"image/webp",cacheControl:"31536000",upsert:false}),15000,"تعذر رفع الصورة المصغّرة");
-   if(thumbError)throw thumbError;
-  }
- }catch(thumbError){console.warn("Listing published without a thumbnail; original image remains available:",thumbError)}
+function clearFieldErrors(){
+ document.querySelectorAll("#adForm .field.invalid").forEach(field=>field.classList.remove("invalid"));
+ document.querySelectorAll("#adForm .field-error").forEach(node=>node.remove());
+ $("formFeedback").classList.remove("show");$("formFeedback").textContent="";
 }
-const payload={seller_id:user.id,title,description:$("adDescription").value.trim(),price,product_condition:condition,category,city,whatsapp:phone,communication_mode:mode,accepts_orders:acceptsOrders,is_negotiable:isFree?false:isNegotiable,is_free:isFree,image_urls:imageUrls};
-const {data:createdListing,error}=await withListingTimeout(()=>db.from("listings").insert(payload).select("id").single(),20000,"تعذر حفظ الإعلان");if(error)throw error;
-try{const {error:pushError}=await withListingTimeout(()=>db.functions.invoke("send-admin-listing-push",{body:{listing_id:createdListing.id}}),10000,"تعذر إرسال إشعار الإدارة");if(pushError)console.warn("Admin listing push failed:",pushError.message)}catch(pushError){console.warn("Admin listing push failed:",pushError)}
-sessionStorage.setItem("souki-success-toast","تم نشر إعلانك بنجاح!");location.href="./?published=1#latest";
-}catch(err){alert("تعذر نشر الإعلان: "+err.message);btn.disabled=false;btn.textContent="نشر الإعلان"}
+function showFieldError(id,message){
+ const control=$(id),field=control?.closest(".field");if(!control||!field)return;
+ field.classList.add("invalid");
+ let note=field.querySelector(".field-error");if(!note){note=document.createElement("div");note.className="field-error";note.setAttribute("role","alert");field.appendChild(note)}
+ note.textContent=message;
+}
+function validateListingForm(){
+ clearFieldErrors();let first=null;
+ const required=[
+  ["adTitle","يرجى كتابة اسم المنتج."],
+  ["adPrice",$("adFree").checked?"":"يرجى إدخال السعر."],
+  ["adCondition","يرجى اختيار حالة المنتج."],
+  ["adDescription","يرجى كتابة وصف الإعلان."],
+  ["adCity","يرجى اختيار المدينة."]
+ ];
+ for(const [id,message] of required){if(!message)continue;const el=$(id);if(!String(el.value||"").trim()){showFieldError(id,message);first ||= el}}
+ if(!$("adCategory").value){showFieldError("adCategory","يرجى اختيار فئة الإعلان.");first ||= $("adCategory")}
+ const files=[...$("adImages").files];if(files.length<1||files.length>5){showFieldError("adImages","اختر صورة واحدة على الأقل، وبحد أقصى 5 صور.");first ||= $("adImages")}
+ const acceptsOrders=$("acceptsOrders").value==="true",mode=$("communicationMode").value;
+ if(!acceptsOrders&&(mode==="whatsapp"||mode==="both")&&!$("adPhone").value.trim()){showFieldError("adPhone","يرجى إدخال رقم WhatsApp للتواصل.");first ||= $("adPhone")}
+ if(first){
+  $("formFeedback").textContent="هناك معلومات ناقصة. راجع الخانات المحددة لإكمال الإعلان.";
+  $("formFeedback").classList.add("show");
+  const target=first.id==="adCategory"?categoryTrigger:first;
+  target.scrollIntoView({behavior:"smooth",block:"center"});
+  if(first.id==="adCategory")categoryTrigger.focus({preventScroll:true});else first.focus({preventScroll:true});
+  return false;
+ }
+ return true;
+}
+function updatePublishProgress(percent,stage,note){
+ $("publishProgressFill").style.width=percent+"%";
+ $("publishProgressPercent").textContent=percent+"%";
+ $("publishProgressStage").textContent=stage;
+ if(note)$("publishProgressNote").textContent=note;
+}
+function showPublishProgress(){
+ $("formFeedback").classList.remove("show");
+ $("adForm").classList.add("hidden");
+ $("publishProgress").classList.add("show");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+$("adForm").onsubmit=async e=>{
+ e.preventDefault();
+ if(!validateListingForm())return;
+ const btn=$("publishBtn");btn.disabled=true;btn.textContent="جارٍ التحقق من الحساب...";
+ let user;
+ try{user=await currentUser()}catch(error){$("formFeedback").textContent="تعذر التحقق من تسجيل الدخول. "+(error.message||"أعد المحاولة.");$("formFeedback").classList.add("show");btn.disabled=false;btn.textContent="نشر الإعلان";return}
+ if(!user){await checkAuth();btn.disabled=false;btn.textContent="نشر الإعلان";return}
+ const title=$("adTitle").value.trim(),isFree=$("adFree").checked,isNegotiable=$("adNegotiable").checked,price=isFree?0:Number($("adPrice").value),condition=$("adCondition").value,category=$("adCategory").value,city=$("adCity").value,files=[...$("adImages").files];
+ const acceptsOrders=$("acceptsOrders").value==="true",selectedMode=$("communicationMode").value,mode=acceptsOrders?"chat":selectedMode,phone=acceptsOrders?"":$("adPhone").value.replace(/\D/g,"");
+ showPublishProgress();updatePublishProgress(5,"بدء النشر","جارٍ تجهيز الصور والتحقق من بيانات الإعلان...");
+ try{
+  const imageUrls=[];
+  for(let index=0;index<files.length;index++){
+   const file=files[index];$("publishProgressTitle").textContent="جارٍ رفع صور الإعلان...";
+   updatePublishProgress(10+Math.round(index/files.length*70),"رفع الصورة "+(index+1)+" من "+files.length,"قد يستغرق رفع الصور بضع لحظات حسب سرعة الاتصال.");
+   const optimizedFile=await optimizeListingImage(file);
+   const ext=optimizedFile.type==="image/webp"?"webp":(optimizedFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+   const base=crypto.randomUUID(),path=user.id+"/"+base+"."+ext;
+   const {error:upErr}=await withListingTimeout(()=>db.storage.from("listing-images").upload(path,optimizedFile,{cacheControl:"31536000",contentType:optimizedFile.type||file.type,upsert:false}),30000,"تعذر رفع صورة الإعلان");
+   if(upErr)throw upErr;
+   const {data}=db.storage.from("listing-images").getPublicUrl(path);imageUrls.push(data.publicUrl);
+   try{
+    const thumbnail=await createListingThumbnail(optimizedFile);
+    if(thumbnail){const thumbPath=user.id+"/thumbs/"+base+".webp";const {error:thumbError}=await withListingTimeout(()=>db.storage.from("listing-images").upload(thumbPath,thumbnail,{contentType:"image/webp",cacheControl:"31536000",upsert:false}),15000,"تعذر رفع الصورة المصغّرة");if(thumbError)throw thumbError}
+   }catch(thumbError){console.warn("Listing published without a thumbnail; original image remains available:",thumbError)}
+   updatePublishProgress(10+Math.round((index+1)/files.length*70),"تم رفع "+(index+1)+" من "+files.length+" صور","جارٍ استكمال حفظ الإعلان...");
+  }
+  $("publishProgressTitle").textContent="جارٍ حفظ الإعلان...";
+  updatePublishProgress(88,"حفظ بيانات الإعلان","بقيت خطوة أخيرة...");
+  const payload={seller_id:user.id,title,description:$("adDescription").value.trim(),price,product_condition:condition,category,city,whatsapp:phone,communication_mode:mode,accepts_orders:acceptsOrders,is_negotiable:isFree?false:isNegotiable,is_free:isFree,image_urls:imageUrls};
+  const {data:createdListing,error}=await withListingTimeout(()=>db.from("listings").insert(payload).select("id").single(),20000,"تعذر حفظ الإعلان");if(error)throw error;
+  updatePublishProgress(96,"تم حفظ الإعلان","جارٍ إنهاء النشر...");
+  try{const {error:pushError}=await withListingTimeout(()=>db.functions.invoke("send-admin-listing-push",{body:{listing_id:createdListing.id}}),10000,"تعذر إرسال إشعار الإدارة");if(pushError)console.warn("Admin listing push failed:",pushError.message)}catch(pushError){console.warn("Admin listing push failed:",pushError)}
+  updatePublishProgress(100,"اكتمل النشر","تم نشر إعلانك بنجاح. جارٍ إعادتك إلى السوق...");
+  $("publishProgressTitle").textContent="تم نشر إعلانك بنجاح";
+  sessionStorage.setItem("souki-success-toast","تم نشر إعلانك بنجاح!");
+  setTimeout(()=>{location.href="./?published=1#latest"},650);
+ }catch(err){
+  $("publishProgress").classList.remove("show");$("adForm").classList.remove("hidden");
+  $("formFeedback").textContent="تعذر نشر الإعلان: "+(err.message||"حدث خطأ غير متوقع")+". بياناتك ما زالت في الصفحة؛ راجع الاتصال وحاول مرة أخرى.";
+  $("formFeedback").classList.add("show");btn.disabled=false;btn.textContent="نشر الإعلان";
+  window.scrollTo({top:0,behavior:"smooth"});
+ }
 };
 checkAuth().catch(error=>{console.error("Add listing auth:",error);$("authNotice").classList.remove("hidden");$("authNotice").firstChild.textContent="تعذر تحميل الحساب. "+(error.message||"أعد المحاولة.")});
 </script><script src="notifications.js?v=1"></script><script src="analytics.js?v=2"></script>
