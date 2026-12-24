@@ -526,7 +526,7 @@ $("adForm").onsubmit=async e=>{
   clearTimeout(publishDelayTimer);
   updatePublishProgress(100,listingUiText("اكتمل النشر"),listingUiText("تم نشر إعلانك بنجاح. جارٍ إعادتك إلى السوق..."));
   $("publishProgressTitle").textContent=listingUiText("تم نشر إعلانك بنجاح");
-  sessionStorage.setItem("souki-success-toast","تم نشر إعلانك بنجاح!");
+  sessionStorage.setItem("souki-success-toast",listingUiText("تم نشر إعلانك بنجاح"));
   setTimeout(()=>{location.href="./?published=1#latest"},650);
  }catch(err){
   $("publishProgress").classList.remove("show");$("adForm").classList.remove("hidden");
