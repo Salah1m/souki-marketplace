@@ -413,7 +413,7 @@ try{const imageUrls=[];for(const file of files){
  const ext=optimizedFile.type==="image/webp"?"webp":(optimizedFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
  const base=crypto.randomUUID();
  const path=user.id+"/"+base+"."+ext;
- const {error:upErr}=await withListingTimeout(()=>db.storage.from("listing-images").upload(path,optimizedFile,{contentType:optimizedFile.type||file.type,upsert:false}),30000,"تعذر رفع صورة الإعلان");
+ const {error:upErr}=await withListingTimeout(()=>db.storage.from("listing-images").upload(path,optimizedFile,{cacheControl:"31536000",contentType:optimizedFile.type||file.type,upsert:false}),30000,"تعذر رفع صورة الإعلان");
  if(upErr)throw upErr;
  const {data}=db.storage.from("listing-images").getPublicUrl(path);
  imageUrls.push(data.publicUrl);
