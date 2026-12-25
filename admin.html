@@ -305,6 +305,22 @@ html[data-souki-theme="dark"] #dashboard>.admin-section.content-section>h3{borde
  #reports .actions button,#banAppeals .actions button,#activeBans .actions button{min-height:34px;padding:6px;font-size:10px}
 }
 
+
+/* Collapsible customer-safety panel, matching the service accordion */
+.moderation-panel-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:inherit;cursor:pointer}
+.moderation-panel-copy{display:block;min-width:0}
+.moderation-panel-copy strong{display:block;margin:3px 0;color:#203b2b;font-size:18px;font-weight:900;line-height:1.5}
+.moderation-panel-copy small{display:block;color:#77847b;font-size:12px;line-height:1.6}
+.moderation-panel-side{display:flex;align-items:center;gap:9px;flex:0 0 auto}
+.moderation-panel-chevron{display:grid;place-items:center;width:38px;height:38px;border:1px solid #d5e5d9;border-radius:12px;background:#f1f8f3;color:#168354;font-size:25px;transition:transform .2s,background .2s}
+.moderation-panel-toggle[aria-expanded="true"] .moderation-panel-chevron{transform:rotate(180deg);background:#087b4b;border-color:#087b4b;color:#fff}
+#moderationReportsBody{padding-top:13px}
+#moderationReportsBody[hidden]{display:none!important}
+html[data-souki-theme="dark"] .moderation-panel-toggle .moderation-panel-copy strong{color:#e5f2e9!important}
+html[data-souki-theme="dark"] .moderation-panel-toggle .moderation-panel-copy small{color:#a7b9ad!important}
+html[data-souki-theme="dark"] .moderation-panel-chevron{background:#203a2a;border-color:#355443;color:#9ce0b7}
+@media(max-width:560px){.moderation-panel-copy strong{font-size:16px}.moderation-panel-copy small{font-size:10px}.moderation-panel-side{gap:6px}.moderation-panel-chevron{width:34px;height:34px}}
+
 </style><script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
 <link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script></head>
 <body>
@@ -362,9 +378,12 @@ html[data-souki-theme="dark"] #dashboard>.admin-section.content-section>h3{borde
   <div class="admin-alert-head"><div class="section-heading compact-heading"><div><span class="section-kicker">LIVE ACTIVITY</span><h2>🔔 إشعارات الإعلانات الجديدة</h2><p>تنبيه عند نشر إعلان جديد على المنصة</p></div></div><label class="admin-alert-toggle"><input id="newListingAlertsToggle" type="checkbox" checked><span>تفعيل الإشعارات</span></label></div>
   <a id="adminListingAlertsLink" class="admin-alert-open" href="admin-new-listings.html"><span>📋 عرض الإعلانات الجديدة</span><span id="adminListingAlertsCount" class="admin-alert-count">…</span><span class="tool-arrow">←</span></a>
  </section>
- <section class="admin-section content-section">
-  <div class="section-heading"><div><span class="section-kicker">CUSTOMER SAFETY</span><h2>🚩 بلاغات المحادثات</h2><p>مراجعة البلاغات والتحقق من المحادثات عند الحاجة</p></div><span id="reportCount" class="report-count">0</span></div>
-  <div id="reports" class="list"><div class="empty">جارٍ تحميل البلاغات...</div></div>
+ <section class="admin-section content-section moderation-panel" id="moderationReportsPanel">
+  <button type="button" class="moderation-panel-toggle" id="moderationReportsToggle" aria-expanded="false" aria-controls="moderationReportsBody">
+   <span class="moderation-panel-copy"><span class="section-kicker">CUSTOMER SAFETY</span><strong>🚩 بلاغات المحادثات</strong><small>مراجعة البلاغات والتحقق من المحادثات عند الحاجة</small></span>
+   <span class="moderation-panel-side"><span id="reportCount" class="report-count">0</span><span class="moderation-panel-chevron" aria-hidden="true">⌄</span></span>
+  </button>
+  <div id="moderationReportsBody" hidden><div id="reports" class="list"><div class="empty">جارٍ تحميل البلاغات...</div></div></div>
  </section>
  <section class="admin-section content-section">
   <div class="section-heading"><div><span class="section-kicker">ACCOUNT MODERATION</span><h2>⛔ إدارة حظر الحسابات</h2><p>مراجعة الطعون وفك الحظر أو حظر الحسابات مع توضيح السبب</p></div></div>
@@ -430,6 +449,12 @@ async function saveServiceControls(){
  button.disabled=false;
  status.textContent=error?"تعذر الحفظ: "+error.message:"تم حفظ إعدادات الخدمات بنجاح.";
 }
+$("moderationReportsToggle").addEventListener("click",()=>{
+ const toggle=$("moderationReportsToggle"),body=$("moderationReportsBody");
+ const opening=toggle.getAttribute("aria-expanded")!=="true";
+ toggle.setAttribute("aria-expanded",String(opening));
+ body.hidden=!opening;
+});
 $("serviceControlsToggle").addEventListener("click",()=>{
  const toggle=$("serviceControlsToggle"),body=$("serviceControlsBody");
  const opening=toggle.getAttribute("aria-expanded")!=="true";
