@@ -607,6 +607,34 @@ $("reports").addEventListener("click",async e=>{
  else{$("chatTranscript").innerHTML=messages.map(m=>{const buyer=m.sender_id===conv.buyer_id,stamp=new Date(m.created_at).toLocaleString("ar-MA",{dateStyle:"medium",timeStyle:"short"});return '<article class="transcript-message '+(buyer?"buyer":"seller")+'"><strong>'+esc(names[m.sender_id]||"مستخدم")+'</strong><div>'+esc(m.body)+'</div><small>'+esc(stamp)+'</small></article>'}).join("");$("chatTranscript").scrollTop=$("chatTranscript").scrollHeight}
  button.disabled=false;button.textContent="💬 عرض المحادثة كاملة";
 });
+
+async function handleAccountModerationClick(e){
+ const accept=e.target.closest("[data-appeal-accept]");
+ if(accept){
+  const response=await moderationInput("قبول الطعن","اكتب رد الإدارة (اختياري)...","",false);
+  if(response===null)return;
+  const {error}=await db.rpc("souki_admin_review_ban_appeal",{p_appeal_id:accept.dataset.appealAccept,p_status:"accepted",p_response:response});
+  if(error){alert("تعذر قبول الطعن: "+error.message);return}
+  await loadModeration();return;
+ }
+ const reject=e.target.closest("[data-appeal-reject]");
+ if(reject){
+  const response=await moderationInput("رفض الطعن","اكتب سبب رفض الطعن...","",true);
+  if(!response)return;
+  const {error}=await db.rpc("souki_admin_review_ban_appeal",{p_appeal_id:reject.dataset.appealReject,p_status:"rejected",p_response:response});
+  if(error){alert("تعذر رفض الطعن: "+error.message);return}
+  await loadModeration();return;
+ }
+ const unban=e.target.closest("[data-unban-user]");
+ if(unban){
+  if(!confirm("هل تريد فك الحظر عن هذا الحساب؟"))return;
+  const {error}=await db.rpc("souki_admin_lift_user_ban",{p_user_id:unban.dataset.unbanUser,p_note:"Manual admin unban"});
+  if(error){alert("تعذر فك الحظر: "+error.message);return}
+  await loadModeration();
+ }
+}
+$("banAppeals").addEventListener("click",handleAccountModerationClick);
+$("activeBans").addEventListener("click",handleAccountModerationClick);
 $("closeChatModal").onclick=()=>$("chatModal").classList.add("hidden");
 $("chatModal").addEventListener("click",e=>{if(e.target===$("chatModal"))$("chatModal").classList.add("hidden")});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("chatModal").classList.add("hidden")});
