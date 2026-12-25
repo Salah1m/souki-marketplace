@@ -385,11 +385,16 @@ html[data-souki-theme="dark"] .moderation-panel-chevron{background:#203a2a;borde
   </button>
   <div id="moderationReportsBody" hidden><div id="reports" class="list"><div class="empty">جارٍ تحميل البلاغات...</div></div></div>
  </section>
- <section class="admin-section content-section">
-  <div class="section-heading"><div><span class="section-kicker">ACCOUNT MODERATION</span><h2>⛔ إدارة حظر الحسابات</h2><p>مراجعة الطعون وفك الحظر أو حظر الحسابات مع توضيح السبب</p></div></div>
-  <div id="banAppeals" class="list"><div class="empty">جارٍ تحميل الطعون...</div></div>
-  <h3 style="margin:18px 0 10px">الحسابات المحظورة حاليًا</h3>
-  <div id="activeBans" class="list"><div class="empty">جارٍ تحميل الحسابات...</div></div>
+ <section class="admin-section content-section moderation-panel" id="accountModerationPanel">
+  <button type="button" class="moderation-panel-toggle" id="accountModerationToggle" aria-expanded="false" aria-controls="accountModerationBody">
+   <span class="moderation-panel-copy"><span class="section-kicker">ACCOUNT MODERATION</span><strong>⛔ إدارة حظر الحسابات</strong><small>مراجعة الطعون وفك الحظر أو حظر الحسابات مع توضيح السبب</small></span>
+   <span class="moderation-panel-side"><span class="moderation-panel-chevron" aria-hidden="true">⌄</span></span>
+  </button>
+  <div id="accountModerationBody" hidden>
+   <div id="banAppeals" class="list"><div class="empty">جارٍ تحميل الطعون...</div></div>
+   <h3 style="margin:18px 0 10px">الحسابات المحظورة حاليًا</h3>
+   <div id="activeBans" class="list"><div class="empty">جارٍ تحميل الحسابات...</div></div>
+  </div>
  </section>
  <section class="admin-section content-section listings-section">
   <div class="section-heading"><div><span class="section-kicker">LISTING MANAGEMENT</span><h2>إدارة الإعلانات</h2><p>البحث عن إعلان ومراجعة حالته أو اتخاذ إجراء بشأنه</p></div></div>
@@ -451,6 +456,12 @@ async function saveServiceControls(){
 }
 $("moderationReportsToggle").addEventListener("click",()=>{
  const toggle=$("moderationReportsToggle"),body=$("moderationReportsBody");
+ const opening=toggle.getAttribute("aria-expanded")!=="true";
+ toggle.setAttribute("aria-expanded",String(opening));
+ body.hidden=!opening;
+});
+$("accountModerationToggle").addEventListener("click",()=>{
+ const toggle=$("accountModerationToggle"),body=$("accountModerationBody");
  const opening=toggle.getAttribute("aria-expanded")!=="true";
  toggle.setAttribute("aria-expanded",String(opening));
  body.hidden=!opening;
