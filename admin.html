@@ -275,6 +275,36 @@ html[data-souki-theme="dark"] .moderation-input-card textarea{background:#22392b
 html[data-souki-theme="dark"] .moderation-input-actions .cancel{background:#2b4032!important;color:#e1eee5!important}
 @media(max-width:420px){.moderation-input-card{padding:18px;border-radius:19px}.moderation-input-card textarea{min-height:110px}}
 
+
+/* Compact, aligned moderation dashboard */
+#dashboard>.admin-section.content-section{margin:12px 0 14px;padding:15px;border-radius:16px}
+#dashboard>.admin-section.content-section .section-heading{margin-bottom:10px;padding-bottom:10px}
+#dashboard>.admin-section.content-section .section-heading h2{font-size:17px;line-height:1.35}
+#dashboard>.admin-section.content-section .section-heading p{font-size:11px;line-height:1.5;margin-top:3px}
+#reports,#banAppeals,#activeBans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-items:start}
+#reports .empty,#banAppeals .empty,#activeBans .empty{grid-column:1/-1;padding:14px}
+#reports .report-item,#banAppeals .report-item,#activeBans .report-item{min-width:0;padding:11px;border-radius:13px;display:flex;flex-direction:column;gap:6px}
+#reports .report-item strong,#banAppeals .report-item strong,#activeBans .report-item strong{font-size:13px;line-height:1.5;margin:0}
+#reports .report-head,#banAppeals .report-head,#activeBans .report-head{align-items:flex-start;gap:7px}
+#reports .report-head .report-count,#banAppeals .report-head .report-count,#activeBans .report-head .report-count{flex:0 0 auto;font-size:10px;padding:3px 7px}
+#reports .report-meta,#banAppeals .report-meta,#activeBans .report-meta{font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+#reports .report-reason,#banAppeals .report-reason,#activeBans .report-reason{margin:0;padding:8px 9px;font-size:12px;line-height:1.55}
+#reports .actions,#banAppeals .actions,#activeBans .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:2px}
+#reports .actions button,#banAppeals .actions button,#activeBans .actions button{min-width:0;min-height:36px;padding:7px 8px;font-size:11px;line-height:1.35;white-space:normal}
+#dashboard>.admin-section.content-section>h3{font-size:14px;margin:13px 0 8px!important;padding-top:12px;border-top:1px solid #edf1ed}
+html[data-souki-theme="dark"] #dashboard>.admin-section.content-section>h3{border-color:#304638!important;color:#e5f2e9!important}
+@media(max-width:560px){
+ #dashboard>.admin-section.content-section{margin:10px 0 12px;padding:11px;border-radius:14px}
+ #dashboard>.admin-section.content-section .section-heading{gap:8px;margin-bottom:8px;padding-bottom:8px}
+ #dashboard>.admin-section.content-section .section-heading h2{font-size:15px}
+ #dashboard>.admin-section.content-section .section-heading p{font-size:10px}
+ #reports,#banAppeals,#activeBans{grid-template-columns:minmax(0,1fr);gap:7px}
+ #reports .report-item,#banAppeals .report-item,#activeBans .report-item{padding:10px;gap:5px}
+ #reports .report-meta,#banAppeals .report-meta,#activeBans .report-meta{font-size:10px;line-height:1.5}
+ #reports .actions,#banAppeals .actions,#activeBans .actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #reports .actions button,#banAppeals .actions button,#activeBans .actions button{min-height:34px;padding:6px;font-size:10px}
+}
+
 </style><script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
 <link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script></head>
 <body>
