@@ -61,6 +61,20 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://mysouki.com/listing.html?id=b7cd6b66-3f5f-4c41-a909-107b7173ac5d</loc>
+    <lastmod>2026-12-24T20:28:44.893Z</lastmod>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/361e67db-9e17-47db-b331-893ca3107cf0/74e57663-6218-4438-94b5-77d6b3c6be24.webp</image:loc>
+      <image:title>حامل هاتف مغناطيسي SHTEL CH47</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fvaffhfopoxgrofyilqx.supabase.co/storage/v1/object/public/listing-images/361e67db-9e17-47db-b331-893ca3107cf0/5992bc28-841a-4aa2-b84d-eebd337ef200.webp</image:loc>
+      <image:title>حامل هاتف مغناطيسي SHTEL CH47</image:title>
+    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://mysouki.com/listing.html?id=5ead2da0-0f7f-4ca3-ac28-b74c9644d02a</loc>
     <lastmod>2026-12-24T08:36:01.393Z</lastmod>
     <image:image>
@@ -2091,6 +2105,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://mysouki.com/seller.html?id=361e67db-9e17-47db-b331-893ca3107cf0</loc>
+    <lastmod>2026-12-24T20:28:44.893Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://mysouki.com/seller.html?id=4bfcfab5-c29c-43a3-9fd6-7da2cb0af85d</loc>
     <lastmod>2026-12-24T08:36:01.393Z</lastmod>
     <changefreq>weekly</changefreq>
@@ -2195,12 +2215,6 @@
   <url>
     <loc>https://mysouki.com/seller.html?id=edaf11b3-eba0-49c1-8519-bd5b5861270e</loc>
     <lastmod>2026-11-19T16:42:57.647Z</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://mysouki.com/seller.html?id=361e67db-9e17-47db-b331-893ca3107cf0</loc>
-    <lastmod>2026-11-10T23:37:08.974Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
