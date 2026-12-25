@@ -193,6 +193,7 @@ html[data-souki-theme="light"] .feature-duration-dialog{background:linear-gradie
 .report-count{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-height:27px;padding:5px 10px;background:#fff3e9;color:#9b4b1d;border:1px solid #f2ddca;border-radius:99px;font-size:11px;font-weight:850}
 .report-meta{font-size:12px;line-height:1.9;color:#65766b;overflow-wrap:anywhere}
 .report-reason{margin:0;padding:13px 15px;border:1px solid #e7eee8;border-radius:13px;background:#f5f8f5;color:#263d30;font-size:14px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.report-item .delete-report{display:none!important;background:#fff0f0!important;border-color:#f0caca!important;color:#a42626!important}.report-item.show-delete .delete-report{display:block!important}.report-item.long-pressing{user-select:none;-webkit-user-select:none}
 .report-item .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:3px}
 .report-item .actions button,.report-item>.view-chat{width:100%;min-height:43px;margin:0;padding:10px 12px;border:1px solid #d8e8dc;border-radius:12px;background:#edf6ef;color:#12663e;font-size:13px;font-weight:850;line-height:1.45;white-space:normal;box-shadow:0 1px 2px #173d2408;transition:transform .15s,background .15s,border-color .15s}
 .report-item .actions button:active,.report-item>.view-chat:active{transform:scale(.98)}
@@ -552,6 +553,16 @@ async function loadAds(){
  $("hiddenCount").textContent=ads.filter(a=>a.status==="hidden").length;
  render();
 }
+let reportLongPressTimer=null,reportLongPressTarget=null;
+const reportsContainer=$("reports");
+reportsContainer.addEventListener("pointerdown",e=>{
+ if(e.target.closest("button"))return;
+ const card=e.target.closest(".report-item");if(!card||!card.querySelector("[data-delete-report]"))return;
+ reportLongPressTarget=card;card.classList.add("long-pressing");
+ reportLongPressTimer=setTimeout(()=>{card.classList.add("show-delete");card.classList.remove("long-pressing");reportLongPressTimer=null},650);
+});
+["pointerup","pointercancel","pointerleave"].forEach(type=>reportsContainer.addEventListener(type,()=>{if(reportLongPressTimer)clearTimeout(reportLongPressTimer);reportLongPressTimer=null;if(reportLongPressTarget)reportLongPressTarget.classList.remove("long-pressing");reportLongPressTarget=null}));
+reportsContainer.addEventListener("contextmenu",e=>{if(e.target.closest(".report-item"))e.preventDefault()});
 async function loadReports(){
  const box=$("reports");box.innerHTML='<div class="empty">جارٍ تحميل البلاغات...</div>';
  const {data:reports,error}=await db.from("conversation_reports").select("id,conversation_id,reporter_id,reported_user_id,reason,created_at,status,admin_note").order("created_at",{ascending:false}).limit(100);
@@ -567,7 +578,7 @@ async function loadReports(){
  const convs={};(conversationsResult.data||[]).forEach(x=>convs[x.id]=x);
  const listingIds=[...new Set(Object.values(convs).map(x=>x.listing_id).filter(Boolean))];let listingNames={};
  if(listingIds.length){const {data}=await db.from("listings").select("id,title").in("id",listingIds);(data||[]).forEach(x=>listingNames[x.id]=x.title)}
- box.innerHTML=reports.map(r=>{const date=new Date(r.created_at).toLocaleString("ar-MA",{dateStyle:"medium",timeStyle:"short"}),title=listingNames[convs[r.conversation_id]?.listing_id]||"محادثة سوقي",status=r.status==="pending"?"قيد المراجعة":r.status==="dismissed"?"تم إلغاء البلاغ":"تم اتخاذ إجراء";return '<article class="report-item"><div class="report-head"><strong>🚩 بلاغ · '+esc(title)+'</strong><span class="report-count">'+status+'</span></div><div class="report-meta">المبلّغ: '+esc(names[r.reporter_id]||"مستخدم")+'<br>المبلّغ عليه: '+esc(names[r.reported_user_id]||"مستخدم")+'<br>التاريخ: '+esc(date)+'</div><div class="report-reason">'+esc(r.reason)+'</div><div class="report-meta">رقم المحادثة: '+esc(r.conversation_id)+'</div><div class="actions"><button type="button" class="view-chat" data-view-chat="'+esc(r.conversation_id)+'">💬 عرض المحادثة كاملة</button>'+(r.status==="pending"?'<button type="button" class="view-chat" data-ban-user="'+esc(r.reported_user_id)+'">⛔ حظر المستخدم</button><button type="button" class="view-chat" data-dismiss-report="'+esc(r.id)+'">إلغاء البلاغ</button><button type="button" class="view-chat" data-action-report="'+esc(r.id)+'">تأكيد المخالفة</button>':"")+'</div>'+(r.admin_note?'<div class="report-meta">ملاحظة الإدارة: '+esc(r.admin_note)+'</div>':"")+'</article>'}).join("");
+ box.innerHTML=reports.map(r=>{const date=new Date(r.created_at).toLocaleString("ar-MA",{dateStyle:"medium",timeStyle:"short"}),title=listingNames[convs[r.conversation_id]?.listing_id]||"محادثة سوقي",status=r.status==="pending"?"قيد المراجعة":r.status==="dismissed"?"تم إلغاء البلاغ":"تم اتخاذ إجراء";return '<article class="report-item"><div class="report-head"><strong>🚩 بلاغ · '+esc(title)+'</strong><span class="report-count">'+status+'</span></div><div class="report-meta">المبلّغ: '+esc(names[r.reporter_id]||"مستخدم")+'<br>المبلّغ عليه: '+esc(names[r.reported_user_id]||"مستخدم")+'<br>التاريخ: '+esc(date)+'</div><div class="report-reason">'+esc(r.reason)+'</div><div class="report-meta">رقم المحادثة: '+esc(r.conversation_id)+'</div><div class="actions"><button type="button" class="view-chat" data-view-chat="'+esc(r.conversation_id)+'">💬 عرض المحادثة كاملة</button>'+(r.status==="pending"?'<button type="button" class="view-chat" data-ban-user="'+esc(r.reported_user_id)+'">⛔ حظر المستخدم</button><button type="button" class="view-chat" data-dismiss-report="'+esc(r.id)+'">إلغاء البلاغ</button><button type="button" class="view-chat" data-action-report="'+esc(r.id)+'">تأكيد المخالفة</button>':"")+'<button type="button" class="view-chat delete-report" data-delete-report="'"+esc(r.id)+"'">🗑️ حذف البلاغ</button></div>'+(r.admin_note?'<div class="report-meta">ملاحظة الإدارة: '+esc(r.admin_note)+'</div>':"")+'</article>'}).join("");
 }
 async function loadModeration(){
  const appealsBox=$("banAppeals"),bansBox=$("activeBans");
@@ -611,6 +622,7 @@ async function moderationInput(title,placeholder="",initial="",required=true){
 }
 
 $("reports").addEventListener("click",async e=>{
+ const del=e.target.closest("[data-delete-report]");if(del){if(!(await moderationConfirm("حذف البلاغ","هل تريد حذف هذا البلاغ نهائيًا؟ لا يمكن التراجع عن هذه الخطوة.","حذف البلاغ")))return;const {error}=await db.from("conversation_reports").delete().eq("id",del.dataset.deleteReport);if(error){alert("تعذر حذف البلاغ: "+error.message);return}await loadReports();return}
  const banButton=e.target.closest("[data-ban-user]");if(banButton){const reason=await moderationInput("حظر المستخدم","اكتب سبب الحظر بالتفصيل...","",true);if(!reason)return;const {error}=await db.rpc("souki_admin_ban_user",{p_user_id:banButton.dataset.banUser,p_reason:reason});if(error){alert("تعذر الحظر: "+error.message);return}await Promise.all([loadReports(),loadModeration()]);return}
  const dismiss=e.target.closest("[data-dismiss-report]");if(dismiss){const note=(await moderationInput("إلغاء البلاغ","أضف ملاحظة المراجعة (اختياري)...","",false))??null;if(note===null)return;const {error}=await db.rpc("souki_admin_resolve_conversation_report",{p_report_id:dismiss.dataset.dismissReport,p_status:"dismissed",p_note:note});if(error){alert("تعذر تحديث البلاغ: "+error.message);return}await loadReports();return}
  const action=e.target.closest("[data-action-report]");if(action){const note=await moderationInput("تأكيد المخالفة","اكتب الإجراء الذي اتخذته الإدارة...","",true);if(!note)return;const {error}=await db.rpc("souki_admin_resolve_conversation_report",{p_report_id:action.dataset.actionReport,p_status:"action_taken",p_note:note});if(error){alert("تعذر تحديث البلاغ: "+error.message);return}await loadReports();return}
