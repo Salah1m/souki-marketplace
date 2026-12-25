@@ -321,6 +321,30 @@ html[data-souki-theme="dark"] .moderation-panel-toggle .moderation-panel-copy sm
 html[data-souki-theme="dark"] .moderation-panel-chevron{background:#203a2a;border-color:#355443;color:#9ce0b7}
 @media(max-width:560px){.moderation-panel-copy strong{font-size:16px}.moderation-panel-copy small{font-size:10px}.moderation-panel-side{gap:6px}.moderation-panel-chevron{width:34px;height:34px}}
 
+
+/* Keep moderation accordions beside the management/analytics shortcuts */
+.admin-tools-grid>.moderation-panel{margin:0!important;padding:13px!important;min-width:0;border-radius:15px;box-shadow:none;background:#f7fbf8}
+.admin-tools-grid>.moderation-panel .moderation-panel-toggle{gap:7px;align-items:center}
+.admin-tools-grid>.moderation-panel .moderation-panel-copy strong{font-size:13px;line-height:1.45}
+.admin-tools-grid>.moderation-panel .moderation-panel-copy small{font-size:10px;line-height:1.45}
+.admin-tools-grid>.moderation-panel .section-kicker{font-size:8px}
+.admin-tools-grid>.moderation-panel .moderation-panel-chevron{width:31px;height:31px;font-size:21px}
+.admin-tools-grid>.moderation-panel .moderation-panel-side{gap:5px}
+.admin-tools-grid>.moderation-panel #moderationReportsBody,.admin-tools-grid>.moderation-panel #accountModerationBody{padding-top:10px}
+@media(max-width:720px){
+ .admin-tools-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .admin-tools-grid>.admin-tool{padding:10px;gap:7px}
+ .admin-tools-grid>.admin-tool .tool-icon{width:34px;height:34px;flex-basis:34px;font-size:17px}
+ .admin-tools-grid>.admin-tool strong{font-size:11px}
+ .admin-tools-grid>.admin-tool small{font-size:9px}
+ .admin-tools-grid>.moderation-panel{padding:10px!important}
+ .admin-tools-grid>.moderation-panel .moderation-panel-copy strong{font-size:11px}
+ .admin-tools-grid>.moderation-panel .moderation-panel-copy small{font-size:9px}
+ .admin-tools-grid>.moderation-panel .moderation-panel-side{gap:3px}
+ .admin-tools-grid>.moderation-panel .report-count{min-width:22px;font-size:10px}
+ .admin-tools-grid>.moderation-panel .moderation-panel-chevron{width:27px;height:27px;font-size:19px}
+}
+
 </style><script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
 <link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script></head>
 <body>
@@ -367,17 +391,6 @@ html[data-souki-theme="dark"] .moderation-panel-chevron{background:#203a2a;borde
    <a class="admin-tool support-tool" href="support-admin.html"><span class="tool-icon">🎧</span><span><strong>صندوق دعم العملاء</strong><small>متابعة رسائل ومساعدة المستخدمين</small></span><span class="tool-arrow">←</span></a>
    <a class="admin-tool announcements-tool" href="admin-announcements.html"><span class="tool-icon">📢</span><span><strong>الرسائل والإعلانات الرسمية</strong><small>إرسال الإعلانات والتنبيهات الرسمية</small></span><span class="tool-arrow">←</span></a>
    <a class="admin-tool analytics-tool" href="analytics.html"><span class="tool-icon">📊</span><span><strong>إحصائيات الموقع</strong><small>الزيارات ومراقبة نشاط الزوار</small></span><span class="tool-arrow">←</span></a>
-  </div>
- </section>
- <section class="admin-section verify-admin-section">
-  <div class="section-heading"><div><span class="section-kicker">SELLER VERIFICATION</span><h2>✓ توثيق البائعين</h2><p>ابحث عن البائع بالاسم وفعّل شارة التوثيق أو ألغها.</p></div></div>
-  <div class="verify-search-row"><input id="verifySellerSearch" type="search" placeholder="اسم البائع"><button id="verifySellerSearchBtn" type="button">بحث</button></div>
-  <div id="verifySellerResults" class="verify-results"><div class="empty">ابحث عن بائع لإدارة شارة التوثيق.</div></div>
- </section>
- <section class="admin-section admin-alert-panel">
-  <div class="admin-alert-head"><div class="section-heading compact-heading"><div><span class="section-kicker">LIVE ACTIVITY</span><h2>🔔 إشعارات الإعلانات الجديدة</h2><p>تنبيه عند نشر إعلان جديد على المنصة</p></div></div><label class="admin-alert-toggle"><input id="newListingAlertsToggle" type="checkbox" checked><span>تفعيل الإشعارات</span></label></div>
-  <a id="adminListingAlertsLink" class="admin-alert-open" href="admin-new-listings.html"><span>📋 عرض الإعلانات الجديدة</span><span id="adminListingAlertsCount" class="admin-alert-count">…</span><span class="tool-arrow">←</span></a>
- </section>
  <section class="admin-section content-section moderation-panel" id="moderationReportsPanel">
   <button type="button" class="moderation-panel-toggle" id="moderationReportsToggle" aria-expanded="false" aria-controls="moderationReportsBody">
    <span class="moderation-panel-copy"><span class="section-kicker">CUSTOMER SAFETY</span><strong>🚩 بلاغات المحادثات</strong><small>مراجعة البلاغات والتحقق من المحادثات عند الحاجة</small></span>
@@ -396,6 +409,19 @@ html[data-souki-theme="dark"] .moderation-panel-chevron{background:#203a2a;borde
    <div id="activeBans" class="list"><div class="empty">جارٍ تحميل الحسابات...</div></div>
   </div>
  </section>
+  </div>
+ </section>
+ <section class="admin-section verify-admin-section">
+  <div class="section-heading"><div><span class="section-kicker">SELLER VERIFICATION</span><h2>✓ توثيق البائعين</h2><p>ابحث عن البائع بالاسم وفعّل شارة التوثيق أو ألغها.</p></div></div>
+  <div class="verify-search-row"><input id="verifySellerSearch" type="search" placeholder="اسم البائع"><button id="verifySellerSearchBtn" type="button">بحث</button></div>
+  <div id="verifySellerResults" class="verify-results"><div class="empty">ابحث عن بائع لإدارة شارة التوثيق.</div></div>
+ </section>
+ <section class="admin-section admin-alert-panel">
+  <div class="admin-alert-head"><div class="section-heading compact-heading"><div><span class="section-kicker">LIVE ACTIVITY</span><h2>🔔 إشعارات الإعلانات الجديدة</h2><p>تنبيه عند نشر إعلان جديد على المنصة</p></div></div><label class="admin-alert-toggle"><input id="newListingAlertsToggle" type="checkbox" checked><span>تفعيل الإشعارات</span></label></div>
+  <a id="adminListingAlertsLink" class="admin-alert-open" href="admin-new-listings.html"><span>📋 عرض الإعلانات الجديدة</span><span id="adminListingAlertsCount" class="admin-alert-count">…</span><span class="tool-arrow">←</span></a>
+ </section>
+
+
  <section class="admin-section content-section listings-section">
   <div class="section-heading"><div><span class="section-kicker">LISTING MANAGEMENT</span><h2>إدارة الإعلانات</h2><p>البحث عن إعلان ومراجعة حالته أو اتخاذ إجراء بشأنه</p></div></div>
   <div class="tools admin-list-tools"><label class="admin-search"><span>⌕</span><input id="search" placeholder="ابحث باسم الإعلان أو البائع أو المدينة" aria-label="البحث في الإعلانات"></label><label class="admin-filter"><span>حالة الإعلان</span><select id="filter"><option value="all">كل الحالات</option><option value="active">متاحة</option><option value="hidden">مخفية</option><option value="sold">مباعة</option></select></label></div>
