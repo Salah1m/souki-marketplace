@@ -258,6 +258,19 @@ html[data-souki-theme="dark"] .transcript-message small{border-color:#3a5141!imp
 }
 
 
+/* Branded confirmation dialog for moderation actions */
+.moderation-confirm-overlay{position:fixed;inset:0;z-index:10060;display:grid;place-items:center;padding:18px;background:rgba(5,17,10,.68);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.moderation-confirm-card{width:min(100%,420px);padding:23px;border-radius:22px;background:#fff;color:#183326;border:1px solid #dce9df;box-shadow:0 24px 80px #0005;text-align:right}
+.moderation-confirm-icon{display:grid;place-items:center;width:48px;height:48px;margin-bottom:13px;border-radius:15px;background:#eaf5ee;color:#087443;font-size:25px}
+.moderation-confirm-card h3{margin:0 0 8px;font-size:19px;color:inherit}
+.moderation-confirm-card p{margin:0;color:#68786d;font-size:14px;line-height:1.8}
+.moderation-confirm-actions{display:flex;gap:10px;margin-top:20px}
+.moderation-confirm-actions button{flex:1;min-height:45px;border:0;border-radius:12px;padding:10px 13px;font:inherit;font-weight:800;cursor:pointer}
+.moderation-confirm-actions .primary{background:#087443;color:#fff}
+.moderation-confirm-actions .cancel{background:#edf3ee;color:#42584a}
+html[data-souki-theme="dark"] .moderation-confirm-card{background:#192d21!important;color:#e8f3eb!important;border-color:#355443!important}
+html[data-souki-theme="dark"] .moderation-confirm-card p{color:#b1c3b6!important}
+html[data-souki-theme="dark"] .moderation-confirm-icon{background:#254a34;color:#a8e7c0}
 /* Native-looking Souki moderation input dialog */
 .moderation-input-overlay{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:18px;background:rgba(5,17,10,.68);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .moderation-input-card{width:min(100%,440px);padding:22px;border-radius:22px;background:#fff;color:#183326;border:1px solid #dce9df;box-shadow:0 24px 80px #0005}
@@ -274,6 +287,53 @@ html[data-souki-theme="dark"] .moderation-input-card p{color:#b1c3b6!important}
 html[data-souki-theme="dark"] .moderation-input-card textarea{background:#22392b!important;border-color:#3b5b46!important;color:#f0f8f2!important}
 html[data-souki-theme="dark"] .moderation-input-actions .cancel{background:#2b4032!important;color:#e1eee5!important}
 @media(max-width:420px){.moderation-input-card{padding:18px;border-radius:19px}.moderation-input-card textarea{min-height:110px}}
+
+
+/* Compact, aligned moderation dashboard */
+#dashboard>.admin-section.content-section{margin:12px 0 14px;padding:15px;border-radius:16px}
+#dashboard>.admin-section.content-section .section-heading{margin-bottom:10px;padding-bottom:10px}
+#dashboard>.admin-section.content-section .section-heading h2{font-size:17px;line-height:1.35}
+#dashboard>.admin-section.content-section .section-heading p{font-size:11px;line-height:1.5;margin-top:3px}
+#reports,#banAppeals,#activeBans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-items:start}
+#reports .empty,#banAppeals .empty,#activeBans .empty{grid-column:1/-1;padding:14px}
+#reports .report-item,#banAppeals .report-item,#activeBans .report-item{min-width:0;padding:11px;border-radius:13px;display:flex;flex-direction:column;gap:6px}
+#reports .report-item strong,#banAppeals .report-item strong,#activeBans .report-item strong{font-size:13px;line-height:1.5;margin:0}
+#reports .report-head,#banAppeals .report-head,#activeBans .report-head{align-items:flex-start;gap:7px}
+#reports .report-head .report-count,#banAppeals .report-head .report-count,#activeBans .report-head .report-count{flex:0 0 auto;font-size:10px;padding:3px 7px}
+#reports .report-meta,#banAppeals .report-meta,#activeBans .report-meta{font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+#reports .report-reason,#banAppeals .report-reason,#activeBans .report-reason{margin:0;padding:8px 9px;font-size:12px;line-height:1.55}
+#reports .actions,#banAppeals .actions,#activeBans .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:2px}
+#reports .actions button,#banAppeals .actions button,#activeBans .actions button{min-width:0;min-height:36px;padding:7px 8px;font-size:11px;line-height:1.35;white-space:normal}
+#dashboard>.admin-section.content-section>h3{font-size:14px;margin:13px 0 8px!important;padding-top:12px;border-top:1px solid #edf1ed}
+html[data-souki-theme="dark"] #dashboard>.admin-section.content-section>h3{border-color:#304638!important;color:#e5f2e9!important}
+@media(max-width:560px){
+ #dashboard>.admin-section.content-section{margin:10px 0 12px;padding:11px;border-radius:14px}
+ #dashboard>.admin-section.content-section .section-heading{gap:8px;margin-bottom:8px;padding-bottom:8px}
+ #dashboard>.admin-section.content-section .section-heading h2{font-size:15px}
+ #dashboard>.admin-section.content-section .section-heading p{font-size:10px}
+ #reports,#banAppeals,#activeBans{grid-template-columns:minmax(0,1fr);gap:7px}
+ #reports .report-item,#banAppeals .report-item,#activeBans .report-item{padding:10px;gap:5px}
+ #reports .report-meta,#banAppeals .report-meta,#activeBans .report-meta{font-size:10px;line-height:1.5}
+ #reports .actions,#banAppeals .actions,#activeBans .actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #reports .actions button,#banAppeals .actions button,#activeBans .actions button{min-height:34px;padding:6px;font-size:10px}
+}
+
+
+/* Collapsible customer-safety panel, matching the service accordion */
+.moderation-panel-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:inherit;cursor:pointer}
+.moderation-panel-copy{display:block;min-width:0}
+.moderation-panel-copy strong{display:block;margin:3px 0;color:#203b2b;font-size:18px;font-weight:900;line-height:1.5}
+.moderation-panel-copy small{display:block;color:#77847b;font-size:12px;line-height:1.6}
+.moderation-panel-side{display:flex;align-items:center;gap:9px;flex:0 0 auto}
+.moderation-panel-chevron{display:grid;place-items:center;width:38px;height:38px;border:1px solid #d5e5d9;border-radius:12px;background:#f1f8f3;color:#168354;font-size:25px;transition:transform .2s,background .2s}
+.moderation-panel-toggle[aria-expanded="true"] .moderation-panel-chevron{transform:rotate(180deg);background:#087b4b;border-color:#087b4b;color:#fff}
+#moderationReportsBody{padding-top:13px}
+#moderationReportsBody[hidden]{display:none!important}
+html[data-souki-theme="dark"] .moderation-panel-toggle .moderation-panel-copy strong{color:#e5f2e9!important}
+html[data-souki-theme="dark"] .moderation-panel-toggle .moderation-panel-copy small{color:#a7b9ad!important}
+html[data-souki-theme="dark"] .moderation-panel-chevron{background:#203a2a;border-color:#355443;color:#9ce0b7}
+@media(max-width:560px){.moderation-panel-copy strong{font-size:16px}.moderation-panel-copy small{font-size:10px}.moderation-panel-side{gap:6px}.moderation-panel-chevron{width:34px;height:34px}}
+
 
 </style><script id="souki-language-bootstrap">(()=>{try{const v=localStorage.getItem("souki-language");if(v&&["ar","fr","en"].includes(v)){document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr"}}catch(e){}})();</script>
 <link rel="stylesheet" href="theme.css?v=3"><script src="theme.js?v=1"></script></head>
@@ -321,6 +381,24 @@ html[data-souki-theme="dark"] .moderation-input-actions .cancel{background:#2b40
    <a class="admin-tool support-tool" href="support-admin.html"><span class="tool-icon">🎧</span><span><strong>صندوق دعم العملاء</strong><small>متابعة رسائل ومساعدة المستخدمين</small></span><span class="tool-arrow">←</span></a>
    <a class="admin-tool announcements-tool" href="admin-announcements.html"><span class="tool-icon">📢</span><span><strong>الرسائل والإعلانات الرسمية</strong><small>إرسال الإعلانات والتنبيهات الرسمية</small></span><span class="tool-arrow">←</span></a>
    <a class="admin-tool analytics-tool" href="analytics.html"><span class="tool-icon">📊</span><span><strong>إحصائيات الموقع</strong><small>الزيارات ومراقبة نشاط الزوار</small></span><span class="tool-arrow">←</span></a>
+ <section class="admin-section content-section moderation-panel" id="moderationReportsPanel">
+  <button type="button" class="moderation-panel-toggle" id="moderationReportsToggle" aria-expanded="false" aria-controls="moderationReportsBody">
+   <span class="moderation-panel-copy"><span class="section-kicker">CUSTOMER SAFETY</span><strong>🚩 بلاغات المحادثات</strong><small>مراجعة البلاغات والتحقق من المحادثات عند الحاجة</small></span>
+   <span class="moderation-panel-side"><span id="reportCount" class="report-count">0</span><span class="moderation-panel-chevron" aria-hidden="true">⌄</span></span>
+  </button>
+  <div id="moderationReportsBody" hidden><div id="reports" class="list"><div class="empty">جارٍ تحميل البلاغات...</div></div></div>
+ </section>
+ <section class="admin-section content-section moderation-panel" id="accountModerationPanel">
+  <button type="button" class="moderation-panel-toggle" id="accountModerationToggle" aria-expanded="false" aria-controls="accountModerationBody">
+   <span class="moderation-panel-copy"><span class="section-kicker">ACCOUNT MODERATION</span><strong>⛔ إدارة حظر الحسابات</strong><small>مراجعة الطعون وفك الحظر أو حظر الحسابات مع توضيح السبب</small></span>
+   <span class="moderation-panel-side"><span class="moderation-panel-chevron" aria-hidden="true">⌄</span></span>
+  </button>
+  <div id="accountModerationBody" hidden>
+   <div id="banAppeals" class="list"><div class="empty">جارٍ تحميل الطعون...</div></div>
+   <h3 style="margin:18px 0 10px">الحسابات المحظورة حاليًا</h3>
+   <div id="activeBans" class="list"><div class="empty">جارٍ تحميل الحسابات...</div></div>
+  </div>
+ </section>
   </div>
  </section>
  <section class="admin-section verify-admin-section">
@@ -332,16 +410,8 @@ html[data-souki-theme="dark"] .moderation-input-actions .cancel{background:#2b40
   <div class="admin-alert-head"><div class="section-heading compact-heading"><div><span class="section-kicker">LIVE ACTIVITY</span><h2>🔔 إشعارات الإعلانات الجديدة</h2><p>تنبيه عند نشر إعلان جديد على المنصة</p></div></div><label class="admin-alert-toggle"><input id="newListingAlertsToggle" type="checkbox" checked><span>تفعيل الإشعارات</span></label></div>
   <a id="adminListingAlertsLink" class="admin-alert-open" href="admin-new-listings.html"><span>📋 عرض الإعلانات الجديدة</span><span id="adminListingAlertsCount" class="admin-alert-count">…</span><span class="tool-arrow">←</span></a>
  </section>
- <section class="admin-section content-section">
-  <div class="section-heading"><div><span class="section-kicker">CUSTOMER SAFETY</span><h2>🚩 بلاغات المحادثات</h2><p>مراجعة البلاغات والتحقق من المحادثات عند الحاجة</p></div><span id="reportCount" class="report-count">0</span></div>
-  <div id="reports" class="list"><div class="empty">جارٍ تحميل البلاغات...</div></div>
- </section>
- <section class="admin-section content-section">
-  <div class="section-heading"><div><span class="section-kicker">ACCOUNT MODERATION</span><h2>⛔ إدارة حظر الحسابات</h2><p>مراجعة الطعون وفك الحظر أو حظر الحسابات مع توضيح السبب</p></div></div>
-  <div id="banAppeals" class="list"><div class="empty">جارٍ تحميل الطعون...</div></div>
-  <h3 style="margin:18px 0 10px">الحسابات المحظورة حاليًا</h3>
-  <div id="activeBans" class="list"><div class="empty">جارٍ تحميل الحسابات...</div></div>
- </section>
+
+
  <section class="admin-section content-section listings-section">
   <div class="section-heading"><div><span class="section-kicker">LISTING MANAGEMENT</span><h2>إدارة الإعلانات</h2><p>البحث عن إعلان ومراجعة حالته أو اتخاذ إجراء بشأنه</p></div></div>
   <div class="tools admin-list-tools"><label class="admin-search"><span>⌕</span><input id="search" placeholder="ابحث باسم الإعلان أو البائع أو المدينة" aria-label="البحث في الإعلانات"></label><label class="admin-filter"><span>حالة الإعلان</span><select id="filter"><option value="all">كل الحالات</option><option value="active">متاحة</option><option value="hidden">مخفية</option><option value="sold">مباعة</option></select></label></div>
@@ -360,13 +430,29 @@ let ads=[],profiles={},adminListingChannel=null,adminListingAlertsEnabled=true;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function withAdminTimeout(promise,ms,label){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" (انتهت مهلة الانتظار)")),ms)})]).finally(()=>clearTimeout(timer))}
 async function start(){
- const {data:{session},error}=await withAdminTimeout(db.auth.getSession(),10000,"تعذر قراءة جلسة الدخول");const user=session?.user;
- if(error||!user){$("notice").textContent="يجب تسجيل الدخول أولاً بحساب المدير.";return}
- const {data:admin,error:adminError}=await withAdminTimeout(db.from("admins").select("user_id").eq("user_id",user.id).maybeSingle(),10000,"تعذر التحقق من صلاحيات الإدارة");
- if(adminError||!admin){$("notice").textContent="ليس لديك صلاحية الدخول إلى لوحة الإدارة.";return}
- $("adminEmail").textContent=user.email||"";$("notice").classList.add("hidden");$("dashboard").classList.remove("hidden");
- await Promise.all([loadAds(),loadReports(),loadModeration(),loadAdminListingAlerts(),loadServiceControls()]);
- subscribeAdminListingAlerts();
+ const notice=$("notice"),dashboard=$("dashboard");
+ notice.classList.remove("hidden");notice.textContent="جارٍ التحقق من جلسة الدخول...";
+ try{
+  const sessionResult=await withAdminTimeout(db.auth.getSession(),15000,"انتهت مهلة قراءة جلسة الدخول");
+  const user=sessionResult?.data?.session?.user;
+  if(sessionResult?.error||!user){notice.textContent="انتهت جلسة الدخول. سجّل الدخول مجددًا بحساب الإدارة ثم أعد فتح اللوحة.";return}
+  notice.textContent="جارٍ التحقق من صلاحيات الإدارة...";
+  const adminResult=await withAdminTimeout(db.from("admins").select("user_id").eq("user_id",user.id).maybeSingle(),15000,"انتهت مهلة التحقق من صلاحيات الإدارة");
+  if(adminResult?.error){notice.textContent="تعذر التحقق من صلاحيات الإدارة: "+adminResult.error.message;return}
+  if(!adminResult?.data){notice.textContent="هذا الحساب لا يملك صلاحية الدخول إلى لوحة الإدارة.";return}
+  $("adminEmail").textContent=user.email||"";
+  notice.classList.add("hidden");dashboard.classList.remove("hidden");
+  const jobs=[["الإعلانات",loadAds],["البلاغات",loadReports],["إدارة الحظر",loadModeration],["تنبيهات الإعلانات",loadAdminListingAlerts],["إعدادات الخدمات",loadServiceControls]];
+  const results=await Promise.allSettled(jobs.map(([,fn])=>withAdminTimeout(fn(),20000,"انتهت مهلة تحميل "+jobs.find(j=>j[1]===fn)[0])));
+  const failed=results.map((r,i)=>r.status==="rejected"?jobs[i][0]:null).filter(Boolean);
+  if(failed.length)notice.textContent="تم فتح لوحة الإدارة، لكن تعذر تحميل: "+failed.join("، ")+" . يمكنك إعادة تحميل الصفحة للمحاولة.";
+  else notice.textContent="";
+  if(failed.length)notice.classList.remove("hidden");
+  subscribeAdminListingAlerts();
+ }catch(err){
+  notice.classList.remove("hidden");
+  notice.textContent="تعذر فتح لوحة الإدارة: "+(err?.message||"خطأ غير معروف")+". تحقق من الاتصال ثم أعد المحاولة.";
+ }
 }
 async function loadServiceControls(){
  const status=$("serviceControlsStatus");status.textContent="جارٍ تحميل الإعدادات...";
@@ -400,6 +486,18 @@ async function saveServiceControls(){
  button.disabled=false;
  status.textContent=error?"تعذر الحفظ: "+error.message:"تم حفظ إعدادات الخدمات بنجاح.";
 }
+$("moderationReportsToggle").addEventListener("click",()=>{
+ const toggle=$("moderationReportsToggle"),body=$("moderationReportsBody");
+ const opening=toggle.getAttribute("aria-expanded")!=="true";
+ toggle.setAttribute("aria-expanded",String(opening));
+ body.hidden=!opening;
+});
+$("accountModerationToggle").addEventListener("click",()=>{
+ const toggle=$("accountModerationToggle"),body=$("accountModerationBody");
+ const opening=toggle.getAttribute("aria-expanded")!=="true";
+ toggle.setAttribute("aria-expanded",String(opening));
+ body.hidden=!opening;
+});
 $("serviceControlsToggle").addEventListener("click",()=>{
  const toggle=$("serviceControlsToggle"),body=$("serviceControlsBody");
  const opening=toggle.getAttribute("aria-expanded")!=="true";
@@ -501,6 +599,20 @@ async function loadModeration(){
  else {const ids=[...new Set(bans.map(x=>x.user_id))];const {data:people}=await db.from("profiles").select("id,display_name").in("id",ids);const names={};(people||[]).forEach(x=>names[x.id]=x.display_name||"مستخدم");bansBox.innerHTML=bans.map(b=>'<article class="report-item"><div class="report-head"><strong>⛔ '+esc(names[b.user_id]||"مستخدم")+'</strong><span class="report-count">محظور</span></div><div class="report-reason">'+esc(b.reason)+'</div><button class="view-chat" data-unban-user="'+esc(b.user_id)+'">فك الحظر</button></article>').join("")}
 }
 
+function moderationConfirm(title,message,confirmLabel="تأكيد"){
+ return new Promise(resolve=>{
+  const overlay=document.createElement("div");overlay.className="moderation-confirm-overlay";
+  overlay.innerHTML='<section class="moderation-confirm-card" role="dialog" aria-modal="true"><div class="moderation-confirm-icon" aria-hidden="true">?</div><h3>'+esc(title)+'</h3><p>'+esc(message)+'</p><div class="moderation-confirm-actions"><button type="button" class="cancel">إلغاء</button><button type="button" class="primary">'+esc(confirmLabel)+'</button></div></section>';
+  const finish=value=>{overlay.remove();resolve(value)};
+  overlay.querySelector(".cancel").onclick=()=>finish(false);
+  overlay.querySelector(".primary").onclick=()=>finish(true);
+  overlay.addEventListener("click",e=>{if(e.target===overlay)finish(false)});
+  const onKey=e=>{if(e.key==="Escape"&&overlay.isConnected){document.removeEventListener("keydown",onKey);finish(false)}};
+  document.addEventListener("keydown",onKey);
+  document.body.appendChild(overlay);
+ });
+}
+
 async function moderationInput(title,placeholder="",initial="",required=true){
  return new Promise(resolve=>{
   const overlay=document.createElement("div");overlay.className="moderation-input-overlay";
@@ -518,7 +630,7 @@ $("reports").addEventListener("click",async e=>{
  const banButton=e.target.closest("[data-ban-user]");if(banButton){const reason=await moderationInput("حظر المستخدم","اكتب سبب الحظر بالتفصيل...","",true);if(!reason)return;const {error}=await db.rpc("souki_admin_ban_user",{p_user_id:banButton.dataset.banUser,p_reason:reason});if(error){alert("تعذر الحظر: "+error.message);return}await Promise.all([loadReports(),loadModeration()]);return}
  const dismiss=e.target.closest("[data-dismiss-report]");if(dismiss){const note=(await moderationInput("إلغاء البلاغ","أضف ملاحظة المراجعة (اختياري)...","",false))??null;if(note===null)return;const {error}=await db.rpc("souki_admin_resolve_conversation_report",{p_report_id:dismiss.dataset.dismissReport,p_status:"dismissed",p_note:note});if(error){alert("تعذر تحديث البلاغ: "+error.message);return}await loadReports();return}
  const action=e.target.closest("[data-action-report]");if(action){const note=await moderationInput("تأكيد المخالفة","اكتب الإجراء الذي اتخذته الإدارة...","",true);if(!note)return;const {error}=await db.rpc("souki_admin_resolve_conversation_report",{p_report_id:action.dataset.actionReport,p_status:"action_taken",p_note:note});if(error){alert("تعذر تحديث البلاغ: "+error.message);return}await loadReports();return}
- const unban=e.target.closest("[data-unban-user]");if(unban){if(!confirm("هل تريد فك الحظر عن هذا الحساب؟"))return;const {error}=await db.rpc("souki_admin_lift_user_ban",{p_user_id:unban.dataset.unbanUser,p_note:"Manual admin unban"});if(error){alert("تعذر فك الحظر: "+error.message);return}await loadModeration();return}
+ const unban=e.target.closest("[data-unban-user]");if(unban){if(!(await moderationConfirm("فك الحظر عن الحساب","هل تريد فك الحظر عن هذا الحساب؟","فك الحظر")))return;const {error}=await db.rpc("souki_admin_lift_user_ban",{p_user_id:unban.dataset.unbanUser,p_note:"Manual admin unban"});if(error){alert("تعذر فك الحظر: "+error.message);return}await loadModeration();return}
  const accept=e.target.closest("[data-appeal-accept]");if(accept){const response=(await moderationInput("قبول الطعن","اكتب رد الإدارة (اختياري)...","",false))??null;if(response===null)return;const {error}=await db.rpc("souki_admin_review_ban_appeal",{p_appeal_id:accept.dataset.appealAccept,p_status:"accepted",p_response:response});if(error){alert("تعذر قبول الطعن: "+error.message);return}await loadModeration();return}
  const reject=e.target.closest("[data-appeal-reject]");if(reject){const response=await moderationInput("رفض الطعن","اكتب سبب رفض الطعن...","",true);if(!response)return;const {error}=await db.rpc("souki_admin_review_ban_appeal",{p_appeal_id:reject.dataset.appealReject,p_status:"rejected",p_response:response});if(error){alert("تعذر رفض الطعن: "+error.message);return}await loadModeration();return}
  const button=e.target.closest("[data-view-chat]");if(!button)return;
@@ -538,6 +650,34 @@ $("reports").addEventListener("click",async e=>{
  else{$("chatTranscript").innerHTML=messages.map(m=>{const buyer=m.sender_id===conv.buyer_id,stamp=new Date(m.created_at).toLocaleString("ar-MA",{dateStyle:"medium",timeStyle:"short"});return '<article class="transcript-message '+(buyer?"buyer":"seller")+'"><strong>'+esc(names[m.sender_id]||"مستخدم")+'</strong><div>'+esc(m.body)+'</div><small>'+esc(stamp)+'</small></article>'}).join("");$("chatTranscript").scrollTop=$("chatTranscript").scrollHeight}
  button.disabled=false;button.textContent="💬 عرض المحادثة كاملة";
 });
+
+async function handleAccountModerationClick(e){
+ const accept=e.target.closest("[data-appeal-accept]");
+ if(accept){
+  const response=await moderationInput("قبول الطعن","اكتب رد الإدارة (اختياري)...","",false);
+  if(response===null)return;
+  const {error}=await db.rpc("souki_admin_review_ban_appeal",{p_appeal_id:accept.dataset.appealAccept,p_status:"accepted",p_response:response});
+  if(error){alert("تعذر قبول الطعن: "+error.message);return}
+  await loadModeration();return;
+ }
+ const reject=e.target.closest("[data-appeal-reject]");
+ if(reject){
+  const response=await moderationInput("رفض الطعن","اكتب سبب رفض الطعن...","",true);
+  if(!response)return;
+  const {error}=await db.rpc("souki_admin_review_ban_appeal",{p_appeal_id:reject.dataset.appealReject,p_status:"rejected",p_response:response});
+  if(error){alert("تعذر رفض الطعن: "+error.message);return}
+  await loadModeration();return;
+ }
+ const unban=e.target.closest("[data-unban-user]");
+ if(unban){
+  if(!confirm("هل تريد فك الحظر عن هذا الحساب؟"))return;
+  const {error}=await db.rpc("souki_admin_lift_user_ban",{p_user_id:unban.dataset.unbanUser,p_note:"Manual admin unban"});
+  if(error){alert("تعذر فك الحظر: "+error.message);return}
+  await loadModeration();
+ }
+}
+$("banAppeals").addEventListener("click",handleAccountModerationClick);
+$("activeBans").addEventListener("click",handleAccountModerationClick);
 $("closeChatModal").onclick=()=>$("chatModal").classList.add("hidden");
 $("chatModal").addEventListener("click",e=>{if(e.target===$("chatModal"))$("chatModal").classList.add("hidden")});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("chatModal").classList.add("hidden")});
