@@ -549,6 +549,12 @@ async function load(){
   if(!currentUser||currentUser.id!==data.seller_id){alert("ليس لديك صلاحية حذف هذا الإعلان.");deleteBtn.disabled=false;deleteBtn.textContent="🗑️ حذف الإعلان";return;}
   const {error:deleteError}=await db.from("listings").delete().eq("id",data.id).eq("seller_id",currentUser.id);
   if(deleteError){alert("تعذر حذف الإعلان: "+deleteError.message);deleteBtn.disabled=false;deleteBtn.textContent="🗑️ حذف الإعلان";return;}
+  // Keep the homepage feed cache in sync with the successful database deletion.
+  try{
+   const cacheKey="souki-listings-cache-v2";
+   const cached=JSON.parse(localStorage.getItem(cacheKey)||"null");
+   if(Array.isArray(cached))localStorage.setItem(cacheKey,JSON.stringify(cached.filter(item=>String(item.id)!==String(data.id))));
+  }catch(cacheError){console.warn("SOUKI deleted listing cache cleanup:",cacheError)}
   location.href="./#latest";
  });
  }catch(loadError){
