@@ -818,7 +818,7 @@ async function loadListingsProgressive(){
  }catch(error){console.warn("SOUKI feed cache:",error)}
  // Android must revalidate cached listings against Supabase, including on feed return.
  // Keep the snapshot fast-path unchanged on the web to preserve Chrome behavior.
- const isAndroidApp=/SOUKIAndroidApp\\/2/i.test(navigator.userAgent);
+ const isAndroidApp=/SOUKIAndroidApp\/2/i.test(navigator.userAgent);
  if(returningToSavedFeed&&hasCache&&!isAndroidApp){
   if(!homeFeedSnapshotRestored)renderAds();
   updateLoadMoreUI();
@@ -876,7 +876,7 @@ async function refreshHomeFeed(){
    .range(0,LISTING_PAGE_SIZE-1);
   if(error)throw error;
   const freshRows=mapListingRows(data||[]);
-  const isAndroidApp=/SOUKIAndroidApp\\/2/i.test(navigator.userAgent);
+  const isAndroidApp=/SOUKIAndroidApp\/2/i.test(navigator.userAgent);
   if(isAndroidApp){
    // The refreshed first page is authoritative on Android; stale cached IDs are discarded.
    ads=reorderMarketplaceFeed(freshRows);
