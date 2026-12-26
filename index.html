@@ -816,9 +816,10 @@ async function loadListingsProgressive(){
    listingHasMore=true;listingsLoaded=true;hasCache=true;
   }
  }catch(error){console.warn("SOUKI feed cache:",error)}
- // A return is not a new feed visit: use the exact DOM snapshot and cached data.
- // Do not query, reshuffle, or append until the original scroll anchor is restored.
- if(returningToSavedFeed&&hasCache){
+ // Android must revalidate cached listings against Supabase, including on feed return.
+ // Keep the snapshot fast-path unchanged on the web to preserve Chrome behavior.
+ const isAndroidApp=/SOUKIAndroidApp\\/2/i.test(navigator.userAgent);
+ if(returningToSavedFeed&&hasCache&&!isAndroidApp){
   if(!homeFeedSnapshotRestored)renderAds();
   updateLoadMoreUI();
   loadListingViewCounts().catch(error=>console.warn("Listing view counts:",error));
@@ -843,7 +844,7 @@ async function loadListingsProgressive(){
   homeFeedReady=true;setupProgressiveFeed();return;
  }
  const freshRows=mapListingRows(data||[]);
- if(cachedOrder.length){
+ if(cachedOrder.length&&!isAndroidApp){
   const freshById=new Map(freshRows.map(item=>[String(item.id),item]));
   const merged=cachedOrder.map(item=>freshById.get(String(item.id))||item);
   const known=new Set(merged.map(item=>String(item.id)));
@@ -875,16 +876,23 @@ async function refreshHomeFeed(){
    .range(0,LISTING_PAGE_SIZE-1);
   if(error)throw error;
   const freshRows=mapListingRows(data||[]);
-  const previousById=new Map(ads.map(item=>[String(item.id),item]));
-  const freshById=new Map(freshRows.map(item=>[String(item.id),item]));
-  const merged=[];
-  for(const item of ads){
-   const key=String(item.id);
-   merged.push(freshById.get(key)||item);
-   freshById.delete(key);
+  const isAndroidApp=/SOUKIAndroidApp\\/2/i.test(navigator.userAgent);
+  if(isAndroidApp){
+   // The refreshed first page is authoritative on Android; stale cached IDs are discarded.
+   ads=reorderMarketplaceFeed(freshRows);
+   listingOffset=(data||[]).length;
+   listingHasMore=(data||[]).length===LISTING_PAGE_SIZE;
+  }else{
+   const freshById=new Map(freshRows.map(item=>[String(item.id),item]));
+   const merged=[];
+   for(const item of ads){
+    const key=String(item.id);
+    merged.push(freshById.get(key)||item);
+    freshById.delete(key);
+   }
+   for(const item of freshRows)if(freshById.has(String(item.id)))merged.push(item);
+   ads=reorderMarketplaceFeed(merged);
   }
-  for(const item of freshRows)if(freshById.has(String(item.id)))merged.push(item);
-  ads=reorderMarketplaceFeed(merged);
   listingOffset=Math.max(listingOffset,(data||[]).length);
   listingHasMore=listingHasMore||(data||[]).length===LISTING_PAGE_SIZE;
   listingsLoaded=true;
