@@ -850,7 +850,7 @@ async function loadListingsProgressive(){
   const known=new Set(merged.map(item=>String(item.id)));
   ads=[...merged,...freshRows.filter(item=>!known.has(String(item.id)))];
  }else{ads=reorderMarketplaceFeed(freshRows)}
- listingOffset=Math.max(listingOffset,(data||[]).length);
+ listingOffset=isAndroidApp?(data||[]).length:Math.max(listingOffset,(data||[]).length);
  listingHasMore=(data||[]).length===LISTING_PAGE_SIZE;
  listingsLoaded=true;
  renderRecommendations();renderAds();updateLoadMoreUI();
@@ -893,7 +893,7 @@ async function refreshHomeFeed(){
    for(const item of freshRows)if(freshById.has(String(item.id)))merged.push(item);
    ads=reorderMarketplaceFeed(merged);
   }
-  listingOffset=Math.max(listingOffset,(data||[]).length);
+  listingOffset=isAndroidApp?(data||[]).length:Math.max(listingOffset,(data||[]).length);
   listingHasMore=listingHasMore||(data||[]).length===LISTING_PAGE_SIZE;
   listingsLoaded=true;
   renderRecommendations();renderAds();updateLoadMoreUI();
